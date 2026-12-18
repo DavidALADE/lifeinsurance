@@ -43,18 +43,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Point the website at the live AI gateway, if Cloudflare is connected
+      - name: Point the website at the live AI gateway
+        # site/data/gateway.json holds the gateway address, committed when the gateway was first
+        # deployed. If Cloudflare secrets exist, the address is re-read from the account instead.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          url=null
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
             sub=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
               "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty' || true)
-            [ -n "$sub" ] && url="\"https://larkfield-gateway.$sub.workers.dev\""
+            [ -n "$sub" ] && echo "{\"url\": \"https://larkfield-gateway.$sub.workers.dev\"}" > site/data/gateway.json
           fi
-          echo "{\"url\": $url}" > site/data/gateway.json
           cat site/data/gateway.json
       - uses: actions/upload-pages-artifact@v3
         with:
