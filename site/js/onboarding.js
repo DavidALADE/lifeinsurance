@@ -144,6 +144,8 @@
       sum_assured: o.sum_assured, term_years: o.term, smoker: o.smoker, monthly_premium: o.monthly,
       standard_monthly: o.standard_monthly, underwriting_outcome: o.outcome, underwriting_id: o.underwriting_id,
       basis: o.basis, onboarding_version: VERSION,
+      // Kept so the premium can be worked out again when the customer reduces their cover (section 5).
+      age_next_birthday_at_start: o.age_next_birthday, rating_multiplier: o.rating_multiplier,
       holder: { first_name: o.holder.first_name.trim(), last_name: o.holder.last_name.trim(), date_of_birth: o.holder.date_of_birth,
         address_line: String(o.holder.address_line || "").trim(), postcode: o.holder.postcode.trim().toUpperCase(), email: o.holder.email.trim() },
       direct_debit: { bank: DEMO_BANK.bank, account_holder: o.direct_debit.account_holder.trim(),

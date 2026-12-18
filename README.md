@@ -4,7 +4,7 @@
 
 Live at https://lifeinsurance.davidalade.com
 
-Larkfield Life looks and behaves like any UK life insurer: you can read about its level term life cover, get a price, apply, and set up a policy with its documents. Behind it, the company is run by AI agents, with people in the loop only where we deliberately keep them. That operation, its rules and its open data live in the simulation engine in [`engine/`](engine/README.md).
+Larkfield Life looks and behaves like any UK life insurer: you can read about its level term life cover, get a price, apply, set up a policy with its documents, and manage it from your account. Behind it, the company is run by AI agents, with people in the loop only where we deliberately keep them. That operation, its rules and its open data live in the simulation engine in [`engine/`](engine/README.md).
 
 ## What's here
 
@@ -17,6 +17,7 @@ Larkfield Life looks and behaves like any UK life insurer: you can read about it
 | `scripts/build_basis.py` | Re-exports the rating basis from the engine |
 | `tests/` | Checks that every website price equals the engine's price to the penny |
 | `gateway/` | The live AI gateway: a Cloudflare Worker running open-weights models (Gemma 4 for staff, Qwen 3 for checkers) within the free allowance, with caps, recordings and a rules fallback. See [gateway/README.md](gateway/README.md) |
+| `site/js/servicing.js`, `site/js/customer-service.js` | Policy changes, and customer service and complaints rules, shared with the gateway |
 | `site/js/onboarding.js`, `site/js/documents.js` | Setting up a policy (identity check, Direct Debit, trust) and its documents, shared with the gateway |
 | `site/js/gateway.js` | How the website talks to the gateway; with no gateway it uses the published rules |
 

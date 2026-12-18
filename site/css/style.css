@@ -116,3 +116,12 @@ dl.review dd{margin:0;font-weight:600}
 .ben input.ben-share{max-width:90px}
 #trustees input{display:block;margin-bottom:.5rem}
 .policy-number strong,#policy-number{white-space:nowrap}
+/* Section 5: my account */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.tabs button{font:inherit;border:1.5px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:.5rem 1rem;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+.chat{list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-direction:column;gap:.6rem}
+.chat li{border-radius:12px;padding:.7rem .9rem;max-width:85%;background:#eef5f2}
+.chat li.customer{align-self:flex-end;background:#f1eee7}
+.chat li .who{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.2rem}
+.chat:empty{display:none}

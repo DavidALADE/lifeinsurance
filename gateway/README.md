@@ -28,11 +28,16 @@ A Cloudflare Worker between the Larkfield Life website and Workers AI (build pla
 | `GET`/`POST /api/underwriting/:id/review` | Lets the visitor play the reviewer: agree with the manual, or overrule it. |
 | `GET /api/underwriting/:id/record`, `.../replay` | Returns the full decision record (no names or contact details), and reruns the manual on it. |
 | `POST /api/onboard` | Section 4: turns an offer into a policy. The price comes from the underwriting record, never the browser. Runs the simulated identity and sanctions check, accepts only the demo bank details, and issues the policy and its four documents behind the visitor's passcode. One policy per offer; offers last 30 days. |
+| `POST /api/policies/open` | Sign in with policy number and passcode (10 failures a day per policy). Returns the policy, messages and complaints, and moves on anything waiting for a simulated reviewer. |
+| `POST /api/account/change` | Section 5: change contact details, payment day or trust; reduce cover or shorten the term (the new premium must be confirmed first). Rules in `site/js/servicing.js`. |
+| `POST /api/account/message` | Section 5: message customer service. AI triage (staff model, then checker) with the engine's rules as fallback and floor; unsafe replies are replaced; 20 messages a policy a day, 6 with live AI. Complaints get an eight-week deadline. |
+| `POST /api/account/review` | The visitor plays the Customer care lead or the Complaints handler. |
+| `GET /api/contacts/:id/record` | One contact's classification, flags, deadline and sign-off, with no message text. |
 | `GET /api/onboarding/:id/record` | The onboarding record, by onboarding id or policy number: checks, dates, premium and each document's SHA-256 fingerprint. No names, contact or bank details. |
 
 ## Shared with the website
 
-`site/js/underwriting.js` (the manual), `site/js/rating.js` (prices), `site/js/onboarding.js` (onboarding rules), `site/js/documents.js` (policy documents), `site/js/health-reading.js` (the rules reading) and `site/js/guard.js` (real-data refusal) are each one file, used by both the website and the gateway. The repository's Python tests check the manual, the prices and the policy dates against the engine.
+`site/js/underwriting.js` (the manual), `site/js/rating.js` (prices), `site/js/onboarding.js` (onboarding rules), `site/js/documents.js` (policy documents), `site/js/servicing.js` (policy changes), `site/js/customer-service.js` (contact triage rules), `site/js/health-reading.js` (the rules reading) and `site/js/guard.js` (real-data refusal) are each one file, used by both the website and the gateway. The repository's Python tests check the manual, the prices, the policy dates and the customer service rules against the engine.
 
 ## Run the tests
 

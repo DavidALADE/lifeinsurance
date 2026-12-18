@@ -13,15 +13,21 @@
 //   GET  /api/underwriting/:id/record, .../replay        the full decision record, and a rerun of the manual
 //   POST /api/onboard            section 4: accept an offer; identity check, Direct Debit, policy and documents
 //   GET  /api/onboarding/:id/record   the onboarding record, by onboarding id or policy number (no personal details)
+//   POST /api/policies/open      section 5: sign in; also moves on anything waiting for a (simulated) reviewer
+//   POST /api/account/change     change contact details, payment day or trust; reduce cover or shorten the term
+//   POST /api/account/message    message customer service (AI triage with rules as the floor); complaints
+//   POST /api/account/review     the visitor plays the Customer care lead or Complaints handler
+//   GET  /api/contacts/:id/record   one contact's classification, flags, deadline and sign-off (no message text)
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
-import { canonical, hashPasscode, policyNumber, randomHex, sameHash, sha256, validPolicyNumber } from "./crypto.js";
+import { canonical, hashPasscode, policyNumber, randomHex, sha256 } from "./crypto.js";
 import { realDataReason } from "./guard.js";
 import * as store from "./store.js";
 import { TASKS } from "./tasks.js";
 import * as uw from "./underwrite.js";
 import * as ob from "./onboard.js";
+import * as sv from "./service.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -49,37 +55,46 @@ async function readBody(request) {
   try { return await request.json(); } catch { return null; }
 }
 
-export async function runTask(env, now, name, body) {
+// Runs one AI task: a recording if this exact case was answered before, otherwise the staff model and then an
+// independent checker; the published rules whenever AI is off, over a cap, malformed or not confirmed.
+// useCall() is asked before every model call and returns null to go ahead, or a reason to stop.
+// Returns { decision_id, source, reason, output } or { status, error } for bad input.
+export async function decideTask(env, now, name, input, { applicationId = null, useCall } = {}) {
   const task = TASKS[name];
-  if (!task) return json({ error: "unknown task" }, 404);
-  const input = body && body.input;
+  if (!task) return { status: 404, error: "unknown task" };
   const problem = task.validateInput(input);
-  if (problem) return json({ error: problem }, 400);
-  if (canonical(input).length > LIMITS.maxInputChars) return json({ error: "answer too long" }, 400);
+  if (problem) return { status: 400, error: problem };
+  if (canonical(input).length > LIMITS.maxInputChars) return { status: 400, error: "answer too long" };
   const realData = realDataReason(input);
-  if (realData) return json({ error: `Please use made-up details only: this ${realData}.` }, 400);
+  if (realData) return { status: 400, error: `Please use made-up details only: this ${realData}.` };
 
   const db = env.DB, day = store.today(now);
   const models = { staff: MODELS.staff, checker: MODELS.checker };
   const inputHash = await sha256(canonical(input));
   const key = await sha256(canonical({ task: name, models, input }));
-  const decision = { id: `D-${randomHex(8)}`, at: now.toISOString(), task: name, application_id: body.application_id,
+  const decision = { id: `D-${randomHex(8)}`, at: now.toISOString(), task: name, application_id: applicationId,
     models, input_hash: inputHash, neurons: 0 };
 
   const finish = async (source, reason, output, record = {}) => {
     await store.saveDecision(db, { ...decision, source, reason, output: { ...output, ...record } });
-    return json({ decision_id: decision.id, source, result: task.customer(output) });
+    return { decision_id: decision.id, source, reason, output };
   };
   const rules = (reason, record) => finish("rules", reason, task.rules(input), record);
 
   const recorded = await store.recording(db, key);
   if (recorded) return finish("recording", "identical case answered before", JSON.parse(recorded.output));
   if ((await store.setting(db, "live_ai")) !== "on") return rules("live AI switched off");
-  if (!body.application_id) return rules("no live application");
+  const allowed = useCall || (applicationId
+    ? async () => ((await store.useApplicationCall(db, applicationId, day)) ? null : "application call limit reached")
+    : async () => "no live application");
+  const first = await allowed();
+  if (first) return rules(first);
 
-  // One model call: counts against the application and reserves neurons against the daily cap first.
+  // One model call: reserves neurons against the daily cap first.
+  let firstCall = true;
   const call = async (role, system, user) => {
-    if (!(await store.useApplicationCall(db, body.application_id, day))) return { stop: "application call limit reached" };
+    if (!firstCall) { const stop = await allowed(); if (stop) return { stop }; }
+    firstCall = false;
     if (!(await store.reserveNeurons(db, day, LIMITS.neuronsReservedPerCall))) return { stop: "daily AI cap reached" };
     try {
       const r = await runModel(env.AI, MODELS[role], system, user);
@@ -96,7 +111,7 @@ export async function runTask(env, now, name, body) {
 
   const staff = await call("staff", task.staff.system, task.staff.user(input));
   if (staff.stop) return rules(staff.stop);
-  const reading = task.staff.validate(staff.json);
+  const reading = task.staff.validate(staff.json, input);
   if (!reading) return rules("AI answer did not match the required format", { ai_answer: staff.json ?? null });
 
   const check = await call("checker", task.checker.system, task.checker.user(input, reading));
@@ -107,6 +122,12 @@ export async function runTask(env, now, name, body) {
 
   await store.saveRecording(db, key, name, reading, models, now);
   return finish("ai", "AI reading confirmed by the independent checker", reading, { checker: verdict });
+}
+
+export async function runTask(env, now, name, body) {
+  const d = await decideTask(env, now, name, body && body.input, { applicationId: (body && body.application_id) || null });
+  if (d.error) return json({ error: d.error }, d.status);
+  return json({ decision_id: d.decision_id, source: d.source, result: TASKS[name].customer(d.output) });
 }
 
 async function route(request, env, now) {
@@ -132,6 +153,10 @@ async function route(request, env, now) {
   }
   if (request.method === "GET" && (m = /^\/api\/onboarding\/(O-[0-9a-f]{16}|LL-\d{8})\/record$/.exec(path))) {
     const [status, out] = await ob.record(db, m[1]);
+    return json(out, status);
+  }
+  if (request.method === "GET" && (m = /^\/api\/contacts\/(S-[0-9a-f]{16})\/record$/.exec(path))) {
+    const [status, out] = await sv.record(db, m[1]);
     return json(out, status);
   }
   if (request.method === "GET" && path.startsWith("/api/decisions/")) {
@@ -180,20 +205,20 @@ async function route(request, env, now) {
     return json({ policy_number: number, expires });
   }
   if (path === "/api/policies/open") {
-    const { policy_number: number, passcode } = body;
-    const refuse = json({ error: "That policy number and passcode don't match." }, 401);
-    if (!validPolicyNumber(number) || typeof passcode !== "string") return refuse;
-    const attempts = await db.prepare("SELECT failures FROM sign_in_attempts WHERE policy_number = ? AND day = ?").bind(number, day).first();
-    if (attempts && attempts.failures >= LIMITS.signInFailuresPerDay) {
-      return json({ error: "Too many attempts today. Please try again tomorrow." }, 429);
-    }
-    const row = await db.prepare("SELECT passcode_hash, salt, record, expires FROM policies WHERE policy_number = ?").bind(number).first();
-    if (!row || row.expires < now.toISOString() || !sameHash(await hashPasscode(passcode, row.salt), row.passcode_hash)) {
-      await db.prepare(`INSERT INTO sign_in_attempts (policy_number, day, failures) VALUES (?, ?, 1)
-        ON CONFLICT (policy_number, day) DO UPDATE SET failures = failures + 1`).bind(number, day).run();
-      return refuse;
-    }
-    return json({ policy_number: number, record: JSON.parse(row.record), expires: row.expires });
+    const [status, out] = await sv.open(db, now, body);
+    return json(out, status);
+  }
+  if (path === "/api/account/change") {
+    const [status, out] = await sv.change(db, now, body);
+    return json(out, status);
+  }
+  if (path === "/api/account/message") {
+    const [status, out] = await sv.message(env, now, body, decideTask);
+    return json(out, status);
+  }
+  if (path === "/api/account/review") {
+    const [status, out] = await sv.review(db, now, body);
+    return json(out, status);
   }
   return json({ error: "not found" }, 404);
 }

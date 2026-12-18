@@ -27,6 +27,8 @@ export const LIMITS = {
   maxOutputTokens: 400,
   signInFailuresPerDay: 10,
   passcodeMinLength: 6,
+  messagesPerPolicyPerDay: 20, // customer service messages a policy can send a day
+  aiMessagesPerPolicyPerDay: 6, // of which answered with live AI (the rest use the published rules)
   policyDays: 90, // visitor records are deleted after 90 days (build plan section 11)
 };
 

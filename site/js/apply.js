@@ -393,7 +393,8 @@
       try {
         sessionStorage.setItem("larkfield_offer", JSON.stringify({ id: r.id, monthly: r.monthly, standard_monthly: r.standard_monthly,
           outcome: r.outcome, sum: quote.sum, term: quote.term, smoker: smoker, age_next_birthday: quote.age_next_birthday,
-          basis: rb.basis.id, decided_at: new Date().toISOString() }));
+          basis: rb.basis.id, decided_at: new Date().toISOString(),
+          rating_multiplier: api === Local && local && local.final ? local.final.rating_multiplier : null }));
       } catch (e) { /* ignore */ }
       p("Your offer is valid for 30 days. Setting up your policy takes about five minutes: we'll confirm your identity, set up your Direct Debit and give you your documents.");
       var go = el("p", { "class": "actions" });
