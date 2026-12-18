@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { policyNumber } from "../src/crypto.js";
 import { handle } from "../src/index.js";
 import { env, req } from "./fakes.js";
 
@@ -42,4 +43,22 @@ test("the book export has policy facts only, under ids that don't reveal the pol
   assert.equal(pb.closure.type, "cancelled_cooling_off");
   // The same policy keeps the same id night after night, so the back office can follow it.
   assert.equal((await call(e, "/api/book/export")).body.policies[0].id, pa.id);
+});
+
+test("a policy row that onboarding didn't issue is never exported or claimed on (section 11 red-team)", async () => {
+  const e = env({});
+  const real = await policy(e);
+  // A row written as the old quote-only route allowed: any cover, any premium, pointing at a real application.
+  const number = policyNumber();
+  const forged = { ...real, policy_number: number, sum_assured: 9e9, monthly_premium: 0.01 };
+  e.DB.raw.prepare("INSERT INTO policies (policy_number, passcode_hash, salt, record, created, expires) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(number, "x", "y", JSON.stringify(forged), T0.toISOString(), "2099-01-01T00:00:00Z");
+  const out = await call(e, "/api/book/export");
+  assert.equal(out.body.count, 1);
+  assert.ok(!JSON.stringify(out.body).includes("9000000000"));
+  const claim = await call(e, "/api/claims", { policy_number: number,
+    deceased: { first_name: "Sam", last_name: "Example", date_of_birth: HOLDER.date_of_birth },
+    claimant: { name: "Alex Example", relationship: "executor", email: "alex@example.com" },
+    date_of_death: "2027-09-10", death_certificate: true, passcode: "claim-demo" });
+  assert.equal(claim.status, 409, JSON.stringify(claim.body));
 });

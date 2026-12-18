@@ -110,6 +110,14 @@ export const TASKS = {
       validate: validCheck,
     },
     rules: rulesReading,
+    // When the AI's reading wasn't confirmed, the rules decide; if the AI saw conditions the rules didn't, the reading
+    // is marked unclear so the applicant is asked to say exactly which conditions apply, rather than none being taken.
+    fallback(input, aiReading) {
+      const r = rulesReading(input);
+      if (!aiReading) return r;
+      const mine = new Set(r.conditions.map((c) => c.code));
+      return aiReading.conditions.some((c) => !mine.has(c.code)) ? { ...r, unclear: true } : r;
+    },
     // What a customer may see: the reading, so they can confirm it. Never model names or checker notes.
     customer: (out) => ({ conditions: out.conditions, unclear: out.unclear }),
   },

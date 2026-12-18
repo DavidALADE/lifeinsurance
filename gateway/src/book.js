@@ -21,6 +21,7 @@ export async function exportBook(db, now) {
   const { results } = await db.prepare(`SELECT p.policy_number, p.record, p.created, u.answers, c.type AS closure_type,
       c.at AS closure_at, c.effective_date, c.refund_gbp, k.final AS claim_final, k.stage AS claim_stage
     FROM policies p
+    JOIN onboarding o ON o.policy_number = p.policy_number AND o.issued = 1
     LEFT JOIN underwriting u ON u.id = json_extract(p.record, '$.underwriting_id')
     LEFT JOIN closures c ON c.policy_number = p.policy_number
     LEFT JOIN claims k ON k.policy_number = p.policy_number

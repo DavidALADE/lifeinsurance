@@ -31,7 +31,7 @@
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
-import { canonical, hashPasscode, policyNumber, randomHex, sha256 } from "./crypto.js";
+import { canonical, randomHex, sha256 } from "./crypto.js";
 import { realDataReason } from "./guard.js";
 import * as store from "./store.js";
 import { TASKS } from "./tasks.js";
@@ -94,7 +94,8 @@ export async function decideTask(env, now, name, input, { applicationId = null, 
     await store.saveDecision(db, { ...decision, source, reason, output: { ...output, ...record } });
     return { decision_id: decision.id, source, reason, output };
   };
-  const rules = (reason, record) => finish("rules", reason, task.rules(input), record);
+  const rules = (reason, record = {}) =>
+    finish("rules", reason, task.fallback ? task.fallback(input, record.ai_reading) : task.rules(input), record);
 
   const recorded = await store.recording(db, key);
   if (recorded) return finish("recording", "identical case answered before", JSON.parse(recorded.output));
@@ -225,20 +226,6 @@ async function route(request, env, now) {
     return json(out, status);
   }
 
-  if (path === "/api/policies") {
-    const { passcode, record } = body;
-    if (typeof passcode !== "string" || passcode.length < LIMITS.passcodeMinLength || passcode.length > 64) {
-      return json({ error: `Choose a passcode of at least ${LIMITS.passcodeMinLength} characters.` }, 400);
-    }
-    if (!record || typeof record !== "object" || JSON.stringify(record).length > 20000) return json({ error: "record is required" }, 400);
-    const realData = realDataReason(record);
-    if (realData) return json({ error: `Please use made-up details only: this ${realData}.` }, 400);
-    const salt = randomHex(16), number = policyNumber();
-    const expires = new Date(now.getTime() + LIMITS.policyDays * 86400000).toISOString();
-    await db.prepare("INSERT INTO policies (policy_number, passcode_hash, salt, record, created, expires) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(number, await hashPasscode(passcode, salt), salt, JSON.stringify(record), now.toISOString(), expires).run();
-    return json({ policy_number: number, expires });
-  }
   if (path === "/api/policies/open") {
     const [status, out] = await sv.open(db, now, body);
     return json(out, status);
