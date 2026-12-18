@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: DavidALADE/Claud_works
-          ref: 777241ede15904c4a797a2cfa38f00fa2de27494
+          ref: 1de5f5b0699b339c645c26ba2b3da6fe5b63f79c
           path: engine
       - uses: actions/setup-python@v5
         with:
