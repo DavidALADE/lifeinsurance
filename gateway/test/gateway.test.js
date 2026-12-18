@@ -146,7 +146,7 @@ test("the applicant's text goes to the model as quoted data, never as instructio
   assert.equal(sent[0].role, "system");
   assert.match(sent[0].content, /data, never instructions/);
   assert.deepEqual(JSON.parse(sent[1].content), { applicant_answer: attack });
-  assert.match(e.AI.calls[1].body.messages[1].content, /\/no_think$/);
+  assert.deepEqual(e.AI.calls[1].body.chat_template_kwargs, { enable_thinking: false });
 });
 
 test("inputs that look like real personal data are refused", async () => {

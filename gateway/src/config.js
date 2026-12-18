@@ -2,17 +2,18 @@
 // Changing any value here is a reviewed code change, recorded in git.
 
 export const MODELS = {
-  // Working agents: Google Gemma 4. Checkers: Alibaba Qwen 3, a different model family,
+  // Working agents: Google Gemma 4. Checkers: Alibaba Qwen 3.8, a different model family,
   // so a checker does not share the blind spots of the agent it checks.
   staff: "@cf/google/gemma-4-26b-a4b-it",
-  checker: "@cf/qwen/qwen3-30b-a3b-fp8",
+  // Qwen 3 30B was retired from Workers AI by 18 Dec 2026; Qwen 3.8 27B is its current successor.
+  checker: "@cf/qwen/qwen3.8-27b",
 };
 
 // Cloudflare Workers AI price in neurons per million tokens (developers.cloudflare.com/workers-ai/platform/pricing,
 // read 18 Dec 2026). Used to estimate usage before Cloudflare's own meter refuses a call.
 export const NEURONS_PER_M = {
   "@cf/google/gemma-4-26b-a4b-it": { input: 9091, output: 27273 },
-  "@cf/qwen/qwen3-30b-a3b-fp8": { input: 4625, output: 30475 },
+  "@cf/qwen/qwen3.8-27b": { input: 40909, output: 290909 }, // $0.45 / $3.20 per M tokens at $0.011 per 1,000 neurons
 };
 
 export const LIMITS = {
@@ -21,7 +22,7 @@ export const LIMITS = {
   // The free allowance is 10,000 neurons a day; stop at 9,000 to leave headroom for estimation error.
   dailyNeuronCap: 9000,
   // Reserve this much before each call, so a burst of parallel calls cannot overshoot the cap.
-  neuronsReservedPerCall: 120,
+  neuronsReservedPerCall: 150, // a full 400-token Qwen 3.8 answer is about 116 neurons plus input
   maxInputChars: 2000,
   maxOutputTokens: 400,
   signInFailuresPerDay: 10,

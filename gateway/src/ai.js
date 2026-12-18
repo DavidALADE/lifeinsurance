@@ -5,6 +5,8 @@ import { LIMITS, NEURONS_PER_M } from "./config.js";
 
 export function estimateNeurons(model, usage) {
   const p = NEURONS_PER_M[model];
+  // Workers AI now reports the neurons it charged; use that when present.
+  if (usage && Number.isFinite(Number(usage.neurons))) return Number(usage.neurons);
   if (!p || !usage) return LIMITS.neuronsReservedPerCall;
   const input = Number(usage.prompt_tokens) || 0;
   const output = Number(usage.completion_tokens) || 0;
@@ -44,13 +46,11 @@ export function parseJson(text) {
 
 export function requestBody(model, system, user) {
   const body = { messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0 };
-  if (model.includes("qwen3")) {
-    // Qwen 3 reasons at length by default; "/no_think" turns that off so the answer fits the token limit.
-    body.messages[1].content = `${user}\n/no_think`;
-    body.max_tokens = LIMITS.maxOutputTokens;
-  } else {
-    body.max_completion_tokens = LIMITS.maxOutputTokens;
-  }
+  // Gemma 4 and Qwen 3 both reason at length by default and can use the whole token limit before
+  // answering; turning thinking off keeps a short JSON answer inside the limit (checked live 18 Dec 2026).
+  body.chat_template_kwargs = { enable_thinking: false };
+  if (model.includes("qwen3")) body.max_tokens = LIMITS.maxOutputTokens;
+  else body.max_completion_tokens = LIMITS.maxOutputTokens;
   return body;
 }
 

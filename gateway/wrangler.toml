@@ -1,5 +1,5 @@
 # Cloudflare Worker for the Larkfield Life live AI gateway.
-# The deploy workflow (.github/workflows/gateway.yml) fills in database_id; nothing here is secret.
+# Nothing here is secret: a database id only works with an API token for the account.
 name = "larkfield-gateway"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
@@ -11,7 +11,7 @@ binding = "AI"
 [[d1_databases]]
 binding = "DB"
 database_name = "larkfield-gateway"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "9520d06f-8636-450e-8618-b3768b063cb9"
 migrations_dir = "migrations"
 
 [triggers]
