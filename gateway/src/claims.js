@@ -21,6 +21,7 @@ import { LIMITS } from "./config.js";
 import { hashPasscode, luhn, randomHex, sameHash, validPolicyNumber } from "./crypto.js";
 import { realDataReason } from "./guard.js";
 import * as store from "./store.js";
+import { recordClosure } from "./closure.js";
 
 export const TIMING = { gpRecordSeconds: 20, simulatedSignOffSeconds: 45 };
 const ROLE = "Claims manager";
@@ -111,7 +112,11 @@ export async function submit(db, now, body) {
   if (!uw) return [409, { error: "We can't find the application for this policy." }];
   const quote = JSON.parse(uw.quote), declared = JSON.parse(uw.answers), uwFinal = JSON.parse(uw.final || "{}");
   const dd = record.direct_debit;
-  const policy = { start_date: record.start_date, end_date: record.end_date, status: record.status, sum_assured: record.sum_assured,
+  // The policy's status on the date of death: a policy that lapsed or was cancelled later (not within the 30 days,
+  // which cancels it from the start) was still in force when the person died.
+  const c0 = record.closure;
+  const statusAtDeath = c0 && (c0.type === "lapsed" || c0.type === "cancelled") && body.date_of_death < c0.date ? "in_force" : record.status;
+  const policy = { start_date: record.start_date, end_date: record.end_date, status: statusAtDeath, sum_assured: record.sum_assured,
     term_years: record.term_years, age_next_birthday: record.age_next_birthday_at_start ?? quote.age_next_birthday,
     rating_multiplier: record.rating_multiplier ?? uwFinal.rating_multiplier ?? 1, smoker: record.smoker,
     premiums_paid_gbp: dod < dd.first_collection ? 0 : C.premiumsPaid(dd.first_collection, dd.payment_day, record.monthly_premium, dod),
@@ -185,7 +190,8 @@ const STATUS = { pay_full: "claim_paid", pay_proportionate: "claim_paid", avoid_
 // The decision reaches the policy: its status, and what the letters say.
 async function settle(db, now, claim, record, proposal, explanation, outcome, signedBy, overruled) {
   const policy = JSON.parse(claim.policy);
-  record.status = STATUS[outcome.decision];
+  // A policy that had already ended keeps the reason it ended.
+  if (record.status === "in_force" || !record.closure) record.status = STATUS[outcome.decision];
   record.claim = { ...record.claim, stage: "decided", decision: outcome.decision, amount_gbp: outcome.amount_gbp,
     premium_refund_gbp: outcome.premium_refund_gbp, decided_on: store.today(now), signed_by: signedBy, overruled,
     reason: proposal.reasons[0] === "DEATH_WITHIN_TERM" ? null : proposal.reasons[0],
@@ -193,6 +199,7 @@ async function settle(db, now, claim, record, proposal, explanation, outcome, si
     charged_monthly: explanation.charged_monthly ?? null, correct_monthly: explanation.correct_monthly ?? null,
     percent: Math.round((100 * outcome.amount_gbp) / policy.sum_assured) };
   await saveRecord(db, claim.policy_number, record);
+  if (!record.closure) await recordClosure(db, now, record, record.status, claim.date_of_death, { refund: outcome.premium_refund_gbp });
 }
 
 // A sign-off by the simulated Claims manager or the visitor. agree = with the Claims agent's proposal.

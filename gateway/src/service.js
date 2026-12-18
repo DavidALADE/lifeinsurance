@@ -144,7 +144,11 @@ function conversation(record) {
 }
 
 // What the Customer care lead says. Practical help, never a decision about the policy.
-function careMessage(cues) {
+function careMessage(cues, record) {
+  if (record && record.status !== "in_force" && cues.includes("financial")) {
+    return "Hello, I'm from Larkfield's customer care team. I saw you cancelled your policy because of the cost, and I'm sorry money is tight at the moment. " +
+      "MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries. If you'd like cover again later, a smaller amount or a shorter term costs less, and you're welcome to apply at any time. You can reply here whenever you like.";
+  }
   const parts = ["Hello, I'm from Larkfield's customer care team. I've read your message and I'm sorry things are difficult at the moment."];
   if (cues.includes("financial")) parts.push("If paying your premium is hard, you can lower it by reducing your cover or shortening your term under \"Make a change\". MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries.");
   if (cues.includes("bereavement")) parts.push("If you need to make a claim for someone who has died, we'll take you through it one step at a time and won't ask for anything we don't need.");
@@ -160,7 +164,7 @@ function signOff(record, contact, agree, signer, signerType, note, now) {
   const patch = { stage: "done", signed_by: signer, signer_type: signerType, signed_at: now.toISOString(), sign_off_note: note };
   const complaint = (record.complaints || []).find((c) => c.contact_id === contact.id);
   if (contact.gate === "vulnerable_customer") {
-    say(record, "care_lead", careMessage(JSON.parse(contact.vulnerability_cues)), now, { contact_id: contact.id, signed_by: signer });
+    say(record, "care_lead", careMessage(JSON.parse(contact.vulnerability_cues), record), now, { contact_id: contact.id, signed_by: signer });
     patch.outcome = "support_offered";
     if (complaint && contact.uphold === 1) {
       Object.assign(complaint, { status: "closed", final_response: { date: day, upheld: true, signed_by: signer, note: "" } });

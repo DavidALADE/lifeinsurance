@@ -88,7 +88,39 @@
   function all(record) {
     var docs = [schedule(record), keyFacts(record), needs(record), cancellation(record)];
     (record.complaints || []).forEach(function (c) { if (c.final_response) docs.push(finalResponse(record, c)); });
-    return docs.concat(claimLetters(record));
+    return docs.concat(noticeLetters(record), claimLetters(record));
+  }
+
+  // Section 7: letters about payments and endings, from record.notices (written by site/js/closure.js).
+  function noticeLetters(r) {
+    return (r.notices || []).map(function (n, i) {
+      var key = "notice_" + n.type + "_" + n.date + (i ? "_" + i : ""), paras, title;
+      if (n.type === "missed_payment") {
+        title = "We couldn't collect your premium";
+        paras = ["We tried to collect your premium of " + gbp(n.amount) + " on " + longDate(n.date) + ", but the Direct Debit wasn't paid.",
+          "Your cover carries on. We'll collect your premium again on " + longDate(n.grace_until) + ". If that payment is missed too, your cover will stop and we won't be able to pay a claim.",
+          "If paying is difficult at the moment, please talk to us: you can lower your premium by reducing your cover or shortening your term under \"Make a change\". MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries."];
+      } else if (n.type === "lapsed") {
+        title = "Your cover has ended";
+        paras = ["We wrote to you when a premium was missed. The next premium, due on " + longDate(n.date) + ", wasn't paid either, so your cover ended on that date.",
+          "The policy had no cash value, so there is nothing to pay back, and we can't pay a claim from now on. If you'd like cover again, you're welcome to apply at any time.",
+          "If you think a payment was taken and this is a mistake, please tell us straight away."];
+      } else if (n.type === "expired") {
+        title = "Your policy has come to an end";
+        paras = ["Your policy ended on " + longDate(n.date) + ", at the end of its " + r.term_years + "-year term. Thank you for choosing Larkfield Life.",
+          "There is nothing more to pay, and nothing is paid out: level term cover pays only if the life insured dies during the term. Your Direct Debit has been cancelled."];
+      } else {
+        title = "Your policy has been cancelled";
+        paras = n.within_cancellation_window
+          ? ["As you asked, we've cancelled your policy from the start. You cancelled within 30 days, so " + (n.refund_gbp
+              ? "we're refunding every premium you paid: " + gbp(n.refund_gbp) + "." : "you get back everything you paid. No premiums had been collected yet, so there's nothing to refund."),
+            "You were not covered at any time, and your Direct Debit has been cancelled."]
+          : ["As you asked, we've cancelled your policy. Your cover ended on " + longDate(n.date) + " and your Direct Debit has been cancelled.",
+            "The policy had no cash value, so there is no refund."];
+        paras.push("If you'd like cover again later, you're welcome to apply at any time. Prices depend on your age and health when you apply.");
+      }
+      return { key: key, title: title, issued: n.date, sections: [{ paras: paras }, { rows: [["Policy number", r.policy_number], ["Date", longDate(n.date)]] }] };
+    });
   }
 
   // Section 6: the claim decision letter and, when money is paid, the payment confirmation. Written for someone
@@ -188,5 +220,5 @@
     return out.join("\n");
   }
 
-  return { all: all, toHtml: toHtml, claimLetters: claimLetters, longDate: longDate, gbp: gbp };
+  return { all: all, toHtml: toHtml, claimLetters: claimLetters, noticeLetters: noticeLetters, longDate: longDate, gbp: gbp };
 });
