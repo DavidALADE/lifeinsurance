@@ -1,5 +1,5 @@
 // Test doubles: D1 on Node's built-in SQLite, and a scripted Workers AI.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 class Statement {
@@ -12,7 +12,7 @@ class Statement {
 
 export function fakeD1() {
   const db = new DatabaseSync(":memory:");
-  for (const f of ["0001_init.sql", "0002_underwriting.sql"]) {
+  for (const f of readdirSync(new URL("../migrations/", import.meta.url)).filter((n) => n.endsWith(".sql")).sort()) {
     db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), "utf8"));
   }
   return { prepare: (sql) => new Statement(db, sql), raw: db };

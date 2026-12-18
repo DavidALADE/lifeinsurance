@@ -66,7 +66,8 @@
       try {
         sessionStorage.setItem("larkfield_quote", JSON.stringify({
           ref: ref, monthly: monthly, sum: sum, term: term, smoker: smoker,
-          age_next_birthday: age + 1, basis: rb.basis.id, quoted_at: new Date().toISOString()
+          age_next_birthday: age + 1, basis: rb.basis.id, quoted_at: new Date().toISOString(),
+          date_of_birth: dob.getFullYear() + "-" + String(dob.getMonth() + 1).padStart(2, "0") + "-" + String(dob.getDate()).padStart(2, "0")
         }));
       } catch (err) { /* storage blocked: the quote still shows */ }
       if (window.matchMedia("(max-width: 820px)").matches) $("result").scrollIntoView({ behavior: "smooth" });

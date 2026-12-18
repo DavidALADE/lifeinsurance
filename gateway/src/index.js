@@ -11,6 +11,8 @@
 //   GET  /api/underwriting/:id   the customer's view; moves on the simulated GP report and simulated sign-off
 //   GET  /api/underwriting/:id/review, POST .../review   the visitor plays the underwriter
 //   GET  /api/underwriting/:id/record, .../replay        the full decision record, and a rerun of the manual
+//   POST /api/onboard            section 4: accept an offer; identity check, Direct Debit, policy and documents
+//   GET  /api/onboarding/:id/record   the onboarding record, by onboarding id or policy number (no personal details)
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
@@ -19,6 +21,7 @@ import { realDataReason } from "./guard.js";
 import * as store from "./store.js";
 import { TASKS } from "./tasks.js";
 import * as uw from "./underwrite.js";
+import * as ob from "./onboard.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -127,6 +130,10 @@ async function route(request, env, now) {
       : view === "/review" ? await uw.reviewCase(db, id) : await uw.status(db, now, id);
     return json(body, status);
   }
+  if (request.method === "GET" && (m = /^\/api\/onboarding\/(O-[0-9a-f]{16}|LL-\d{8})\/record$/.exec(path))) {
+    const [status, out] = await ob.record(db, m[1]);
+    return json(out, status);
+  }
   if (request.method === "GET" && path.startsWith("/api/decisions/")) {
     const row = await db.prepare("SELECT id, at, task, source, reason, models, input_hash, output, neurons FROM decisions WHERE id = ?")
       .bind(path.split("/").pop()).first();
@@ -147,6 +154,10 @@ async function route(request, env, now) {
   if (path.startsWith("/api/tasks/")) return runTask(env, now, path.split("/").pop(), body);
   if (path === "/api/underwrite") {
     const [status, out] = await uw.underwrite(db, now, body);
+    return json(out, status);
+  }
+  if (path === "/api/onboard") {
+    const [status, out] = await ob.onboard(db, now, body);
     return json(out, status);
   }
   if ((m = /^\/api\/underwriting\/(U-[0-9a-f]{16})\/review$/.exec(path))) {

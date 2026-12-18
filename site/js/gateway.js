@@ -34,6 +34,7 @@
     underwritingStatus: function (id) { return call("/api/underwriting/" + id); },
     reviewCase: function (id) { return call("/api/underwriting/" + id + "/review"); },
     review: function (id, agree, note) { return call("/api/underwriting/" + id + "/review", { agree: agree, note: note || "" }); },
+    onboard: function (body) { return call("/api/onboard", body); },
     savePolicy: function (passcode, record) { return call("/api/policies", { passcode: passcode, record: record }); },
     openPolicy: function (policyNumber, passcode) {
       return call("/api/policies/open", { policy_number: policyNumber, passcode: passcode });
