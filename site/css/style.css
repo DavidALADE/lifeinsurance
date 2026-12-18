@@ -125,3 +125,13 @@ dl.review dd{margin:0;font-weight:600}
 .chat li.customer{align-self:flex-end;background:#f1eee7}
 .chat li .who{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.2rem}
 .chat:empty{display:none}
+/* Section 6: claims */
+.cond-check{display:flex;gap:.5rem;align-items:center;font-weight:600;cursor:pointer}
+.progress{list-style:none;padding:0;margin:1rem 0}
+.progress li{padding:.45rem 0 .45rem 1.9rem;position:relative;border-bottom:1px solid var(--line)}
+.progress li:before{content:"";position:absolute;left:.2rem;top:.7rem;width:.9rem;height:.9rem;border-radius:50%;border:2px solid #c9c2b4;background:#fff}
+.progress li.done:before{background:var(--brand);border-color:var(--brand)}
+.progress li.now:before{border-color:var(--brand)}
+.progress li.skip{color:var(--muted)}
+.claim-ref{font-size:1.15rem;white-space:nowrap}
+#gp-box{margin-bottom:1.4rem}

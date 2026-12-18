@@ -4,7 +4,7 @@
 
 Live at https://lifeinsurance.davidalade.com
 
-Larkfield Life looks and behaves like any UK life insurer: you can read about its level term life cover, get a price, apply, set up a policy with its documents, and manage it from your account. Behind it, the company is run by AI agents, with people in the loop only where we deliberately keep them. That operation, its rules and its open data live in the simulation engine in [`engine/`](engine/README.md).
+Larkfield Life looks and behaves like any UK life insurer: you can read about its level term life cover, get a price, apply, set up a policy with its documents, manage it from your account, and make a claim. Behind it, the company is run by AI agents, with people in the loop only where we deliberately keep them. That operation, its rules and its open data live in the simulation engine in [`engine/`](engine/README.md).
 
 ## What's here
 

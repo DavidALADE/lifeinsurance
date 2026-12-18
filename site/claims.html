@@ -19,11 +19,77 @@
 
 <div class="page-head"><div class="wrap"><h1>Make a claim</h1><p class="muted">We're sorry for your loss. We'll keep this as simple as we can.</p></div></div>
 <section><div class="wrap"><div class="grid3">
-<div class="card"><div class="step-num">1</div><h3>Tell us</h3><p>Let us know the policyholder's name, date of birth and policy number if you have it. You don't need every document to start.</p></div>
-<div class="card"><div class="step-num">2</div><h3>Send documents</h3><p>We'll ask for the death certificate and, if the policy isn't in trust, proof of who is dealing with the estate.</p></div>
-<div class="card"><div class="step-num">3</div><h3>We pay</h3><p>Once we have what we need, we make a decision and pay. We'll keep you updated at every step.</p></div>
+<div class="card"><div class="step-num">1</div><h3>Tell us</h3><p>Give us the policy number and the name and date of birth of the person who has died. You can make a claim as their executor or a member of their family.</p></div>
+<div class="card"><div class="step-num">2</div><h3>Send the death certificate</h3><p>If the policy started less than two years ago, we also ask their GP for their medical record. We do this for every claim in the first two years.</p></div>
+<div class="card"><div class="step-num">3</div><h3>We decide and pay</h3><p>We'll keep you updated at every step and send you our decision in writing. Payments arrive within two working days.</p></div>
+</div></div></section>
+
+<section><div class="wrap narrow">
+<div class="tabs" role="tablist" aria-label="Claims">
+<button type="button" role="tab" id="tab-new" aria-controls="panel-new" aria-selected="true">Make a claim</button>
+<button type="button" role="tab" id="tab-follow" aria-controls="panel-follow" aria-selected="false">Follow a claim</button>
 </div>
-<p class="note" style="margin-top:1.5rem">Online claims open soon.</p>
+
+<form class="card" role="tabpanel" id="panel-new" aria-labelledby="tab-new" novalidate>
+<div class="errors" id="errors" role="alert" aria-live="assertive" tabindex="-1"></div>
+<h2>About the person who has died</h2>
+<div class="field"><label class="q" for="policy-number">Policy number</label><p class="hint">It starts LL-, and it's on the policy schedule.</p><input type="text" id="policy-number" autocomplete="off" maxlength="11" class="short"></div>
+<div class="pair">
+<label for="first-name">First name<input type="text" id="first-name" maxlength="60" autocomplete="off"></label>
+<label for="last-name">Last name<input type="text" id="last-name" maxlength="60" autocomplete="off"></label>
+</div>
+<div class="field"><label class="q" for="dob">Date of birth</label><input type="date" id="dob" class="short"></div>
+<div class="field"><label class="q" for="dod">Date of death</label>
+<p class="hint">Demonstration: the policy only started recently, so you can also choose a later date (up to a year after the policy ends) to see what would happen later in its life.</p>
+<input type="date" id="dod" class="short"></div>
+
+<h2>About you</h2>
+<div class="field"><label class="q" for="claimant-name">Your name</label><input type="text" id="claimant-name" maxlength="80" autocomplete="off"></div>
+<div class="field"><label class="q" for="relationship">How are you connected to them?</label>
+<select id="relationship"><option value="">Choose one</option><option value="executor">I'm the executor or administrator of their estate</option>
+<option value="spouse_partner">Husband, wife or partner</option><option value="child">Son or daughter</option><option value="parent">Parent</option>
+<option value="sibling">Brother or sister</option><option value="other">Someone else</option></select></div>
+<div class="field"><label class="q" for="claimant-email">Your email</label><p class="hint">A made-up one is fine. We won't send you anything.</p><input type="email" id="claimant-email" maxlength="120" autocomplete="off"></div>
+
+<h2>Documents</h2>
+<div class="field"><label class="cond-check"><input type="checkbox" id="certificate"> Attach a copy of the death certificate</label>
+<p class="hint">In a real claim you'd upload a photo or scan. Here a simulated certificate is attached: please don't upload anything real.</p></div>
+
+<div class="demo-box" id="gp-box">
+<h3>Demonstration: what the simulated GP record shows</h3>
+<p class="hint">Only used if the policy is under two years old at the date of death. Choose what the record shows, to see how the claim is handled.</p>
+<div class="choice" role="radiogroup" aria-label="What the GP record shows">
+<label><input type="radio" name="gp" value="matches" checked>The same as the application</label>
+<label><input type="radio" name="gp" value="careless">A condition left out by mistake</label>
+<label><input type="radio" name="gp" value="deliberate">A condition the GP had discussed with them</label>
+</div>
+<div id="gp-condition" hidden>
+<div class="field"><label class="q" for="gp-code">Condition on the record</label>
+<select id="gp-code"><option value="HYPERTENSION">High blood pressure</option><option value="T2_DIABETES">Type 2 diabetes</option>
+<option value="ASTHMA">Asthma</option><option value="DEPRESSION">Depression</option><option value="CANCER_HISTORY">A past cancer</option>
+<option value="HEART_ATTACK">A heart attack</option></select></div>
+<div class="pair">
+<label for="gp-years">Years before the application it was diagnosed<input type="number" id="gp-years" min="0" max="80" value="3"></label>
+<label for="gp-controlled">Under control?<select id="gp-controlled"><option value="yes">Yes</option><option value="no">No</option></select></label>
+</div>
+</div>
+</div>
+
+<h2>Following your claim</h2>
+<div class="field"><label class="q" for="claim-passcode">Choose a passcode</label><p class="hint">At least 6 characters. You'll use it with your claim reference to follow the claim.</p><input type="password" id="claim-passcode" maxlength="64" autocomplete="new-password"></div>
+<p class="actions"><button class="btn" type="submit" id="submit">Send the claim</button></p>
+<p class="muted">Claims made in this demonstration are kept for 90 days.</p>
+</form>
+
+<form class="card" role="tabpanel" id="panel-follow" aria-labelledby="tab-follow" hidden novalidate>
+<div class="errors" id="follow-errors" role="alert" aria-live="assertive" tabindex="-1"></div>
+<div class="field"><label class="q" for="claim-id">Claim reference</label><p class="hint">It starts CL-.</p><input type="text" id="claim-id" maxlength="11" class="short" autocomplete="off"></div>
+<div class="field"><label class="q" for="follow-passcode">Passcode</label><input type="password" id="follow-passcode" maxlength="64" autocomplete="current-password"></div>
+<p class="actions"><button class="btn" type="submit">Show my claim</button></p>
+</form>
+
+<div id="claim" class="card" hidden aria-live="polite"></div>
+<p class="note" id="offline" hidden>Online claims need our online service, which can't be reached at the moment. Please try again later.</p>
 </div></section>
 
 </main>
@@ -36,5 +102,6 @@
 <p class="legal">Larkfield Life is a fictional company created for a public demonstration. It is not authorised by the Prudential Regulation Authority or regulated by the Financial Conduct Authority, it is not on the Financial Services Register, and it does not provide insurance. Prices shown are calculated from published UK death rates for demonstration purposes only and are not offers of cover.</p>
 </div></footer>
 
+<script src="js/onboarding.js"></script><script src="js/documents.js"></script><script src="js/gateway.js"></script><script src="js/claim.js"></script>
 </body>
 </html>

@@ -18,6 +18,10 @@
 //   POST /api/account/message    message customer service (AI triage with rules as the floor); complaints
 //   POST /api/account/review     the visitor plays the Customer care lead or Complaints handler
 //   GET  /api/contacts/:id/record   one contact's classification, flags, deadline and sign-off (no message text)
+//   POST /api/claims             section 6: make a claim for someone who has died (checked against the policy first)
+//   POST /api/claims/open        follow a claim with its reference and passcode; moves it on (GP record, sign-off)
+//   POST /api/claims/review-case, /api/claims/review   the visitor plays the Claims manager
+//   GET  /api/claims/:id/record  the claim record: evidence, differences, decision and sign-off (no names)
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
@@ -28,6 +32,7 @@ import { TASKS } from "./tasks.js";
 import * as uw from "./underwrite.js";
 import * as ob from "./onboard.js";
 import * as sv from "./service.js";
+import * as cl from "./claims.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -159,6 +164,10 @@ async function route(request, env, now) {
     const [status, out] = await sv.record(db, m[1]);
     return json(out, status);
   }
+  if (request.method === "GET" && (m = /^\/api\/claims\/(CL-\d{8})\/record$/.exec(path))) {
+    const [status, out] = await cl.record(db, m[1]);
+    return json(out, status);
+  }
   if (request.method === "GET" && path.startsWith("/api/decisions/")) {
     const row = await db.prepare("SELECT id, at, task, source, reason, models, input_hash, output, neurons FROM decisions WHERE id = ?")
       .bind(path.split("/").pop()).first();
@@ -220,6 +229,12 @@ async function route(request, env, now) {
     const [status, out] = await sv.review(db, now, body);
     return json(out, status);
   }
+  const claimRoutes = { "/api/claims": cl.submit, "/api/claims/open": cl.open, "/api/claims/review-case": cl.reviewCase,
+    "/api/claims/review": cl.review };
+  if (claimRoutes[path]) {
+    const [status, out] = await claimRoutes[path](db, now, body);
+    return json(out, status);
+  }
   return json({ error: "not found" }, 404);
 }
 
@@ -240,6 +255,8 @@ export async function handle(request, env, now = new Date()) {
 export async function cleanUp(env, now = new Date()) {
   const db = env.DB, cutoff = new Date(now.getTime() - LIMITS.policyDays * 86400000).toISOString();
   await db.prepare("DELETE FROM policies WHERE expires < ?").bind(now.toISOString()).run();
+  await db.prepare("DELETE FROM claims WHERE at < ?").bind(cutoff).run();
+  await db.prepare("DELETE FROM claim_attempts WHERE day < ?").bind(store.today(now)).run();
   await db.prepare("DELETE FROM visitor_days WHERE day < ?").bind(store.today(new Date(now.getTime() - 2 * 86400000))).run();
   await db.prepare("DELETE FROM applications WHERE created < ?").bind(cutoff).run();
   await db.prepare("DELETE FROM sign_in_attempts WHERE day < ?").bind(store.today(now)).run();

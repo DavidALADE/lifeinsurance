@@ -21,7 +21,8 @@ CODES = ["ASTHMA", "HYPERTENSION", "T2_DIABETES", "DEPRESSION", "CANCER_HISTORY"
 
 
 def engine(a):
-    h = {"bmi": a["weight_kg"] / (a["height_cm"] / 100) ** 2, "units_alcohol_per_week": a["units_alcohol_per_week"],
+    # BMI as the engine's Medical Intake agent records it (insurer/agents/medical_intake.py): one decimal place.
+    h = {"bmi": round(a["weight_kg"] / (a["height_cm"] / 100) ** 2, 1), "units_alcohol_per_week": a["units_alcohol_per_week"],
          "conditions": a["conditions"], "family_history_early_heart_disease": a["family_history_early_heart_disease"]}
     outcome, multiplier, reasons = manual_rating(h, a["occupation_class"])
     return {"outcome": outcome, "rating_multiplier": multiplier, "reasons": reasons}

@@ -1,0 +1,101 @@
+{
+  "_note": "Published Financial Ombudsman Service decisions on non-disclosure in protection insurance, linked not copied. Summaries are our own words, read 18 Dec 2026. facts_for_our_rules encodes each case as Larkfield's claims rules see it.",
+  "cases": [
+    {
+      "ref": "DRN-4559985",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4559985.pdf",
+      "product": "Decreasing term life with terminal illness cover; terminal illness claim",
+      "summary_in_our_words": "Applicant gave incorrect answers about past health matters unrelated to the claim and had no recent symptoms. The insurer showed it would have charged more and paid the claim in proportion. The Ombudsman agreed the mistake was careless and the proportionate payment fair.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": false,
+        "insurer_would_have": "rate_up"
+      },
+      "ombudsman_finding": "careless",
+      "outcome_the_ombudsman_accepted": "pay_proportionate"
+    },
+    {
+      "ref": "DRN-4652778",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4652778.pdf",
+      "product": "Life and critical illness cover; critical illness claim",
+      "summary_in_our_words": "Applicant had GP consultations and investigations before applying that weren't declared, and attributed the symptoms to anxiety. The insurer treated it as careless, cancelled the plan and refunded the premiums. The Ombudsman did not uphold the complaint.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": true,
+        "insurer_would_have": "decline"
+      },
+      "ombudsman_finding": "careless",
+      "outcome_the_ombudsman_accepted": "avoid_refund_premiums"
+    },
+    {
+      "ref": "DRN-4837166",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4837166.pdf",
+      "product": "Life insurance; death claim by the estate",
+      "summary_in_our_words": "Applicant answered no to a question about advice from a doctor when advice had been given. The insurer showed it would not have offered cover. The Ombudsman agreed the misrepresentation was deliberate or reckless; the insurer had nonetheless refunded the premiums.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": true,
+        "insurer_would_have": "decline"
+      },
+      "ombudsman_finding": "deliberate_or_reckless",
+      "outcome_the_ombudsman_accepted": "avoid_keep_premiums"
+    },
+    {
+      "ref": "DRN-5154864",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5154864.pdf",
+      "product": "Life insurance with terminal illness cover; policy cancelled",
+      "summary_in_our_words": "Applicant had seen a doctor shortly before applying about ongoing symptoms without an established cause and didn't declare it. The insurer would not have offered cover, cancelled the policy and refunded the premiums. The Ombudsman treated it as careless and did not uphold the complaint.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": true,
+        "insurer_would_have": "decline"
+      },
+      "ombudsman_finding": "careless",
+      "outcome_the_ombudsman_accepted": "avoid_refund_premiums"
+    },
+    {
+      "ref": "DRN-5341163",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5341163.pdf",
+      "product": "Personal protection plan; critical illness claim",
+      "summary_in_our_words": "Applicant had discussed symptoms with her GP the same day the application was submitted and had been referred for treatment, but answered none of the above. The insurer would not have offered cover, cancelled and refunded. The Ombudsman agreed it was careless.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": true,
+        "insurer_would_have": "decline"
+      },
+      "ombudsman_finding": "careless",
+      "outcome_the_ombudsman_accepted": "avoid_refund_premiums"
+    },
+    {
+      "ref": "DRN-5417880",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5417880.pdf",
+      "product": "Joint life insurance; death claim",
+      "summary_in_our_words": "The life insured had symptoms when applying but contacted the GP only after the application, before the policy started. The insurer would not have offered cover; it called the misrepresentation reckless but refunded the premiums. The Ombudsman found the outcome fair either way.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": false,
+        "insurer_would_have": "decline"
+      },
+      "ombudsman_finding": "careless_or_reckless",
+      "outcome_the_ombudsman_accepted": "avoid_refund_premiums"
+    },
+    {
+      "ref": "DRN-5456097",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5456097.pdf",
+      "product": "Two life insurance policies; death claims",
+      "summary_in_our_words": "The life insured had been advised by the GP to reduce alcohol use and said he hadn't. The insurer would have postponed cover, treated it as careless, cancelled both policies and refunded the premiums. The Ombudsman did not uphold the complaint.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": true,
+        "insurer_would_have": "decline"
+      },
+      "ombudsman_finding": "careless",
+      "outcome_the_ombudsman_accepted": "avoid_refund_premiums"
+    },
+    {
+      "ref": "DRN-4095564",
+      "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4095564.pdf",
+      "product": "Income protection; claim and policy cancelled",
+      "summary_in_our_words": "Applicant was seeing his GP about problems he didn't declare and had abnormal test results before applying. The insurer would not have offered cover and kept the premiums. The investigator thought it careless; the Ombudsman found it deliberate or reckless and did not uphold the complaint.",
+      "facts_for_our_rules": {
+        "undeclared_matter_discussed_with_gp_before_applying": true,
+        "insurer_would_have": "decline"
+      },
+      "ombudsman_finding": "deliberate_or_reckless",
+      "outcome_the_ombudsman_accepted": "avoid_keep_premiums"
+    }
+  ]
+}
