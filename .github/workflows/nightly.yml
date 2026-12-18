@@ -1,0 +1,62 @@
+name: Nightly back office
+
+# Section 8: every night the company runs one more simulated month on its synthetic book plus visitors' policies
+# from the website (anonymised), and publishes the results to the ops-data branch. Nobody needs to start it.
+
+on:
+  schedule:
+    - cron: "7 2 * * *" # 02:07 UTC every night
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Open the published results (ops-data branch)
+        run: |
+          if git ls-remote --exit-code --heads origin ops-data >/dev/null; then
+            git fetch origin ops-data
+            git worktree add ops origin/ops-data
+          else
+            git worktree add --detach ops
+            git -C ops checkout --orphan ops-data
+            git -C ops rm -rfq .
+          fi
+      - name: Fetch visitors' policies, anonymised, from the live service
+        run: |
+          url=$(python -c "import json;print(json.load(open('site/data/gateway.json'))['url'])")
+          curl -fsS --max-time 60 "$url/api/book/export" -o export.json || echo "export unavailable; running on the kept book"
+      - name: Run the night
+        id: run
+        run: python scripts/nightly.py --ops ops --export export.json --today "$(date -u +%F)" --ledger ledger.jsonl
+      - name: Keep the night's full decision ledger (90 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-${{ github.run_id }}
+          path: ledger.jsonl
+          compression-level: 9
+          retention-days: 90
+          if-no-files-found: ignore
+      - name: Publish the results
+        if: always()
+        run: |
+          cd ops
+          git config user.name "Larkfield back office (automated)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "Night of $(date -u +%F)"
+          git push origin HEAD:ops-data

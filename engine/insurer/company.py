@@ -140,6 +140,45 @@ class Company:
             }
         return case
 
+    # ---- visitors' policies (build plan section 8) ---------------------------
+    def adopt_visitor_policy(self, v: dict[str, Any]) -> None:
+        """Add a visitor's fictional policy from the live website to the book, anonymised. Its premiums, reserves,
+        solvency and investments are run with the rest of the book; its real events (cancellation, lapse, claims)
+        come from the website, so the simulated world never invents payments, contacts or deaths for it."""
+        self.policies[v["id"]] = {
+            "policy_id": v["id"], "case_id": None, "visitor": True, "status": "in_force", "applicant_id": None,
+            "start_date": v["start_date"], "end_date": v["end_date"], "cancellation_window_ends": None,
+            "sum_assured": v["sum_assured"], "term_years": v["term_years"], "monthly_premium_gbp": v["monthly_premium"],
+            "age_next_birthday": v["age_next_birthday"], "rating_multiplier": v.get("rating_multiplier") or 1.0,
+            "smoker": v["smoker"], "occupation_class": v.get("occupation_class", 1),
+            "months_in_force": 0, "missed": 0, "premiums_paid_gbp": 0.0, "issued_month": self.month_index,
+            "basis": self.orchestrator.basis,
+        }
+        self.ledger.append(case_id=v["id"], actor="orchestrator", actor_type="system", event="policy.adopted",
+                           payload={"source": "website", "underwriting_outcome": v.get("underwriting_outcome"),
+                                    "sum_assured": v["sum_assured"], "term_years": v["term_years"]})
+
+    VISITOR_STATUS = {"cancelled_cooling_off": "cancelled", "cancelled": "cancelled", "lapsed": "lapsed", "expired": "expired",
+                      "claim_paid": "claim_paid", "avoided": "claim_declined", "claim_declined": "claim_declined"}
+
+    def end_visitor_policy(self, v: dict[str, Any]) -> None:
+        """Apply how a visitor's policy ended on the website: refunds and claim payments go through Finance."""
+        p, c = self.policies.get(v["id"]), v["closure"]
+        if p is None or p["status"] != "in_force":
+            return
+        claim = v.get("claim")
+        if claim:
+            self.actual_deaths += 1
+            cid = f"CL-{v['id']}"
+            self.claims[cid] = {"claim_id": cid, "decision": claim["decision"], "amount_gbp": claim["amount_gbp"],
+                                "premium_refund_gbp": claim["premium_refund_gbp"], "policy_id": v["id"], "opened": self.today,
+                                "status": "settled", "paid_gbp": claim["amount_gbp"], "refund_gbp": claim["premium_refund_gbp"],
+                                "settled": self.today, "sum_assured": p["sum_assured"], "reasons": ["DECIDED_ON_WEBSITE"]}
+            self._pending_payments.append((claim["amount_gbp"], claim["premium_refund_gbp"]))
+        elif c.get("refund_gbp"):
+            self._pending_payments.append((0.0, c["refund_gbp"]))
+        self._set_policy_status(v["id"], self.VISITOR_STATUS.get(c["type"], "cancelled"), f"website: {c['type']}")
+
     # ---- 2. collections ------------------------------------------------------
     def collect(self, paid: dict[str, bool], claims_paid=(), refunds=()) -> dict[str, Any]:
         pols = self.in_force()

@@ -31,6 +31,8 @@ jobs:
           python -m insurer verify ledger.jsonl
           python -m insurer company --years 3 --applicants-per-month 50 --seed 1 --ledger full.jsonl
           python -m insurer gates full.jsonl
+          python -m insurer nightly --today 2027-01-05 --applicants-per-month 20 --ledger nightly.jsonl
+          python -m insurer verify nightly.jsonl
       - name: The published rating basis is the engine's current basis
         run: |
           PYTHONPATH=engine python scripts/build_basis.py

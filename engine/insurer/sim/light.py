@@ -58,7 +58,7 @@ def simulated_humans(company: Company, accepts) -> int:
 def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, start: str = "2027-01-01",
               models: ModelConfig | None = None, ledger: Ledger | None = None, humans: bool = True,
               mortality_scale: float = 1.0, rates: RateScenario | None = None,
-              basis: str = "ons-buyers", applicants: str = "buyers") -> tuple[Company, dict[str, Any]]:
+              basis: str = "ons-buyers", applicants: str = "buyers", visitors=None) -> tuple[Company, dict[str, Any]]:
     from ..agents.pricing import BASES
     o = Orchestrator(ledger=ledger, today=start, models=models)
     o.basis = dict(BASES[basis])
@@ -70,20 +70,24 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
                     payload={"basis": o.basis, "signed_by": "Chief Actuary (simulated)" if humans else None})
     world = World(seed=seed, start=start, mortality_scale=mortality_scale, applicant_mix=applicants)
     audit_rng = random.Random(seed * 31 + 7)
+    # Visitors' policies (section 8) have their own, real events, so the simulated world only acts on its own people.
+    synthetic = lambda: [p for p in company.in_force() if not p.get("visitor")]  # noqa: E731
     for m in range(months):
         if rates is not None:
             company.mark_to_market(rates.curve if m == 0 else rates.step())
+        if visitors is not None:
+            visitors.apply(company, m)
         people = world.applicants(applicants_per_month, company.today)
         company.new_business([(p.applicant, p.cover, p.declared) for p in people], world.accepts_quote)
-        for pid, msg, facts in world.contacts(company.in_force()):
+        for pid, msg, facts in world.contacts(synthetic()):
             company.contact(pid, msg, facts)
-        for pid, note, evidence in world.deaths(company.in_force(), company.today):
+        for pid, note, evidence in world.deaths(synthetic(), company.today):
             company.claim(pid, note, evidence)
         if humans:
             simulated_humans(company, world.accepts_quote)
         review_new_filings(company)
         pay = company.take_payments()
-        fin = company.collect(world.payments(company.in_force()), claims_paid=[a for a, _ in pay],
+        fin = company.collect(world.payments(synthetic()), claims_paid=[a for a, _ in pay],
                               refunds=[r for _, r in pay])
         inv = company.invest()
         act = company.value()
@@ -93,6 +97,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
         if company.month_index % 12 == 11:
             company.review_basis()
         audit = company.audit(audit_rng)
+        company.last_month_reports = {"risk": risk, "audit": audit}
         company.monthly.append({"month": company.month_id, "in_force": len(company.in_force()),
                                 "solvency_ratio": act["solvency_ratio"], "own_funds_gbp": act["own_funds_gbp"],
                                 "net_cash_flow_gbp": fin["net_cash_flow_gbp"],
@@ -110,9 +115,10 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
 
 
 def run_full(years: int = 5, applicants_per_month: int = 100, seed: int = 1, start: str = "2027-01-01",
-             rates: str = "historical", rates_start: str = "2016-01", **kw) -> tuple[Company, dict[str, Any]]:
+             rates: str = "historical", rates_start: str = "2016-01", months_override: int | None = None,
+             **kw) -> tuple[Company, dict[str, Any]]:
     scenario = RateScenario(kind=rates, start=rates_start, seed=seed)
-    company, s = run_light(months=12 * years, applicants_per_month=applicants_per_month, seed=seed, start=start,
+    company, s = run_light(months=months_override or 12 * years, applicants_per_month=applicants_per_month, seed=seed, start=start,
                            rates=scenario, **kw)
     from ..gates import gate_a, gate_b
     entries = list(company.ledger)
