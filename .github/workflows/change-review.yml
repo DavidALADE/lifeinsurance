@@ -1,0 +1,55 @@
+name: Change reviewer
+
+# Build plan section 12. After the tests finish on a proposed change, the automated reviewer applies the published
+# rules (gateway/src/change-rules.js) and asks two AI models from different vendors through the gateway. If all agree,
+# it merges the change and republishes the site; otherwise it labels the change "needs-david". Changes to prices,
+# underwriting, claims, legal wording, customer promises, budgets or this reviewer always go to David.
+# GitHub runs this file as it stands on main, so a proposed change can't alter its own review.
+# Label a change "hold" to stop the reviewer touching it.
+
+on:
+  workflow_run:
+    workflows: ["Test and publish the website", "Live AI gateway"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+      mode:
+        description: "review (merge if approved), dry_run (comment only) or replay (record only, for past changes)"
+        required: true
+        default: dry_run
+        type: choice
+        options: [dry_run, replay, review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+  actions: write
+  id-token: write
+
+concurrency:
+  group: change-review-${{ inputs.pr || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+
+jobs:
+  review:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Review the change
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr || github.event.workflow_run.pull_requests[0].number }}
+          MODE: ${{ inputs.mode || 'review' }}
+        run: node scripts/change_review.mjs

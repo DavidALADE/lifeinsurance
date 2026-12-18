@@ -364,6 +364,20 @@
       "</div><p class=\"muted small\">Models: " + esc(u.models.staff) + " (working agents), " + esc(u.models.checker) + " (checker).</p>";
   }
 
+  // Section 12: what the automated change reviewer decided about each proposed change.
+  function renderChanges(c) {
+    var rows = (c.changes || []).filter(function (x) { return !x.dry_run; });
+    $("changes-status").textContent = rows.length ? "Newest first. Reviewer " + c.reviewer_version + "; models " + c.models.staff + " (reviewer) and " + c.models.checker + " (checker)."
+      : "No change has been reviewed yet.";
+    $("changes-table").querySelector("tbody").innerHTML = rows.map(function (x) {
+      var failed = (x.rules || []).filter(function (r) { return !r.passed; }).map(function (r) { return r.check + (r.detail ? " (" + r.detail + ")" : ""); });
+      var why = x.verdict === "approve" ? (x.staff ? x.staff.summary : x.reason) + " Both models approved; every rule passed."
+        : failed.length ? "Failed rule: " + failed.join("; ") : x.reason;
+      return "<tr><td>" + when(x.at) + "</td><td><a href=\"https://github.com/DavidALADE/lifeinsurance/pull/" + esc(x.pr) + "\">#" + esc(x.pr) + "</a> " + esc(x.title) +
+        "</td><td>" + (x.verdict === "approve" ? "Approved by the reviewer" : "Sent to the owner") + "</td><td>" + esc(why) + "</td></tr>";
+    }).join("");
+  }
+
   // ---- start ---------------------------------------------------------------------------------
   getJSON("data/how-its-run.json").then(function (d) { renderOrg(d); renderCards(d); initAgents(d); $("validation-note").innerHTML = "Every report regenerates with one command (<code>python scripts/validate.py</code>). " +
       link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/README.md", "All validation reports") + " · " +
@@ -385,6 +399,7 @@
       if (gateway) $("feed-status").textContent = "Recent decisions couldn't be loaded just now.";
     });
     getJSON(OPS + "agents.json").then(function (a) { state.ops = a; }).catch(function () { state.ops = null; }).then(renderAgent);
+    api("/api/changes?limit=50").then(renderChanges).catch(function () { $("changes-status").textContent = gateway ? "Changes couldn't be loaded just now." : "Changes appear when the live gateway is reachable."; });
     api("/api/usage").then(renderUsage).catch(function () { if (gateway) $("ai-body").textContent = "Usage couldn't be loaded just now."; });
     Promise.all([
       getJSON(OPS + "latest.json").catch(function () { return null; }),
