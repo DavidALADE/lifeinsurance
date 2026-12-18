@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from insurer.agents.pricing import ONS_BASIS
+from insurer.orchestrator import Orchestrator
 from insurer.data import life_table
 from insurer.limits import LIMITS
 
@@ -21,11 +21,12 @@ OUT = Path(__file__).resolve().parents[1] / "site" / "data" / "rating-basis.json
 
 
 def build() -> dict:
+    basis = Orchestrator().basis  # the basis the company quotes on by default, as signed
     table = life_table()
     ages = sorted(table["M"])
     assert ages == list(range(ages[0], ages[-1] + 1)), "life table must have every age"
     return {
-        "basis": dict(ONS_BASIS),
+        "basis": dict(basis),
         "source": "ONS national life tables, England, 2023 to 2025 (Open Government Licence v3.0)",
         "engine": "https://github.com/DavidALADE/Claud_works/blob/main/insurer/agents/pricing.py",
         "qx_male": [table["M"][a] for a in ages],

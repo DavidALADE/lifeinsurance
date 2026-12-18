@@ -7,7 +7,8 @@ import json
 import subprocess
 from pathlib import Path
 
-from insurer.agents.pricing import ONS_BASIS, annual_premium
+from insurer.agents.pricing import annual_premium
+from insurer.orchestrator import Orchestrator
 
 import scripts.build_basis as build_basis
 
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def engine_monthly(age, term, sum_assured, smoker):
-    return max(round(annual_premium(age, term, sum_assured, 1.0, smoker, ONS_BASIS) / 12, 2), 5.00)
+    return max(round(annual_premium(age, term, sum_assured, 1.0, smoker, Orchestrator().basis) / 12, 2), 5.00)
 
 
 def test_published_basis_is_current():

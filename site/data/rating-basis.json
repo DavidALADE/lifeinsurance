@@ -1,13 +1,14 @@
 {
  "basis": {
-  "id": "ONS-2023-25",
+  "id": "ONS-2023-25-STD",
   "table": "ons_unisex",
-  "selection": 1.0,
+  "selection": 0.89,
   "smoker_share": 0.13,
-  "smoker_factor": 1.8,
+  "smoker_factor": 2.51,
   "interest": 0.03,
   "loading": 1.35,
-  "mortality_scale": 1.0
+  "mortality_scale": 1.0,
+  "study": "insurer/agents/standard_lives.py (60,000 census-shaped applicants, seed 42)"
  },
  "source": "ONS national life tables, England, 2023 to 2025 (Open Government Licence v3.0)",
  "engine": "https://github.com/DavidALADE/Claud_works/blob/main/insurer/agents/pricing.py",
