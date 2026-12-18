@@ -132,20 +132,39 @@ test("careless non-disclosure where we couldn't have offered cover: premiums ref
   assert.equal(letters.length, 2, "the refund has a payment confirmation");
 });
 
-test("deliberate non-disclosure: avoided, unless the visitor as Claims manager overrules in the family's favour", async () => {
+test("a condition the GP had discussed: careless by default; only the Claims manager can find it deliberate, with reasons", async () => {
   const e = env({});
   const p = await policy(e);
-  const gp_record = { scenario: "deliberate", condition: { code: "DEPRESSION", years_since_diagnosis: 2, controlled: true } };
+  const gp_record = { scenario: "deliberate", condition: { code: "T2_DIABETES", years_since_diagnosis: 3, controlled: true } };
   const made = (await post(e, "/api/claims", claimFor(p, { gp_record }))).body;
   const auth = { claim_id: made.claim_id, passcode: "claim-demo" };
   const kase = await post(e, "/api/claims/review-case", auth, at(25));
-  assert.equal(kase.body.proposal.decision, "avoid_keep_premiums");
-  assert.ok(kase.body.proposal.reasons.includes("MISREPRESENTATION_DELIBERATE_OR_RECKLESS"));
-  const signed = await post(e, "/api/claims/review", { ...auth, agree: false, note: "The record is ambiguous" }, at(30));
-  assert.equal(signed.body.decision.decision, "pay_full");
+  assert.equal(kase.body.proposal.decision, "pay_proportionate", "the insurer must show deliberate (CIDRA s.5(4))");
+  assert.ok(kase.body.proposal.reasons.includes("GP_DISCUSSED_BEFORE_APPLYING"));
+  assert.equal(kase.body.can_find_deliberate, true);
+  const noReasons = await post(e, "/api/claims/review", { ...auth, agree: false, finding: "deliberate_or_reckless" }, at(30));
+  assert.equal(noReasons.status, 400);
+  const signed = await post(e, "/api/claims/review", { ...auth, agree: false, finding: "deliberate_or_reckless",
+    note: "Diagnosed and treated; answered no to a direct question" }, at(30));
+  assert.equal(signed.body.decision.decision, "avoid_keep_premiums");
   assert.equal(signed.body.decision.signed_by, "Visitor acting as Claims manager");
-  assert.ok(D.toHtml(D.claimLetters(signed.body.record)[0], signed.body.record).includes("decided to pay it in full"));
+  assert.equal(D.claimLetters(signed.body.record).length, 1, "nothing paid");
+  const rec = (await get(e, `/api/claims/${made.claim_id}/record`, at(31))).body;
+  assert.match(rec.sign_off_note, /^Found the misrepresentation deliberate or reckless: Diagnosed/);
   assert.equal((await post(e, "/api/claims/review", { ...auth, agree: true }, at(31))).status, 409);
+});
+
+test("a deliberate finding is refused where the GP hadn't discussed it; the Claims manager can overrule in the family's favour", async () => {
+  const e = env({});
+  const p = await policy(e);
+  const gp_record = { scenario: "careless", condition: { code: "T2_DIABETES", years_since_diagnosis: 3, controlled: true } };
+  const made = (await post(e, "/api/claims", claimFor(p, { gp_record }))).body;
+  const auth = { claim_id: made.claim_id, passcode: "claim-demo" };
+  await post(e, "/api/claims/open", auth, at(25));
+  assert.equal((await post(e, "/api/claims/review", { ...auth, agree: false, finding: "deliberate_or_reckless", note: "x" }, at(30))).status, 400);
+  const signed = await post(e, "/api/claims/review", { ...auth, agree: false, note: "Benefit of the doubt" }, at(30));
+  assert.equal(signed.body.decision.decision, "pay_full");
+  assert.ok(D.toHtml(D.claimLetters(signed.body.record)[0], signed.body.record).includes("decided to pay it in full"));
 });
 
 test("after two years no GP record is needed; a death after the end date is declined and signed", async () => {

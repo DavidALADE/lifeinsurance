@@ -45,8 +45,8 @@
     claim: function (body) { return call("/api/claims", body); },
     openClaim: function (auth) { return call("/api/claims/open", { claim_id: auth.id, passcode: auth.passcode }); },
     claimCase: function (auth) { return call("/api/claims/review-case", { claim_id: auth.id, passcode: auth.passcode }); },
-    reviewClaim: function (auth, agree, note) {
-      return call("/api/claims/review", { claim_id: auth.id, passcode: auth.passcode, agree: agree, note: note || "" });
+    reviewClaim: function (auth, agree, note, finding) {
+      return call("/api/claims/review", { claim_id: auth.id, passcode: auth.passcode, agree: agree, note: note || "", finding: finding || "" });
     },
     savePolicy: function (passcode, record) { return call("/api/policies", { passcode: passcode, record: record }); },
     openPolicy: function (policyNumber, passcode) {

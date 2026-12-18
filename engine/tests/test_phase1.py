@@ -230,8 +230,11 @@ def test_careless_non_disclosure_pays_proportionately_after_sign_off():
 
 def test_deliberate_non_disclosure_and_would_have_declined():
     c, pid = issued_company(HealthDeclaration(170, 70, False, 5))
+    # The insurer must show deliberate or reckless (CIDRA s.5(4)): the rules treat it as careless and flag it
+    # for the Claims manager.
     out = c.claim(pid, {"date_of_death": "2027-03-01"}, record(("HYPERTENSION", 3), discussed=True))
-    assert out["decision"] == "avoid_keep_premiums"
+    assert out["decision"] == "pay_proportionate"
+    review = next(r for r in c.reviews.values() if r.gate == "claim_decision")
     c, pid = issued_company(HealthDeclaration(170, 70, False, 5))
     out = c.claim(pid, {"date_of_death": "2027-03-01"}, record(("CANCER_HISTORY", 1)))
     assert out["decision"] == "avoid_refund_premiums"

@@ -2,7 +2,7 @@
 
 Scripted claims (tests/fixtures/scripted_claims.json) cover a clean claim, careless
 non-disclosure that would have meant a higher price, the same price, or no cover,
-deliberate non-disclosure, a death outside the term, and a claim large enough to need
+a condition the GP had discussed (careless, flagged for the Claims manager), a death outside the term, and a claim large enough to need
 the Claims manager. 1,500 random claims then check the two implementations agree.
 """
 
@@ -68,7 +68,8 @@ def test_scripted_claims_reach_the_expected_decision():
         assert w["decision"] == c["expected"]["decision"], c["id"]
         assert w["gate"] == c["expected"]["gate"], c["id"]
         decisions.add(w["decision"])
-    assert decisions == {"pay_full", "pay_proportionate", "avoid_refund_premiums", "avoid_keep_premiums", "decline_not_covered"}
+    # avoid_keep_premiums is reached only by a Claims manager's finding (CIDRA s.5(4)), never by the rules alone.
+    assert decisions == {"pay_full", "pay_proportionate", "avoid_refund_premiums", "decline_not_covered"}
 
 
 def random_case(rng):

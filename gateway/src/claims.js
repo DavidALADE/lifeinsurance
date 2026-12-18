@@ -7,7 +7,9 @@
 //
 // Evidence: a (simulated) death certificate always; the (simulated) GP record when the policy was under two years
 // old at the date of death. In this demonstration the visitor chooses what the GP record shows, so every outcome can
-// be tried. People are in the loop where we choose to keep them: a Claims manager signs every decline, every reduced
+// be tried. The rules never presume a deliberate misrepresentation: the insurer has to show it (CIDRA s.5(4)), so
+// only the Claims manager can find it, on a claim the rules flagged, with a note giving the reasons.
+// People are in the loop where we choose to keep them: a Claims manager signs every decline, every reduced
 // payment and every claim above £250,000. A labelled simulated Claims manager signs after 45 seconds, or the visitor
 // plays the Claims manager.
 
@@ -194,16 +196,16 @@ async function settle(db, now, claim, record, proposal, explanation, outcome, si
 }
 
 // A sign-off by the simulated Claims manager or the visitor. agree = with the Claims agent's proposal.
-async function signOff(db, now, claim, agree, signer, signerType, note) {
+async function signOff(db, now, claim, agree, signer, signerType, note, finding = "") {
   const record = await policyRecord(db, claim.policy_number);
   const proposal = JSON.parse(claim.proposal), explanation = JSON.parse(claim.explanation);
   const policy = JSON.parse(claim.policy);
-  const outcome = C.reviewOutcome(proposal, policy.sum_assured, agree);
+  const outcome = C.reviewOutcome(proposal, policy.sum_assured, agree, finding);
   const ok = await moveStage(db, claim, { stage: "decided", stage_at: now.toISOString(),
     final: JSON.stringify({ ...outcome, decided_on: store.today(now) }), signed_by: signer, signer_type: signerType,
     signed_at: now.toISOString(), sign_off_note: note });
   if (!ok) return false;
-  if (record) await settle(db, now, claim, record, proposal, explanation, outcome, signer, !agree && outcome.decision !== proposal.decision);
+  if (record) await settle(db, now, claim, record, proposal, explanation, outcome, signer, !finding && !agree && outcome.decision !== proposal.decision);
   return true;
 }
 
@@ -286,11 +288,16 @@ export async function review(db, now, body) {
   if (Array.isArray(claim)) return claim;
   if (typeof body.agree !== "boolean") return [400, { error: "choose agree or overrule" }];
   if (claim.stage !== "awaiting_sign_off") return [409, { error: "This claim isn't waiting for a claims manager." }];
-  const note = typeof body.note === "string" ? body.note.slice(0, 300) : "";
+  const note = typeof body.note === "string" ? body.note.trim().slice(0, 300) : "";
+  const finding = body.finding === "deliberate_or_reckless" ? body.finding : "";
+  if (finding && !C.canFindDeliberate(JSON.parse(claim.proposal))) {
+    return [400, { error: "A deliberate or reckless finding is only possible where the GP had discussed the condition before the application." }];
+  }
+  if (finding && !note) return [400, { error: "The law puts it on us to show a deliberate or reckless mistake: write down your reasons in the note." }];
   const realData = realDataReason(note);
   if (realData) return [400, { error: `Please use made-up details only: this ${realData}.` }];
   const ok = await signOff(db, now, claim, body.agree, `Visitor acting as ${ROLE}`, "visitor",
-    `${body.agree ? "Agreed with the Claims agent" : "Overruled the Claims agent"}${note ? `: ${note}` : ""}`);
+    `${finding ? "Found the misrepresentation deliberate or reckless" : body.agree ? "Agreed with the Claims agent" : "Overruled the Claims agent"}${note ? `: ${note}` : ""}`, finding);
   if (!ok) return [409, { error: "Someone has already signed this." }];
   return view(db, now, claim.id);
 }
@@ -304,6 +311,7 @@ export async function record(db, id) {
   return [200, { id: c.id, at: c.at, policy_number: c.policy_number, claimant_relationship: c.relationship, date_of_death: c.date_of_death,
     evidence_needed: parse("evidence_needed"), gp_scenario: c.gp_scenario, evidence: parse("evidence"), declared_conditions: parse("declared"),
     policy: parse("policy"), proposal: parse("proposal"), explanation: parse("explanation"), gate: c.gate,
+    can_find_deliberate: c.proposal ? C.canFindDeliberate(parse("proposal")) : false,
     sign_off_role: c.gate ? ROLE : null, stage: c.stage, final: parse("final"), signed_by: c.signed_by, signer_type: c.signer_type,
     signed_at: c.signed_at, sign_off_note: c.sign_off_note, claims_version: c.claims_version }];
 }

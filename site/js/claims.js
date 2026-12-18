@@ -3,9 +3,13 @@
 // tests/test_claims_matches_engine.py checks they agree. The decision follows these published rules, never a model.
 //
 // Non-disclosure follows the shape of the Consumer Insurance (Disclosure and Representations) Act 2012 (CIDRA),
-// simplified, not legal advice: deliberate or reckless misrepresentation lets the insurer avoid the policy and keep
-// the premiums; careless misrepresentation depends on what the insurer would have done had it known (no cover:
-// avoid and refund premiums; a higher price: pay in proportion; the same price: pay in full).
+// simplified, not legal advice. Careless misrepresentation depends on what the insurer would have done had it known
+// (no cover: avoid and refund premiums; a higher price: pay in proportion; the same price: pay in full).
+// Deliberate or reckless misrepresentation lets the insurer avoid the policy and keep the premiums, but it is for the
+// insurer to show it (CIDRA s.5(4)). So these rules never presume it: every undeclared condition is treated as
+// careless, and one the GP had discussed with the person before they applied is flagged GP_DISCUSSED_BEFORE_APPLYING
+// for the Claims manager, who alone may find it deliberate or reckless, with reasons (version 1.1.0, after the
+// Ombudsman test set in docs/ombudsman-test-set.md).
 // Every claim not paid in full, and every claim above £250,000, is signed by a Claims manager.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./rating.js"), require("./underwriting.js"));
@@ -13,7 +17,7 @@
 })(typeof self !== "undefined" ? self : this, function (R, U) {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var CLAIM_AUTO_PAY_MAX = 250000;
   var MAX_RATING_MULTIPLIER = 3.0;
   var EVIDENCE_YEARS = 2; // the GP record is asked for when the policy is under two years old at death
@@ -45,10 +49,7 @@
     var sa = policy.sum_assured;
     if (!missing.length) { reasons.push("DECLARATION_MATCHES_RECORD"); return result("pay_full", sa, reasons); }
     missing.forEach(function (c) { reasons.push("UNDISCLOSED_" + c.code); });
-    if (missing.some(function (c) { return c.discussed_with_patient; })) {
-      reasons.push("MISREPRESENTATION_DELIBERATE_OR_RECKLESS");
-      return result("avoid_keep_premiums", 0, reasons);
-    }
+    if (missing.some(function (c) { return c.discussed_with_patient; })) reasons.push("GP_DISCUSSED_BEFORE_APPLYING");
     reasons.push("MISREPRESENTATION_CARELESS");
     var trueConditions = declared.conditions.concat(missing.map(function (c) {
       return { code: c.code, years_since_diagnosis: c.years_since_diagnosis_at_application, controlled: c.controlled };
@@ -96,7 +97,10 @@
   }
 
   // Claims manager review. Agree: as proposed. Overrule: in the family's favour, the full sum assured (as in the engine).
-  function reviewOutcome(proposal, sumAssured, agree) {
+  // finding "deliberate_or_reckless": only where the rules flagged GP_DISCUSSED_BEFORE_APPLYING; avoid, keep premiums.
+  function canFindDeliberate(proposal) { return proposal.reasons.indexOf("GP_DISCUSSED_BEFORE_APPLYING") >= 0; }
+  function reviewOutcome(proposal, sumAssured, agree, finding) {
+    if (finding === "deliberate_or_reckless" && canFindDeliberate(proposal)) return { decision: "avoid_keep_premiums", amount_gbp: 0, premium_refund_gbp: 0 };
     if (agree) return { decision: proposal.decision, amount_gbp: proposal.amount_gbp, premium_refund_gbp: proposal.premium_refund_gbp };
     return { decision: "pay_full", amount_gbp: sumAssured, premium_refund_gbp: 0 };
   }
@@ -138,6 +142,6 @@
   };
 
   return { VERSION: VERSION, CLAIM_AUTO_PAY_MAX: CLAIM_AUTO_PAY_MAX, decide: decide, premiumsPaid: premiumsPaid, needsGpRecord: needsGpRecord,
-    simulatedGpRecord: simulatedGpRecord, reviewOutcome: reviewOutcome, explain: explain, CONDITION_NAMES: CONDITION_NAMES,
+    simulatedGpRecord: simulatedGpRecord, reviewOutcome: reviewOutcome, canFindDeliberate: canFindDeliberate, explain: explain, CONDITION_NAMES: CONDITION_NAMES,
     EVIDENCE_YEARS: EVIDENCE_YEARS, PLAIN: PLAIN };
 });

@@ -190,10 +190,23 @@
         var acts = el("p", { "class": "actions" });
         var agree = el("button", { type: "button", "class": "btn small", id: "agree" }, "Agree with the proposal");
         var over = el("button", { type: "button", "class": "btn small secondary", id: "overrule" }, "Overrule: pay in full");
-        acts.appendChild(agree); acts.appendChild(over); demo.appendChild(acts);
-        function sign(yes) {
-          agree.disabled = over.disabled = true;
-          G.reviewClaim(auth, yes, note.value).then(function (r) {
+        acts.appendChild(agree); acts.appendChild(over);
+        var deliberate = null;
+        if (k.can_find_deliberate) {
+          demo.insertBefore(el("p", { "class": "hint" }, "The GP had discussed this condition before the application. Our rules treat it as an honest mistake, because the law puts it on us to show it was deliberate or reckless. If you find it was, say why in the note."), nl);
+          deliberate = el("button", { type: "button", "class": "btn small secondary", id: "deliberate" }, "Find it deliberate: keep the premiums");
+          acts.appendChild(deliberate);
+        }
+        demo.appendChild(acts);
+        var err = el("p", { "class": "errors", role: "alert" });
+        demo.appendChild(err);
+        function sign(yes, finding) {
+          [agree, over, deliberate].forEach(function (b) { if (b) b.disabled = true; });
+          G.reviewClaim(auth, yes, note.value, finding).then(function (r) {
+            if (r && r.httpStatus === 400) {
+              [agree, over, deliberate].forEach(function (b) { if (b) b.disabled = false; });
+              err.textContent = r.error; err.classList.add("show"); return;
+            }
             reviewing = false;
             if (r && !r.error) return render(r, false);
             G.openClaim(auth).then(function (o) { render(o, false); });
@@ -201,6 +214,7 @@
         }
         agree.addEventListener("click", function () { sign(true); });
         over.addEventListener("click", function () { sign(false); });
+        if (deliberate) deliberate.addEventListener("click", function () { sign(false, "deliberate_or_reckless"); });
       });
     });
     box.appendChild(demo);

@@ -21,22 +21,23 @@ function larkfieldDecision(c) {
   const f = c.facts_for_our_rules;
   const scenario = f.undeclared_matter_discussed_with_gp_before_applying ? "deliberate" : "careless";
   const evidence = C.simulatedGpRecord(DECLARED, scenario, STANDS_FOR[f.insurer_would_have]);
-  return C.decide(RB, POLICY, "2027-08-01", DECLARED, evidence).decision;
+  return C.decide(RB, POLICY, "2027-08-01", DECLARED, evidence);
 }
 
 const PAYS = (d) => d === "pay_full" || d === "pay_proportionate";
 
-test("the Ombudsman test set: Larkfield agrees on whether to pay in every case, and differs on premiums in four", () => {
+test("the Ombudsman test set: whether to pay agrees in every case; the full outcome in six, and the Claims manager can reach the other two", () => {
   assert.equal(SET.length, 8);
-  const rows = SET.map((c) => ({ ref: c.ref, ours: larkfieldDecision(c), theirs: c.outcome_the_ombudsman_accepted }));
-  for (const r of rows) assert.equal(PAYS(r.ours), PAYS(r.theirs), `${r.ref}: whether the claim is paid`);
-  const agree = rows.filter((r) => r.ours === r.theirs).map((r) => r.ref);
-  const differ = rows.filter((r) => r.ours !== r.theirs);
-  assert.deepEqual(agree, ["DRN-4559985", "DRN-4837166", "DRN-5417880", "DRN-4095564"]);
-  // Every difference is the same one: a matter discussed with the GP is treated as deliberate by Larkfield's rules,
-  // so premiums are kept, where the Ombudsman accepted it as careless and the premiums were refunded.
-  for (const r of differ) {
-    assert.equal(r.ours, "avoid_keep_premiums", r.ref);
-    assert.equal(r.theirs, "avoid_refund_premiums", r.ref);
+  const rows = SET.map((c) => ({ ref: c.ref, proposal: larkfieldDecision(c), theirs: c.outcome_the_ombudsman_accepted }));
+  for (const r of rows) assert.equal(PAYS(r.proposal.decision), PAYS(r.theirs), `${r.ref}: whether the claim is paid`);
+  const agree = rows.filter((r) => r.proposal.decision === r.theirs).map((r) => r.ref);
+  assert.deepEqual(agree, ["DRN-4559985", "DRN-4652778", "DRN-5154864", "DRN-5341163", "DRN-5417880", "DRN-5456097"]);
+  // The two the Ombudsman found deliberate or reckless: the rules propose careless (the insurer must show deliberate,
+  // CIDRA s.5(4)) and flag the claim, so the Claims manager can make that finding with reasons.
+  for (const r of rows.filter((x) => x.proposal.decision !== x.theirs)) {
+    assert.equal(r.theirs, "avoid_keep_premiums", r.ref);
+    assert.equal(r.proposal.decision, "avoid_refund_premiums", r.ref);
+    assert.ok(C.canFindDeliberate(r.proposal), r.ref);
+    assert.deepEqual(C.reviewOutcome(r.proposal, POLICY.sum_assured, false, "deliberate_or_reckless").decision, r.theirs);
   }
 });

@@ -180,7 +180,7 @@
   },
   {
     "id": "deliberate",
-    "description": "Deliberate: undisclosed condition the GP had discussed with them",
+    "description": "Condition the GP had discussed with them: treated as careless and flagged for the Claims manager (CIDRA s.5(4))",
     "policy": {
       "start_date": "2027-01-01",
       "end_date": "2052-01-01",
@@ -213,7 +213,7 @@
       ]
     },
     "expected": {
-      "decision": "avoid_keep_premiums",
+      "decision": "avoid_refund_premiums",
       "gate": "claim_decision"
     }
   },
