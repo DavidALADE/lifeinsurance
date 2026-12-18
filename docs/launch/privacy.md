@@ -11,4 +11,4 @@
 | What stays after 90 days | Three things: the anonymised book in the published nightly results (cover, term, premium, age, smoker, how the policy ended: no identity); AI readings, keyed by a fingerprint of the words, holding only condition codes or message labels; and the overnight check results, which are company figures only. |
 | Counting visitors | Visitors are counted by a salted hash of their internet address. The salt changes daily and is never published, and the counts are deleted after 2 days. Test: "visitors are counted by a salted hash, never by address". |
 
-Open point for the operator: the notice says the demo is run "by its author as a personal project", with questions handled through the public issue tracker. It doesn't name a person or give an email address.
+The notice names David Alade as the person who runs the demonstration (his decision, 18 December 2026). Questions and deletion requests go through the public issue tracker.
