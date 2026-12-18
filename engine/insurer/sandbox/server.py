@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ..agents.base import Agent
+from ..agents.underwriting import simulated_referral
 from ..explain import explain_case
 from ..ledger import Ledger, _canonical
 from ..limits import GATES, LIMITS
@@ -128,14 +129,12 @@ class Sandbox:
             raise ReviewError(f"case {case_id} is not waiting for a human")
         gate = GATES[case.pending_gate]
         uw = case.artefacts.get("underwriting") or {}
-        approve, rm = True, None
+        approve, rm, postpone = True, None, False
         if gate.name == "underwriting_referral":
-            rm = uw.get("rating_multiplier")
-            approve = rm is not None and rm <= LIMITS.max_rating_multiplier
-            rm = rm if approve else None
+            approve, rm, postpone = simulated_referral(uw)
         self.company.review(case_id, reviewer=f"Simulated {gate.signer_role}", role=gate.signer_role,
                             approve=approve, note=SIMULATED_NOTE, rating_multiplier=rm,
-                            actor_type="simulated_human")
+                            actor_type="simulated_human", postpone=postpone)
         return self.case_view(case_id)
 
     def run_company(self, body: dict[str, Any]) -> dict[str, Any]:
@@ -178,10 +177,11 @@ class Sandbox:
         for item in self.company.pending_reviews():
             g = GATES[item["gate"]]
             uw = item.get("underwriting") or {}
-            ok = item["gate"] != "underwriting_referral" or uw.get("rating_multiplier", 1) <= LIMITS.max_rating_multiplier
+            ok, rm, postpone = (simulated_referral(uw) if item["gate"] == "underwriting_referral"
+                                else (True, None, False))
             self.company.review(item["case_id"], f"Simulated {g.signer_role}", g.signer_role, approve=ok,
-                                rating_multiplier=uw.get("rating_multiplier") if item["gate"] == "underwriting_referral" and ok else None,
-                                note="simulated", actor_type="simulated_human")
+                                rating_multiplier=rm, note="simulated", actor_type="simulated_human",
+                                postpone=postpone)
             n += 1
         return n
 

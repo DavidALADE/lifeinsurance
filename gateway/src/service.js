@@ -112,6 +112,9 @@ export async function message(env, now, body, decideTask) {
   const ruleOut = CS.rules(text, facts);
   const { out, reasons } = CS.combine(d.output, ruleOut);
   if (d.output.reply_replaced) reasons.push("AI_REPLY_REPLACED");
+  // Asking for more cover: the published answer (a new application), never "Make a change", which can only reduce it.
+  const moreCover = out.intent !== "complaint" && !out.vulnerable && CS.asksForMoreCover(text);
+  if (moreCover) reasons.push("MORE_COVER_NEEDS_NEW_APPLICATION");
   const gate = CS.gateFor(out);
   const id = `S-${randomHex(8)}`;
   const respondBy = out.intent === "complaint" ? CS.addDays(day, CS.COMPLAINT_DEADLINE_DAYS) : null;
@@ -125,8 +128,8 @@ export async function message(env, now, body, decideTask) {
   }
   say(record, "customer", text, now, { contact_id: id });
   // A message showing signs of vulnerability opens kindly, whatever its intent.
-  const lines = [out.vulnerable && out.intent === "question" ? KIND_OPENING : out.reply];
-  if (CS.NEXT_STEP[out.intent]) lines.push(CS.NEXT_STEP[out.intent]);
+  const lines = [out.vulnerable && out.intent === "question" ? KIND_OPENING : moreCover ? CS.MORE_COVER_REPLY : out.reply];
+  if (CS.NEXT_STEP[out.intent] && !moreCover) lines.push(CS.NEXT_STEP[out.intent]);
   if (gate === "vulnerable_customer") lines.push(SAY.vulnerable_customer);
   if (out.intent === "complaint" && !out.uphold) lines.push(SAY.complaint_rejection(respondBy));
   say(record, "larkfield", lines.join(" "), now, { contact_id: id });

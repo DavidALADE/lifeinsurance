@@ -138,3 +138,26 @@ test("decision records hold no names or contact details", async () => {
   const row = e.DB.raw.prepare("SELECT * FROM underwriting WHERE id = ?").get(r.body.id);
   assert.ok(!JSON.stringify(row).includes("Ada"));
 });
+
+test("a condition outside the manual is postponed for medical evidence, not priced at the manual's rating", async () => {
+  // David's test, 18 Dec: HIV typed as "Other" plus BMI ~30 was accepted at x1.25 with no loading for the condition.
+  const e = env({});
+  const a = { height_cm: 175, weight_kg: 92.5, smoker: true, units_alcohol_per_week: 4, occupation_class: 1,
+    family_history_early_heart_disease: false, sum_assured: 350000,
+    conditions: [{ code: "OTHER", years_since_diagnosis: 3, controlled: true }] };
+  const first = await apply(e, a);
+  await poll(e, first.body.id, TIMING.gpReportSeconds + 1);
+  const s = await poll(e, first.body.id, TIMING.simulatedSignOffSeconds + 1);
+  assert.equal(s.body.outcome, "postpone");
+  assert.equal(s.body.evidence_needed, true);
+  assert.equal(s.body.monthly, null);
+  assert.ok(s.body.reasons.includes("a condition we need to know more about"));
+  const rec = (await call(e, `/api/underwriting/${first.body.id}/record`)).body;
+  assert.match(rec.sign_off_note, /medical evidence/);
+  // A visitor playing the underwriter may overrule and price it at the manual's rating, taking responsibility.
+  const b = await apply(e, a);
+  await poll(e, b.body.id, TIMING.gpReportSeconds + 1);
+  const v = await call(e, `/api/underwriting/${b.body.id}/review`);
+  assert.equal(v.body.if_agree.outcome, "postpone");
+  assert.equal(v.body.if_overrule.outcome, "rate_up");
+});

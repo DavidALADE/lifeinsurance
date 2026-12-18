@@ -76,9 +76,16 @@
     return null;
   }
 
-  // What a simulated underwriter does with a referral, as in the engine's simulated_humans():
-  // accept at the manual's points rating if it is within the maximum, otherwise decline.
+  // A condition outside the manual (reason UNKNOWN_CONDITION_*): the manual's points say nothing about it.
+  function needsMedicalEvidence(rating) {
+    return (rating.reasons || []).some(function (r) { return String(r).indexOf("UNKNOWN_CONDITION_") === 0; });
+  }
+
+  // What a simulated underwriter does with a referral, as in the engine's simulated_referral():
+  // a condition outside the manual is postponed until there is medical evidence (never priced at the manual's
+  // rating); otherwise accept at the manual's points rating if it is within the maximum, else decline.
   function simulatedReferralDecision(rating) {
+    if (needsMedicalEvidence(rating)) return { outcome: "postpone", rating_multiplier: rating.rating_multiplier };
     if (rating.rating_multiplier <= MAX_RATING_MULTIPLIER) {
       return { outcome: rating.rating_multiplier > 1 ? "rate_up" : "accept", rating_multiplier: rating.rating_multiplier };
     }
@@ -87,12 +94,16 @@
 
   // What a reviewer's choice means. Agreeing confirms the manual; disagreeing is recorded as a human override.
   // health_based_adverse_decision: overruling offers cover at the manual's own points rating, never beyond its maximum.
-  // underwriting_referral: agreeing is simulatedReferralDecision(); overruling declines.
+  // underwriting_referral: agreeing is simulatedReferralDecision(); overruling declines, except for a condition
+  //   outside the manual, where agreeing postpones for medical evidence and overruling offers cover at the
+  //   manual's rating (the reviewer takes responsibility for pricing it without evidence).
   // large_sum_assured: the Chief Underwriting Officer confirms the offer, or declines that amount of cover.
   function reviewOutcome(gate, rating, agree) {
     var m = rating.rating_multiplier;
     if (gate === "underwriting_referral") {
-      return agree ? simulatedReferralDecision(rating) : { outcome: "decline", rating_multiplier: m };
+      if (agree) return simulatedReferralDecision(rating);
+      if (needsMedicalEvidence(rating) && m <= MAX_RATING_MULTIPLIER) return { outcome: m > 1 ? "rate_up" : "accept", rating_multiplier: m };
+      return { outcome: "decline", rating_multiplier: m };
     }
     if (gate === "health_based_adverse_decision" && !agree) {
       return m <= MAX_RATING_MULTIPLIER ? { outcome: m > 1 ? "rate_up" : "accept", rating_multiplier: m }
@@ -136,7 +147,7 @@
   return {
     MANUAL_VERSION: MANUAL_VERSION, MAX_RATING_MULTIPLIER: MAX_RATING_MULTIPLIER,
     AUTO_ACCEPT_MAX_SUM_ASSURED: AUTO_ACCEPT_MAX_SUM_ASSURED,
-    manualRating: manualRating, gateFor: gateFor, simulatedReferralDecision: simulatedReferralDecision,
+    manualRating: manualRating, gateFor: gateFor, simulatedReferralDecision: simulatedReferralDecision, needsMedicalEvidence: needsMedicalEvidence,
     reviewOutcome: reviewOutcome,
     plainReasons: plainReasons, bmi: bmi, pyRound2: pyRound2,
   };

@@ -130,7 +130,7 @@ class Orchestrator:
         return out
 
     def review(self, case_id: str, reviewer: str, role: str, approve: bool, note: str = "",
-               rating_multiplier: float | None = None, actor_type: str = "human") -> Case:
+               rating_multiplier: float | None = None, actor_type: str = "human", postpone: bool = False) -> Case:
         self._check_running()
         case = self.cases[case_id]
         if case.status is not CaseStatus.PENDING_HUMAN:
@@ -145,9 +145,11 @@ class Orchestrator:
         if rating_multiplier is not None and not 1.0 <= rating_multiplier <= LIMITS.max_rating_multiplier:
             raise ReviewError(f"rating multiplier must be between 1.0 and {LIMITS.max_rating_multiplier}")
 
+        if postpone and (approve or gate.name != "underwriting_referral"):
+            raise ReviewError("only a referral that is not approved can be postponed")
         self.ledger.append(case_id=case_id, actor=reviewer, actor_type=actor_type, event="human.review",
                            payload={"gate": gate.name, "role": role, "approve": approve, "note": note,
-                                    "rating_multiplier": rating_multiplier})
+                                    "rating_multiplier": rating_multiplier, **({"postpone": True} if postpone else {})})
         case.artefacts["approvals"][gate.name] = {"by": reviewer, "approve": approve}
         case.pending_gate = None
         case.status = CaseStatus.IN_PROGRESS
@@ -163,6 +165,8 @@ class Orchestrator:
             return self._advance(case, "large_sum_check")
 
         if gate.name == "underwriting_referral":
+            if not approve and postpone:  # e.g. a condition outside the manual: wait for medical evidence
+                return self._close(case, CaseStatus.POSTPONED, f"postponed by {gate.signer_role}: needs medical evidence")
             if not approve:
                 return self._close(case, CaseStatus.DECLINED, f"declined by {gate.signer_role}")
             self._human_terms(case, reviewer, rating_multiplier or uw["rating_multiplier"])

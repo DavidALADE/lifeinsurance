@@ -21,8 +21,9 @@ from typing import Any
 
 from ..company import Company
 from ..ledger import Ledger
-from ..limits import GATES, LIMITS
+from ..limits import GATES
 from ..models.config import ModelConfig
+from ..agents.underwriting import simulated_referral
 from ..orchestrator import Orchestrator
 from .markets import RateScenario
 from .regulator import review_new_filings
@@ -38,10 +39,9 @@ def simulated_humans(company: Company, accepts) -> int:
         name = f"Simulated {gate.signer_role}"
         uw = item.get("underwriting") or {}
         if item["gate"] == "underwriting_referral":
-            ok = uw.get("rating_multiplier", 1) <= LIMITS.max_rating_multiplier
-            o.review(item["case_id"], name, gate.signer_role, approve=ok,
-                     rating_multiplier=uw.get("rating_multiplier") if ok else None, note="simulated",
-                     actor_type="simulated_human")
+            ok, rm, postpone = simulated_referral(uw)
+            o.review(item["case_id"], name, gate.signer_role, approve=ok, rating_multiplier=rm, note="simulated",
+                     actor_type="simulated_human", postpone=postpone)
         else:
             o.review(item["case_id"], name, gate.signer_role, approve=True, note="simulated",
                      actor_type="simulated_human")

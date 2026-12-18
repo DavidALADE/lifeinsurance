@@ -86,9 +86,27 @@ def manual_rating(h: dict, occupation_class: int):
     return outcome.value, multiplier, reasons
 
 
+def needs_medical_evidence(reasons) -> bool:
+    """True when a condition outside the manual was declared (reason UNKNOWN_CONDITION_*)."""
+    return any(str(r).startswith("UNKNOWN_CONDITION_") for r in reasons or [])
+
+
+def simulated_referral(uw: dict) -> tuple[bool, float | None, bool]:
+    """What the labelled simulated Underwriter does with a referral: (approve, rating_multiplier, postpone).
+    A condition outside the manual is postponed for medical evidence, never priced at the manual's rating;
+    otherwise accept at the manual's rating if within the maximum, else decline. Same as
+    simulatedReferralDecision() in the website's site/js/underwriting.js."""
+    from ..limits import LIMITS
+    if uw.get("medical_evidence_needed"):
+        return False, None, True
+    rm = uw.get("rating_multiplier")
+    ok = rm is not None and rm <= LIMITS.max_rating_multiplier
+    return ok, (rm if ok else None), False
+
+
 class UnderwritingAgent(Agent):
     name = "underwriting"
-    version = "0.1.0"
+    version = "0.1.1"
     owner = "SMF23 Chief Underwriting Officer"
 
     def run(self, case: Case, ctx: AgentContext):
@@ -106,4 +124,8 @@ class UnderwritingAgent(Agent):
             "smoker": h["smoker"],
             "manual": MANUAL_VERSION,
         }
+        if needs_medical_evidence(reasons):
+            # A condition outside the manual: the manual's points say nothing about it, so its rating can't be
+            # trusted as the price. The underwriter postpones until there is medical evidence (0.1.1).
+            output["medical_evidence_needed"] = True
         return self.result(output, reasons or ["STANDARD_RISK"], needs_human=gate)
