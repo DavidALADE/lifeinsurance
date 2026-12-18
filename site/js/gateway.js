@@ -42,6 +42,13 @@
     reviewContact: function (auth, id, agree, note) {
       return call("/api/account/review", { policy_number: auth.number, passcode: auth.passcode, contact_id: id, agree: agree, note: note || "" });
     },
+    cancel: function (auth, reason, confirm) {
+      return call("/api/account/cancel", { policy_number: auth.number, passcode: auth.passcode, reason: reason, confirm: !!confirm });
+    },
+    demoTime: function (auth, step, plan) {
+      return call("/api/account/demo-time", { policy_number: auth.number, passcode: auth.passcode, step: step,
+        miss_next: !!plan.miss_next, stop_paying: !!plan.stop_paying });
+    },
     claim: function (body) { return call("/api/claims", body); },
     openClaim: function (auth) { return call("/api/claims/open", { claim_id: auth.id, passcode: auth.passcode }); },
     claimCase: function (auth) { return call("/api/claims/review-case", { claim_id: auth.id, passcode: auth.passcode }); },

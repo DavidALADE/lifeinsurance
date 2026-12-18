@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var GW = window.LarkfieldGateway, V = window.LarkfieldPolicyView, el = V.el, D = window.LarkfieldDocuments;
-  var SV = window.LarkfieldServicing, O = window.LarkfieldOnboarding, G = window.LarkfieldGuard;
+  var SV = window.LarkfieldServicing, O = window.LarkfieldOnboarding, G = window.LarkfieldGuard, CL = window.LarkfieldClosure;
   var $ = function (id) { return document.getElementById(id); };
   var auth = null, record = null, local = false, rb = null, pollTimer = null;
   var LOCAL_KEY = "larkfield_local_policies";
@@ -41,7 +41,7 @@
 
   // ---- tabs -----------------------------------------------------------------------------------------------------
   function tab(name) {
-    ["policy", "change", "messages"].forEach(function (t) {
+    ["policy", "change", "messages", "end"].forEach(function (t) {
       $("tab-" + t).setAttribute("aria-selected", String(t === name));
       $("panel-" + t).hidden = t !== name;
     });
@@ -53,6 +53,9 @@
     var p = $("panel-policy");
     p.innerHTML = "";
     p.appendChild(el("h2", {}, record.holder.first_name + " " + record.holder.last_name));
+    if (record.closure && !record.claim) {
+      p.appendChild(el("p", { "class": "note", id: "ended-note" }, "This policy has ended. " + CL.PLAIN[record.closure.type] + ", " + D.longDate(record.closure.date) + "."));
+    }
     if (record.claim) {
       var ended = { claim_paid: "This policy has ended: a claim was paid.", avoided: "This policy has ended: a claim was made and the policy was cancelled from the start.",
         claim_declined: "A claim on this policy was declined." }[record.status] || "A claim has been made on this policy and is being looked at.";
@@ -105,6 +108,101 @@
     record = data.record;
     renderPolicy();
     renderMessages(data);
+    renderEnd();
+  }
+
+  // ---- cancelling, and the demonstration control (section 7) ----------------------------------------------------------
+  var lastEvents = null;
+  var EVENT_TEXT = { collected: "Premium collected", missed: "Premium missed: reminder sent", lapsed: "Second premium in a row missed: cover ended",
+    expired: "Policy reached its end date" };
+
+  function eventsList() {
+    var ul = el("ul", { id: "time-events" });
+    var collected = lastEvents.filter(function (e) { return e.type === "collected"; }).length;
+    if (collected) ul.appendChild(el("li", {}, collected + " premium" + (collected > 1 ? "s" : "") + " collected"));
+    lastEvents.filter(function (e) { return e.type !== "collected"; }).forEach(function (e) { ul.appendChild(el("li", {}, D.longDate(e.date) + ": " + EVENT_TEXT[e.type])); });
+    if (!lastEvents.length) ul.appendChild(el("li", {}, "No payments were due."));
+    return ul;
+  }
+
+  function renderEnd() {
+    var p = $("panel-end");
+    p.innerHTML = "";
+    if (local) { p.appendChild(el("p", { "class": "note" }, "Cancelling needs our online service, which couldn't be reached when this policy was set up.")); return; }
+    if (record.status !== "in_force") {
+      p.appendChild(el("h2", {}, "Your policy has ended"));
+      var why = record.closure ? CL.PLAIN[record.closure.type] + ", " + D.longDate(record.closure.date) + "." : "A claim has been made on this policy.";
+      p.appendChild(el("p", { id: "end-status" }, why));
+      if (record.closure && record.closure.refund_gbp) p.appendChild(el("p", {}, "Refund: " + D.gbp(record.closure.refund_gbp) + "."));
+      p.appendChild(el("p", {}, "Your letters are under \"Your policy\"."));
+      if (lastEvents) p.appendChild(eventsList());
+      return;
+    }
+    p.appendChild(el("h2", {}, "Cancel your policy"));
+    p.appendChild(el("p", {}, CL.policyDate(record, today()) <= record.cancellation_window_ends
+      ? "You can cancel at any time. Until " + D.longDate(record.cancellation_window_ends) + " we'll refund every premium you've paid. After that there's no refund, because the policy has no cash value."
+      : "You can cancel at any time. Your 30-day cancellation period ended on " + D.longDate(record.cancellation_window_ends) + ", so there's no refund, because the policy has no cash value."));
+    var sel = el("select", { id: "cancel-reason" });
+    sel.appendChild(el("option", { value: "" }, "Choose one"));
+    Object.keys(CL.REASONS).forEach(function (k) { sel.appendChild(el("option", { value: k }, CL.REASONS[k])); });
+    p.appendChild(field("Why are you cancelling?", sel));
+    var help = el("p", { "class": "note", id: "afford-help", hidden: "" },
+      "If it's the cost, you could keep some cover for less by reducing your cover or shortening your term under \"Make a change\". MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries.");
+    p.appendChild(help);
+    sel.addEventListener("change", function () { help.hidden = sel.value !== "afford"; });
+    var acts = el("p", { "class": "actions" });
+    var go = el("button", { type: "button", "class": "btn secondary", id: "cancel-go" }, "Cancel my policy");
+    acts.appendChild(go); p.appendChild(acts);
+    go.addEventListener("click", function () {
+      var reason = sel.value;
+      var problem = CL.cancelProblem(record, reason);
+      if (problem) { errors($("acct-errors"), problem); return; }
+      GW.cancel(auth, reason, false).then(function (r) {
+        if (!r) { errors($("acct-errors"), "Sorry, we couldn't do that just now. Please try again."); return; }
+        if (r.httpStatus !== 409) { errors($("acct-errors"), r.error); return; }
+        errors($("acct-errors"), "");
+        var old = $("cancel-confirm"); if (old) old.remove();
+        var box = el("div", { "class": "note", id: "cancel-confirm" });
+        box.appendChild(el("p", {}, r.preview.within_cancellation_window
+          ? "Your policy will be cancelled from the start" + (r.preview.refund_gbp ? " and we'll refund " + D.gbp(r.preview.refund_gbp) + "." : ". No premiums have been collected yet, so there's nothing to refund.") + " You won't be covered."
+          : "Your cover will end on " + D.longDate(r.preview.date) + ". There's no refund. You won't be covered from then on."));
+        var yes = el("button", { type: "button", "class": "btn", id: "cancel-yes" }, "Yes, cancel my policy");
+        yes.addEventListener("click", function () {
+          GW.cancel(auth, reason, true).then(function (c) {
+            if (c && c.httpStatus === 200) { refresh(); tab("end"); }
+            else errors($("acct-errors"), (c && c.error) || "Sorry, we couldn't do that just now.");
+          });
+        });
+        box.appendChild(yes);
+        p.appendChild(box);
+      });
+    });
+
+    // The demonstration control: clearly labelled, and only for this policy.
+    var demo = el("div", { "class": "demo-box", id: "time-box" });
+    demo.appendChild(el("h3", {}, "Demonstration: move this policy forward in time"));
+    demo.appendChild(el("p", {}, "See what happens later in a policy's life without waiting. This only changes this policy's demonstration date (now " +
+      D.longDate(CL.policyDate(record, today())) + "). Next payment due " + D.longDate(CL.nextDue(record)) + "."));
+    var miss = el("label", { "class": "cond-check" }); var missBox = el("input", { type: "checkbox", id: "miss-next" });
+    miss.appendChild(missBox); miss.appendChild(document.createTextNode(" Miss the next payment"));
+    var stop = el("label", { "class": "cond-check" }); var stopBox = el("input", { type: "checkbox", id: "stop-paying" });
+    stop.appendChild(stopBox); stop.appendChild(document.createTextNode(" Stop paying"));
+    demo.appendChild(miss); demo.appendChild(stop);
+    var steps = el("p", { "class": "actions" });
+    [["month", "Move forward a month"], ["year", "Move forward a year"], ["end", "Move to the end of the term"]].forEach(function (s) {
+      var b = el("button", { type: "button", "class": "btn small secondary", id: "time-" + s[0] }, s[1]);
+      b.addEventListener("click", function () {
+        GW.demoTime(auth, s[0], { miss_next: missBox.checked, stop_paying: stopBox.checked }).then(function (r) {
+          if (!r || r.httpStatus !== 200) { errors($("acct-errors"), (r && r.error) || "Sorry, we couldn't do that just now."); return; }
+          lastEvents = r.events;
+          refresh();
+        });
+      });
+      steps.appendChild(b);
+    });
+    demo.appendChild(steps);
+    if (lastEvents) demo.appendChild(eventsList());
+    p.appendChild(demo);
   }
 
   function refresh() {
@@ -249,7 +347,7 @@
 
   function start() {
     window.loadRatingBasis().then(function (b) { rb = b; });
-    ["policy", "change", "messages"].forEach(function (t) { $("tab-" + t).addEventListener("click", function () { tab(t); }); });
+    ["policy", "change", "messages", "end"].forEach(function (t) { $("tab-" + t).addEventListener("click", function () { tab(t); }); });
     $("change-type").addEventListener("change", buildChangeForm);
     $("sign-out").addEventListener("click", function () { window.location.reload(); });
     $("message-form").addEventListener("submit", function (e) {

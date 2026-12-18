@@ -22,6 +22,9 @@
 //   POST /api/claims/open        follow a claim with its reference and passcode; moves it on (GP record, sign-off)
 //   POST /api/claims/review-case, /api/claims/review   the visitor plays the Claims manager
 //   GET  /api/claims/:id/record  the claim record: evidence, differences, decision and sign-off (no names)
+//   POST /api/account/cancel     section 7: cancel (a full refund within 30 days); confirm after seeing the refund
+//   POST /api/account/demo-time  demonstration control: move this policy forward a month, a year or to its end date
+//   GET  /api/closures/summary   how policies have ended, refunds and the lapse rate (no names)
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
@@ -33,6 +36,7 @@ import * as uw from "./underwrite.js";
 import * as ob from "./onboard.js";
 import * as sv from "./service.js";
 import * as cl from "./claims.js";
+import * as cz from "./closure.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -168,6 +172,10 @@ async function route(request, env, now) {
     const [status, out] = await cl.record(db, m[1]);
     return json(out, status);
   }
+  if (request.method === "GET" && path === "/api/closures/summary") {
+    const [status, out] = await cz.summary(db);
+    return json(out, status);
+  }
   if (request.method === "GET" && path.startsWith("/api/decisions/")) {
     const row = await db.prepare("SELECT id, at, task, source, reason, models, input_hash, output, neurons FROM decisions WHERE id = ?")
       .bind(path.split("/").pop()).first();
@@ -230,7 +238,7 @@ async function route(request, env, now) {
     return json(out, status);
   }
   const claimRoutes = { "/api/claims": cl.submit, "/api/claims/open": cl.open, "/api/claims/review-case": cl.reviewCase,
-    "/api/claims/review": cl.review };
+    "/api/claims/review": cl.review, "/api/account/cancel": cz.cancel, "/api/account/demo-time": cz.demoTime };
   if (claimRoutes[path]) {
     const [status, out] = await claimRoutes[path](db, now, body);
     return json(out, status);
