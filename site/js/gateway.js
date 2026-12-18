@@ -35,6 +35,13 @@
     reviewCase: function (id) { return call("/api/underwriting/" + id + "/review"); },
     review: function (id, agree, note) { return call("/api/underwriting/" + id + "/review", { agree: agree, note: note || "" }); },
     onboard: function (body) { return call("/api/onboard", body); },
+    change: function (auth, change, expectedMonthly) {
+      return call("/api/account/change", { policy_number: auth.number, passcode: auth.passcode, change: change, expected_monthly: expectedMonthly });
+    },
+    message: function (auth, text) { return call("/api/account/message", { policy_number: auth.number, passcode: auth.passcode, message: text }); },
+    reviewContact: function (auth, id, agree, note) {
+      return call("/api/account/review", { policy_number: auth.number, passcode: auth.passcode, contact_id: id, agree: agree, note: note || "" });
+    },
     savePolicy: function (passcode, record) { return call("/api/policies", { passcode: passcode, record: record }); },
     openPolicy: function (policyNumber, passcode) {
       return call("/api/policies/open", { policy_number: policyNumber, passcode: passcode });

@@ -1,11 +1,18 @@
-/* Larkfield Life: see your policy again with its number and passcode (build plan section 4). */
+/* Larkfield Life: my account (build plan sections 4 and 5). Sign in with the policy number and passcode; see the
+ * policy and documents, make changes, and message customer service. Changes use the published rules in
+ * js/servicing.js; the online service checks them again before anything is saved. */
 (function () {
   "use strict";
-  var GW = window.LarkfieldGateway, V = window.LarkfieldPolicyView, el = V.el;
+  var GW = window.LarkfieldGateway, V = window.LarkfieldPolicyView, el = V.el, D = window.LarkfieldDocuments;
+  var SV = window.LarkfieldServicing, O = window.LarkfieldOnboarding, G = window.LarkfieldGuard;
   var $ = function (id) { return document.getElementById(id); };
+  var auth = null, record = null, local = false, rb = null, pollTimer = null;
+  var LOCAL_KEY = "larkfield_local_policies";
+  var WHO = { customer: "You", larkfield: "Larkfield customer service", care_lead: "Customer care team", complaints_handler: "Complaints team" };
 
-  function errors(msg) {
-    var box = $("errors");
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  function errors(box, msg) {
     box.innerHTML = "";
     if (!msg) { box.classList.remove("show"); return; }
     box.appendChild(el("p", {}, msg));
@@ -20,40 +27,258 @@
   }
 
   // Policies set up while the online service couldn't be reached live in this browser only.
+  function localStore() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}"); } catch (e) { return {}; } }
   function openLocally(number, passcode) {
-    var all = {};
-    try { all = JSON.parse(localStorage.getItem("larkfield_local_policies") || "{}"); } catch (e) { /* ignore */ }
-    var p = all[number];
+    var p = localStore()[number];
     if (!p) return Promise.resolve(null);
     return sha(number + "|" + passcode).then(function (h) { return h === p.hash ? { record: p.record, local: true } : null; });
   }
-
-  function render(r) {
-    var out = $("result"), rec = r.record;
-    out.innerHTML = "";
-    out.hidden = false;
-    $("open-form").hidden = true;
-    out.appendChild(el("h2", {}, rec.holder.first_name + " " + rec.holder.last_name));
-    out.appendChild(V.summary(rec));
-    out.appendChild(el("h3", {}, "Your documents"));
-    out.appendChild(V.documentsList(rec));
-    if (r.local) out.appendChild(el("p", { "class": "note" }, "This policy is saved in this browser only."));
-    out.appendChild(el("p", { "class": "muted" }, "Changing your policy, making a claim and cancelling online will open here in this demonstration later."));
+  function saveLocally(rec) {
+    var all = localStore();
+    all[rec.policy_number].record = rec;
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
   }
 
-  $("open-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var number = $("policy-number").value.trim().toUpperCase(), passcode = $("passcode").value;
-    if (!/^LL-\d{8}$/.test(number)) { errors("Enter your policy number, for example LL-12345674."); return; }
-    if (!passcode) { errors("Enter your passcode."); return; }
-    errors("");
-    GW.openPolicy(number, passcode).then(function (r) {
-      if (r && r.httpStatus === 200) return r;
-      return openLocally(number, passcode).then(function (l) {
-        if (l) return l;
-        errors(r && r.httpStatus === 429 ? r.error : "That policy number and passcode don't match.");
-        return null;
+  // ---- tabs -----------------------------------------------------------------------------------------------------
+  function tab(name) {
+    ["policy", "change", "messages"].forEach(function (t) {
+      $("tab-" + t).setAttribute("aria-selected", String(t === name));
+      $("panel-" + t).hidden = t !== name;
+    });
+    errors($("acct-errors"), "");
+  }
+
+  // ---- render ----------------------------------------------------------------------------------------------------
+  function renderPolicy() {
+    var p = $("panel-policy");
+    p.innerHTML = "";
+    p.appendChild(el("h2", {}, record.holder.first_name + " " + record.holder.last_name));
+    p.appendChild(V.summary(record));
+    p.appendChild(el("h3", {}, "Your documents"));
+    p.appendChild(V.documentsList(record));
+    if (local) p.appendChild(el("p", { "class": "note" }, "This policy is saved in this browser only, because our online service couldn't be reached when you set it up. You can make changes here; messages need the online service."));
+  }
+
+  function renderMessages(data) {
+    var chat = $("chat");
+    chat.innerHTML = "";
+    (record.messages || []).forEach(function (m) {
+      var li = el("li", { "class": m.from === "customer" ? "customer" : "staff" });
+      li.appendChild(el("span", { "class": "who" }, WHO[m.from] + (m.signed_by && /simulated/.test(m.signed_by) ? " (simulated)" : "")));
+      li.appendChild(document.createTextNode(m.text));
+      chat.appendChild(li);
+    });
+    var w = $("waiting");
+    w.innerHTML = "";
+    clearTimeout(pollTimer);
+    var waiting = (data && data.waiting) || [];
+    waiting.forEach(function (item) {
+      var box = el("div", { "class": "demo-box" });
+      box.appendChild(el("h3", {}, "Demonstration: waiting for the " + item.role));
+      box.appendChild(el("p", {}, item.gate === "vulnerable_customer"
+        ? "A person looks at messages that suggest someone may need extra support. A labelled simulated " + item.role + " will reply within a minute, or you can play the " + item.role + " yourself."
+        : "A person signs any final response that rejects a complaint. A labelled simulated " + item.role + " will sign within a minute, agreeing with the agent, or you can play the " + item.role + " yourself."));
+      var actions = el("p", { "class": "actions" });
+      [[item.gate === "vulnerable_customer" ? "Offer support" : "Agree: don't uphold", true],
+        [item.gate === "vulnerable_customer" ? "Offer support" : "Overrule: uphold the complaint", false]].forEach(function (o, i) {
+        if (item.gate === "vulnerable_customer" && i === 1) return;
+        var b = el("button", { type: "button", "class": "btn secondary" }, o[0]);
+        b.addEventListener("click", function () {
+          GW.reviewContact(auth, item.id, o[1]).then(function (r) { if (r && r.httpStatus === 200) show(r); });
+        });
+        actions.appendChild(b);
       });
-    }).then(function (r) { if (r) render(r); });
-  });
+      box.appendChild(actions);
+      box.appendChild(el("p", { "class": "muted" }, "Your decision is recorded as made by a visitor acting as the " + item.role + "."));
+      w.appendChild(box);
+    });
+    if (waiting.length) pollTimer = setTimeout(refresh, 10000);
+    $("message-form").hidden = local;
+  }
+
+  function show(data) {
+    record = data.record;
+    renderPolicy();
+    renderMessages(data);
+  }
+
+  function refresh() {
+    GW.openPolicy(auth.number, auth.passcode).then(function (r) { if (r && r.httpStatus === 200) show(r); });
+  }
+
+  // ---- changes ---------------------------------------------------------------------------------------------------
+  function field(label, input, hint) {
+    var f = el("div", { "class": "field" });
+    var l = el("label", { "class": "q", "for": input.id }, label);
+    f.appendChild(l);
+    if (hint) f.appendChild(el("p", { "class": "hint" }, hint));
+    f.appendChild(input);
+    return f;
+  }
+  function input(id, type, value, attrs) {
+    var i = el("input", Object.assign({ id: id, type: type, autocomplete: "off" }, attrs || {}));
+    if (value !== undefined && value !== null) i.value = value;
+    return i;
+  }
+
+  function trustRows(box, trust) {
+    var t = trust || { trustees: [""], beneficiaries: [{ name: "", relationship: "", share: 100 }] };
+    var tr = el("div", { id: "ch-trustees" });
+    t.trustees.concat([""]).slice(0, 3).forEach(function (name, i) {
+      tr.appendChild(input("ch-trustee-" + i, "text", name, { "class": "trustee", maxlength: "80", "aria-label": "Trustee " + (i + 1) }));
+    });
+    box.appendChild(field("Trustees (as well as you)", tr, trust ? "Trustees can be added here but not removed." : "At least one other person, made-up names please."));
+    var bens = el("div", { id: "ch-bens" });
+    t.beneficiaries.concat([{ name: "", relationship: "", share: "" }]).slice(0, 5).forEach(function (b, i) {
+      var row = el("div", { "class": "pair ben" });
+      [["Name", "ben-name", b.name], ["Relationship", "ben-rel", b.relationship], ["Share (%)", "ben-share", b.share]].forEach(function (f) {
+        var lab = el("label", {}, f[0] + " (person " + (i + 1) + ")");
+        lab.appendChild(input("", f[1] === "ben-share" ? "number" : "text", f[2], { "class": f[1] }));
+        row.appendChild(lab);
+      });
+      bens.appendChild(row);
+    });
+    box.appendChild(field("Beneficiaries", bens, "Shares must add up to 100%."));
+  }
+  function readTrust() {
+    return {
+      trustees: [].map.call(document.querySelectorAll("#ch-trustees .trustee"), function (i) { return i.value.trim(); }).filter(Boolean),
+      beneficiaries: [].map.call(document.querySelectorAll("#ch-bens .ben"), function (row) {
+        return { name: row.querySelector(".ben-name").value.trim(), relationship: row.querySelector(".ben-rel").value.trim(),
+          share: Number(row.querySelector(".ben-share").value) };
+      }).filter(function (b) { return b.name || b.relationship; }),
+    };
+  }
+
+  function readChange(type) {
+    if (type === "contact") return { type: type, address_line: $("ch-address").value, postcode: $("ch-postcode").value, email: $("ch-email").value };
+    if (type === "payment_day") return { type: type, payment_day: Number($("ch-day").value) };
+    if (type === "reduce_cover") return { type: type, sum_assured: Math.round(Number($("ch-sum").value)) };
+    if (type === "shorten_term") return { type: type, term_years: Number($("ch-term").value) };
+    return { type: "trust", trust: readTrust() };
+  }
+
+  function buildChangeForm() {
+    var type = $("change-type").value, box = $("change-form");
+    box.innerHTML = "";
+    $("change-done").hidden = true;
+    if (!type) return;
+    if (type === "contact") {
+      box.appendChild(field("First line of address", input("ch-address", "text", record.holder.address_line, { maxlength: "120" })));
+      box.appendChild(field("Postcode", input("ch-postcode", "text", record.holder.postcode, { maxlength: "8", "class": "short" })));
+      box.appendChild(field("Email address", input("ch-email", "email", record.holder.email, { maxlength: "80" })));
+    } else if (type === "payment_day") {
+      var sel = el("select", { id: "ch-day", "class": "short" });
+      for (var d = 1; d <= 28; d++) sel.appendChild(el("option", { value: String(d) }, String(d)));
+      sel.value = String(record.direct_debit.payment_day);
+      box.appendChild(field("New payment day", sel, "Your next payment moves to this day, at least 14 days from today."));
+    } else if (type === "reduce_cover") {
+      box.appendChild(field("New amount of cover (£)", input("ch-sum", "number", "", { min: "1", inputmode: "numeric", "class": "short" }),
+        "Now £" + record.sum_assured.toLocaleString("en-GB") + ". Your premium goes down; you don't need to answer any health questions."));
+    } else if (type === "shorten_term") {
+      var ts = el("select", { id: "ch-term", "class": "short" });
+      for (var t = record.term_years - 1; t >= 5; t--) ts.appendChild(el("option", { value: String(t) }, t + " years"));
+      box.appendChild(field("New term", ts, "Now " + record.term_years + " years, ending " + D.longDate(record.end_date) + "."));
+    } else {
+      trustRows(box, record.trust);
+    }
+    var priced = type === "reduce_cover" || type === "shorten_term";
+    var actions = el("p", { "class": "actions" });
+    var go = el("button", { type: "button", "class": "btn", id: "change-go" }, priced ? "See my new premium" : "Save this change");
+    actions.appendChild(go);
+    box.appendChild(actions);
+    go.addEventListener("click", function () { submitChange(type, priced); });
+  }
+
+  function submitChange(type, priced) {
+    var c = readChange(type), box = $("acct-errors");
+    var problem = SV.changeProblem(record, c, rb, today());
+    if (!problem && G.realDataReason(c)) problem = "Please use made-up details only: something you entered " + G.realDataReason(c) + ".";
+    if (problem) { errors(box, problem); return; }
+    errors(box, "");
+    if (priced && !$("change-confirm")) {
+      var p = SV.preview(record, c, rb);
+      var note = el("div", { "class": "note", id: "change-confirm" });
+      note.appendChild(el("p", {}, "Your new premium would be " + D.gbp(p.monthly_premium) + " a month (now " + D.gbp(record.monthly_premium) + ")" +
+        (p.end_date ? ", and your cover would end on " + D.longDate(p.end_date) : "") + ". The change starts today."));
+      var ok = el("button", { type: "button", "class": "btn" }, "Confirm this change");
+      ok.addEventListener("click", function () { save(c, p.monthly_premium); });
+      note.appendChild(ok);
+      $("change-form").appendChild(note);
+      return;
+    }
+    save(c, undefined);
+  }
+
+  function save(c, expected) {
+    var done = function (rec) {
+      record = rec;
+      renderPolicy();
+      $("change-form").innerHTML = "";
+      $("change-type").value = "";
+      $("change-done").textContent = "Done. Your change is saved and your documents have been updated.";
+      $("change-done").hidden = false;
+    };
+    if (local) {
+      var rec = SV.applyChange(record, c, rb, today());
+      saveLocally(rec);
+      done(rec);
+      return;
+    }
+    GW.change(auth, c, expected).then(function (r) {
+      if (!r) { errors($("acct-errors"), "Sorry, we couldn't save that just now. Please try again."); return; }
+      if (r.httpStatus !== 200) { errors($("acct-errors"), r.error); return; }
+      done(r.record);
+    });
+  }
+
+  // ---- sign in ---------------------------------------------------------------------------------------------------
+  function signedIn(r, number, passcode) {
+    auth = { number: number, passcode: passcode };
+    local = !!r.local;
+    $("open-form").hidden = true;
+    $("account").hidden = false;
+    show(r);
+    tab("policy");
+  }
+
+  function start() {
+    window.loadRatingBasis().then(function (b) { rb = b; });
+    ["policy", "change", "messages"].forEach(function (t) { $("tab-" + t).addEventListener("click", function () { tab(t); }); });
+    $("change-type").addEventListener("change", buildChangeForm);
+    $("sign-out").addEventListener("click", function () { window.location.reload(); });
+    $("message-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = $("message").value.trim();
+      if (!text) return;
+      var real = G.realDataReason(text);
+      if (real) { errors($("acct-errors"), "Please use made-up details only: your message " + real + "."); return; }
+      $("send").disabled = true;
+      GW.message(auth, text).then(function (r) {
+        $("send").disabled = false;
+        if (!r) { errors($("acct-errors"), "Sorry, we couldn't send that just now. Please try again."); return; }
+        if (r.httpStatus !== 200) { errors($("acct-errors"), r.error); return; }
+        $("message").value = "";
+        errors($("acct-errors"), "");
+        refresh();
+      });
+    });
+    $("open-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var number = $("policy-number").value.trim().toUpperCase(), passcode = $("passcode").value;
+      if (!/^LL-\d{8}$/.test(number)) { errors($("errors"), "Enter your policy number, for example LL-12345674."); return; }
+      if (!passcode) { errors($("errors"), "Enter your passcode."); return; }
+      errors($("errors"), "");
+      GW.openPolicy(number, passcode).then(function (r) {
+        if (r && r.httpStatus === 200) return r;
+        return openLocally(number, passcode).then(function (l) {
+          if (l) return l;
+          errors($("errors"), r && r.httpStatus === 429 ? r.error : "That policy number and passcode don't match.");
+          return null;
+        });
+      }).then(function (r) { if (r) signedIn(r, number, passcode); });
+    });
+  }
+
+  start();
 })();

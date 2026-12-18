@@ -72,6 +72,7 @@ export async function onboard(db, now, body) {
   const number = policyNumber();
   const record = O.buildPolicy({ policy_number: number, today, term: quote.term, sum_assured: quote.sum_assured, smoker: quote.smoker,
     monthly: final.monthly, standard_monthly: quote.standard_monthly, outcome: final.outcome, underwriting_id: uw.id, basis: quote.basis,
+    age_next_birthday: quote.age_next_birthday, rating_multiplier: final.rating_multiplier,
     holder: body.holder, direct_debit: body.direct_debit, needs: body.needs, trust: body.trust || null, checks: check.reasons });
   const documents = [];
   for (const doc of D.all(record)) documents.push({ key: doc.key, title: doc.title, sha256: await sha256(D.toHtml(doc, record)) });

@@ -88,7 +88,8 @@
   function preview(number) {
     return O.buildPolicy({ policy_number: number || "(given when you accept)", today: today(), term: offer.term, sum_assured: offer.sum,
       smoker: offer.smoker, monthly: offer.monthly, standard_monthly: offer.standard_monthly, outcome: offer.outcome,
-      underwriting_id: offer.id, basis: offer.basis, holder: holder(), direct_debit: directDebit(), needs: needs(), trust: trust(),
+      underwriting_id: offer.id, basis: offer.basis, age_next_birthday: offer.age_next_birthday,
+      rating_multiplier: offer.rating_multiplier === undefined ? null : offer.rating_multiplier, holder: holder(), direct_debit: directDebit(), needs: needs(), trust: trust(),
       checks: ["ID_CHECK_PASSED_SYNTHETIC", "SANCTIONS_CLEAR_SYNTHETIC"] });
   }
 

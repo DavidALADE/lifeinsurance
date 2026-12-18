@@ -27,10 +27,11 @@
       ["Policy term", r.term_years + " years"], ["Smoker status", r.smoker ? "Smoker" : "Non-smoker"],
       ["Monthly premium", gbp(r.monthly_premium) + ", fixed for the whole term"],
       ["Payment", "Monthly by Direct Debit from " + r.direct_debit.bank + " account ending " + r.direct_debit.account_ending +
-        ", on the " + ordinal(r.direct_debit.payment_day) + " of each month. First payment " + longDate(r.direct_debit.first_collection) + "."],
+        ", on the " + ordinal(r.direct_debit.payment_day) + " of each month. " + (r.direct_debit.next_collection ? "Next payment " + longDate(r.direct_debit.next_collection) : "First payment " + longDate(r.direct_debit.first_collection)) + "."],
       ["Cancellation period", "You can cancel for a full refund until " + longDate(r.cancellation_window_ends) + "."],
       ["Held in trust", r.trust ? "Yes, see below" : "No"],
     ];
+    if (r.history && r.history.length) rows.push(["Last changed", longDate(r.history[r.history.length - 1].date)]);
     var sections = [{ rows: rows }];
     if (r.underwriting_outcome === "rate_up") {
       sections.push({ heading: "Your premium", paras: ["Your premium is higher than our standard premium of " + gbp(r.standard_monthly) +
@@ -84,7 +85,26 @@
       { heading: "Direct Debit Guarantee", paras: ["Your Direct Debit is protected by the Direct Debit Guarantee. We will tell you at least 10 working days before we change the amount, date or frequency of a payment. If a payment is taken in error, you're entitled to a full and immediate refund from your bank. You can cancel a Direct Debit at any time by contacting your bank. (In this demonstration no payments are ever taken.)"] }]};
   }
 
-  function all(record) { return [schedule(record), keyFacts(record), needs(record), cancellation(record)]; }
+  function all(record) {
+    var docs = [schedule(record), keyFacts(record), needs(record), cancellation(record)];
+    (record.complaints || []).forEach(function (c) { if (c.final_response) docs.push(finalResponse(record, c)); });
+    return docs;
+  }
+
+  // Section 5: the written final response to a complaint (FCA DISP 1.6), within eight weeks.
+  function finalResponse(r, c) {
+    var f = c.final_response;
+    var paras = f.upheld
+      ? ["We've looked into your complaint of " + longDate(c.opened) + " and we agree we got this wrong. We're sorry. We will put things right, and if this cost you money we will make sure you are no worse off."]
+      : ["We've looked carefully into your complaint of " + longDate(c.opened) + ". Having checked your policy records, we don't think we have made a mistake, so we're not upholding your complaint. We're sorry this isn't the answer you hoped for."];
+    if (f.note) paras.push("Our reviewer's note: " + f.note);
+    return { key: "final_response_" + c.id, title: "Final response to your complaint (" + c.id + ")", sections: [
+      { paras: paras },
+      { heading: "If you're not happy with our response", paras: [
+        "A customer of a real UK insurer could refer the complaint to the Financial Ombudsman Service, free of charge, within six months of the date of this letter. Larkfield Life is a fictional company, so the Ombudsman cannot look at complaints about it."] },
+      { rows: [["Complaint received", longDate(c.opened)], ["We had to respond by", longDate(c.respond_by)], ["Response date", longDate(f.date)],
+        ["Signed by", f.signed_by]] }]};
+  }
 
   // A whole, printable web page for one document, with nothing loaded from elsewhere.
   function toHtml(doc, r) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your policy | Larkfield Life</title>
+<title>My account | Larkfield Life</title>
 <meta name="description" content="View your Larkfield Life policy.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/style.css">
@@ -17,27 +17,59 @@
 </div></header>
 <main>
 
-<div class="page-head"><div class="wrap"><h1>Your policy</h1><p class="muted">See your policy and download your documents.</p></div></div>
+<div class="page-head"><div class="wrap"><h1>My account</h1><p class="muted">See your policy, make changes and message us.</p></div></div>
 <section><div class="wrap narrow">
 <form id="open-form" class="card" novalidate>
 <div class="errors" id="errors" role="alert" aria-live="assertive" tabindex="-1"></div>
 <div class="field"><label class="q" for="policy-number">Policy number</label><p class="hint">It starts LL-, for example LL-12345674.</p><input type="text" id="policy-number" autocomplete="off" maxlength="11" class="short"></div>
 <div class="field"><label class="q" for="passcode">Passcode</label><input type="password" id="passcode" autocomplete="current-password" maxlength="64"></div>
-<p class="actions"><button class="btn" type="submit">View my policy</button></p>
+<p class="actions"><button class="btn" type="submit">Sign in</button></p>
 <p class="muted">Policies set up in this demonstration are kept for 90 days.</p>
 </form>
 <div id="result" class="card" hidden aria-live="polite"></div>
+
+<div id="account" hidden>
+<div class="tabs" role="tablist" aria-label="My account">
+<button type="button" role="tab" id="tab-policy" aria-controls="panel-policy" aria-selected="true">Your policy</button>
+<button type="button" role="tab" id="tab-change" aria-controls="panel-change" aria-selected="false">Make a change</button>
+<button type="button" role="tab" id="tab-messages" aria-controls="panel-messages" aria-selected="false">Messages</button>
+</div>
+<div class="errors" id="acct-errors" role="alert" aria-live="assertive" tabindex="-1"></div>
+<div class="card" role="tabpanel" id="panel-policy" aria-labelledby="tab-policy"></div>
+<div class="card" role="tabpanel" id="panel-change" aria-labelledby="tab-change" hidden>
+<h2>Make a change</h2>
+<div class="field"><label class="q" for="change-type">What would you like to change?</label>
+<select id="change-type"><option value="">Choose one</option>
+<option value="contact">Address or email</option><option value="payment_day">Payment day</option>
+<option value="reduce_cover">Reduce my cover</option><option value="shorten_term">Shorten my term</option>
+<option value="trust">Put my policy in trust, or update the beneficiaries</option></select>
+<p class="hint">To increase your cover, you'd need to apply again.</p></div>
+<div id="change-form"></div>
+<p class="note" id="change-done" role="status" hidden></p>
+</div>
+<div class="card" role="tabpanel" id="panel-messages" aria-labelledby="tab-messages" hidden>
+<h2>Messages</h2>
+<ol class="chat" id="chat" aria-live="polite"></ol>
+<div id="waiting"></div>
+<form id="message-form" novalidate>
+<div class="field"><label class="q" for="message">Your message</label><p class="hint">Ask a question, tell us about a change in your circumstances, or make a complaint. Please don't include real personal details.</p>
+<textarea id="message" rows="3" maxlength="1000"></textarea></div>
+<p class="actions"><button class="btn" type="submit" id="send">Send</button></p>
+</form>
+</div>
+<p class="actions"><button class="btn secondary" type="button" id="sign-out">Sign out</button></p>
+</div>
 </div></section>
 
 </main>
 <footer class="site"><div class="wrap">
 <div class="cols">
 <div><strong>Larkfield Life</strong><br>Level term life insurance</div>
-<div><a href="life-insurance.html">Life insurance</a><br><a href="quote.html">Get a quote</a><br><a href="claims.html">Make a claim</a><br><a href="policy.html">View your policy</a></div>
+<div><a href="life-insurance.html">Life insurance</a><br><a href="quote.html">Get a quote</a><br><a href="claims.html">Make a claim</a><br><a href="policy.html">My account</a></div>
 <div><a href="help.html">Help and FAQs</a><br><a href="about-this-demo.html">About this demo</a><br><a href="https://github.com/DavidALADE/lifeinsurance">Source code</a></div>
 </div>
 <p class="legal">Larkfield Life is a fictional company created for a public demonstration. It is not authorised by the Prudential Regulation Authority or regulated by the Financial Conduct Authority, it is not on the Financial Services Register, and it does not provide insurance. Prices shown are calculated from published UK death rates for demonstration purposes only and are not offers of cover.</p>
 </div></footer>
-<script src="js/guard.js"></script><script src="js/onboarding.js"></script><script src="js/documents.js"></script><script src="js/gateway.js"></script><script src="js/policy-view.js"></script><script src="js/policy.js"></script>
+<script src="js/basis.js"></script><script src="js/rating.js"></script><script src="js/guard.js"></script><script src="js/onboarding.js"></script><script src="js/documents.js"></script><script src="js/servicing.js"></script><script src="js/gateway.js"></script><script src="js/policy-view.js"></script><script src="js/policy.js"></script>
 </body>
 </html>
