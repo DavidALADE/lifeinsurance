@@ -11,7 +11,7 @@ Larkfield Life looks and behaves like any UK life insurer: you can read about it
 | Path | What it is |
 | --- | --- |
 | `site/` | The customer website: plain HTML, CSS and JavaScript, no build step |
-| `site/data/rating-basis.json` | The signed rating basis, exported from the engine (ONS life tables, England, 2023 to 2025) |
+| `site/data/rating-basis.json` | The signed rating basis, exported from the engine (ONS life tables, England, 2023 to 2025, priced for people who buy cover; see the engine's docs/pricing-study.md) |
 | `site/js/rating.js` | The price calculation, a direct port of the engine's Pricing agent |
 | `scripts/build_basis.py` | Re-exports the rating basis from the engine |
 | `tests/` | Checks that every website price equals the engine's price to the penny |
