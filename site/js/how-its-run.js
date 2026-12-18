@@ -67,7 +67,7 @@
         "<dt>Person in the loop</dt><dd>" + esc(c.human) + "</dd>" +
         "<dt>Code</dt><dd>" + c.code.map(function (u) { return link(u, file(u)); }).join("<br>") + "</dd>" +
         "<dt>Tests and evidence</dt><dd>" + c.tests.map(function (u) { return link(u, file(u)); }).join("<br>") + "</dd>" +
-        "<dt>Validation report</dt><dd>" + esc(d.validation_note) + "</dd></dl></details>";
+        "<dt>Validation report</dt><dd>" + (c.validation ? link(c.validation, file(c.validation)) : esc(d.validation_note)) + "</dd></dl></details>";
     }).join("");
     if (location.hash.indexOf("#card-") === 0 && $(location.hash.slice(1))) $(location.hash.slice(1)).open = true;
   }
@@ -241,7 +241,9 @@
   }
 
   // ---- start ---------------------------------------------------------------------------------
-  getJSON("data/how-its-run.json").then(function (d) { renderOrg(d); renderCards(d); $("validation-note").textContent = d.validation_note; })
+  getJSON("data/how-its-run.json").then(function (d) { renderOrg(d); renderCards(d); $("validation-note").innerHTML = "Every report regenerates with one command (<code>python scripts/validate.py</code>). " +
+      link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/README.md", "All validation reports") + " · " +
+      link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/evidence-pack.md", "Evidence pack"); })
     .catch(function () { $("org").querySelector("tbody").innerHTML = "<tr><td colspan=\"5\">The organisation chart couldn't be loaded.</td></tr>"; });
 
   var gw = getJSON("data/gateway.json").then(function (c) { gateway = c.url || null; }).catch(function () { gateway = null; });

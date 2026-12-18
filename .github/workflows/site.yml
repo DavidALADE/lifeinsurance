@@ -41,6 +41,8 @@ jobs:
         run: |
           PYTHONPATH=engine python scripts/build_how_its_run.py
           git diff --exit-code site/data/how-its-run.json
+      - name: The validation reports still regenerate (short runs; the published figures use full runs)
+        run: python scripts/validate.py --quick --out /tmp/validation
       - name: Website prices and underwriting must equal the engine's
         run: PYTHONPATH=engine:. pytest -q tests
 

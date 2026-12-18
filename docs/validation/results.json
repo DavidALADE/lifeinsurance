@@ -1,0 +1,694 @@
+{
+ "pricing": {
+  "basis": "ONS-2023-25-BUY",
+  "example_monthly": 30.77,
+  "market_range": [
+   6.5,
+   15.0
+  ],
+  "runs": {
+   "base": {
+    "months": 60,
+    "policies_written": 4152,
+    "in_force": 3812,
+    "deaths": 27,
+    "expected_on_starting_basis": 32.05,
+    "actual_to_expected": 0.842,
+    "min_solvency": 2.631,
+    "end_solvency": 4.221,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "seed_7": {
+    "months": 60,
+    "policies_written": 4055,
+    "in_force": 3734,
+    "deaths": 24,
+    "expected_on_starting_basis": 32.72,
+    "actual_to_expected": 0.734,
+    "min_solvency": 4.173,
+    "end_solvency": 4.296,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS0.8706",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "seed_42": {
+    "months": 60,
+    "policies_written": 4150,
+    "in_force": 3809,
+    "deaths": 36,
+    "expected_on_starting_basis": 31.76,
+    "actual_to_expected": 1.133,
+    "min_solvency": 1.148,
+    "end_solvency": 2.565,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS1.1783",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "deaths_plus_25": {
+    "months": 60,
+    "policies_written": 4152,
+    "in_force": 3815,
+    "deaths": 32,
+    "expected_on_starting_basis": 31.88,
+    "actual_to_expected": 1.004,
+    "min_solvency": 1.543,
+    "end_solvency": 4.68,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS1.0297",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "deaths_minus_20": {
+    "months": 60,
+    "policies_written": 4188,
+    "in_force": 3855,
+    "deaths": 23,
+    "expected_on_starting_basis": 32.25,
+    "actual_to_expected": 0.713,
+    "min_solvency": 2.691,
+    "end_solvency": 4.039,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS0.8531",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "rates_2021": {
+    "months": 60,
+    "policies_written": 4152,
+    "in_force": 3812,
+    "deaths": 27,
+    "expected_on_starting_basis": 32.05,
+    "actual_to_expected": 0.842,
+    "min_solvency": 2.374,
+    "end_solvency": 4.464,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "gate_a": true,
+    "gate_b": "passed"
+   }
+  }
+ },
+ "underwriting": {
+  "manual": "ILLUSTRATIVE-MANUAL-0.1",
+  "scripted": 50,
+  "agree": 50,
+  "differences": [],
+  "repeatable": true,
+  "website_agrees": 50,
+  "fairness": {
+   "sex": {
+    "M": {
+     "n": 3044,
+     "adverse_rate": 0.0223,
+     "avg_rating": 1.263
+    },
+    "F": {
+     "n": 2956,
+     "adverse_rate": 0.021,
+     "avg_rating": 1.263
+    }
+   },
+   "imd_quintile": {
+    "5": {
+     "n": 1559,
+     "adverse_rate": 0.0192,
+     "avg_rating": 1.271
+    },
+    "4": {
+     "n": 1279,
+     "adverse_rate": 0.0227,
+     "avg_rating": 1.266
+    },
+    "2": {
+     "n": 1075,
+     "adverse_rate": 0.0214,
+     "avg_rating": 1.251
+    },
+    "1": {
+     "n": 913,
+     "adverse_rate": 0.0197,
+     "avg_rating": 1.285
+    },
+    "3": {
+     "n": 1174,
+     "adverse_rate": 0.0256,
+     "avg_rating": 1.242
+    }
+   },
+   "age_band": {
+    "50s": {
+     "n": 1562,
+     "adverse_rate": 0.0224,
+     "avg_rating": 1.302
+    },
+    "30s": {
+     "n": 1341,
+     "adverse_rate": 0.0134,
+     "avg_rating": 1.213
+    },
+    "60s": {
+     "n": 606,
+     "adverse_rate": 0.0462,
+     "avg_rating": 1.366
+    },
+    "40s": {
+     "n": 1649,
+     "adverse_rate": 0.0249,
+     "avg_rating": 1.262
+    },
+    "20s": {
+     "n": 753,
+     "adverse_rate": 0.008,
+     "avg_rating": 1.191
+    },
+    "10s": {
+     "n": 89,
+     "adverse_rate": 0.0225,
+     "avg_rating": 1.247
+    }
+   },
+   "region": {
+    "E12000009": {
+     "n": 578,
+     "adverse_rate": 0.026,
+     "avg_rating": 1.254
+    },
+    "E12000008": {
+     "n": 1001,
+     "adverse_rate": 0.023,
+     "avg_rating": 1.258
+    },
+    "E12000007": {
+     "n": 1034,
+     "adverse_rate": 0.0174,
+     "avg_rating": 1.256
+    },
+    "E12000001": {
+     "n": 250,
+     "adverse_rate": 0.024,
+     "avg_rating": 1.249
+    },
+    "E12000006": {
+     "n": 634,
+     "adverse_rate": 0.0252,
+     "avg_rating": 1.268
+    },
+    "E12000005": {
+     "n": 603,
+     "adverse_rate": 0.0299,
+     "avg_rating": 1.271
+    },
+    "E12000004": {
+     "n": 545,
+     "adverse_rate": 0.0183,
+     "avg_rating": 1.313
+    },
+    "E12000002": {
+     "n": 789,
+     "adverse_rate": 0.019,
+     "avg_rating": 1.263
+    },
+    "E12000003": {
+     "n": 566,
+     "adverse_rate": 0.0159,
+     "avg_rating": 1.235
+    }
+   }
+  },
+  "fairness_alerts": []
+ },
+ "claims": {
+  "version": "1.1.0",
+  "scripted": 9,
+  "agree": 9,
+  "rows": [
+   [
+    "clean",
+    "Declaration matches the GP record",
+    "pay_full",
+    "pay_full",
+    "none",
+    "yes"
+   ],
+   [
+    "clean-large",
+    "Clean claim over \u00a3250,000 needs the Claims manager",
+    "pay_full",
+    "pay_full",
+    "claim_decision",
+    "yes"
+   ],
+   [
+    "careless-rated",
+    "Careless: undisclosed controlled hypertension would have meant a higher price",
+    "pay_proportionate",
+    "pay_proportionate",
+    "claim_decision",
+    "yes"
+   ],
+   [
+    "careless-same",
+    "Careless: undisclosed condition that wouldn't have changed the price",
+    "pay_full",
+    "pay_full",
+    "none",
+    "yes"
+   ],
+   [
+    "careless-decline",
+    "Careless: undisclosed recent heart attack would have meant no cover",
+    "avoid_refund_premiums",
+    "avoid_refund_premiums",
+    "claim_decision",
+    "yes"
+   ],
+   [
+    "deliberate",
+    "Condition the GP had discussed with them: treated as careless and flagged for the Claims manager (CIDRA s.5(4))",
+    "avoid_refund_premiums",
+    "avoid_refund_premiums",
+    "claim_decision",
+    "yes"
+   ],
+   [
+    "outside-term",
+    "Death after the end of the term",
+    "decline_not_covered",
+    "decline_not_covered",
+    "claim_decision",
+    "yes"
+   ],
+   [
+    "not-in-force",
+    "Policy had lapsed",
+    "decline_not_covered",
+    "decline_not_covered",
+    "claim_decision",
+    "yes"
+   ],
+   [
+    "declared-ok",
+    "Condition on the GP record was declared",
+    "pay_full",
+    "pay_full",
+    "none",
+    "yes"
+   ]
+  ],
+  "ombudsman": [
+   {
+    "ref": "DRN-4559985",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4559985.pdf",
+    "ombudsman": "pay_proportionate",
+    "ombudsman_finding": "careless",
+    "rules": "pay_proportionate",
+    "manager_finding_gives": null,
+    "agrees_by_rules": true,
+    "agrees_with_manager": true
+   },
+   {
+    "ref": "DRN-4652778",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4652778.pdf",
+    "ombudsman": "avoid_refund_premiums",
+    "ombudsman_finding": "careless",
+    "rules": "avoid_refund_premiums",
+    "manager_finding_gives": "avoid_keep_premiums",
+    "agrees_by_rules": true,
+    "agrees_with_manager": true
+   },
+   {
+    "ref": "DRN-4837166",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4837166.pdf",
+    "ombudsman": "avoid_keep_premiums",
+    "ombudsman_finding": "deliberate_or_reckless",
+    "rules": "avoid_refund_premiums",
+    "manager_finding_gives": "avoid_keep_premiums",
+    "agrees_by_rules": false,
+    "agrees_with_manager": true
+   },
+   {
+    "ref": "DRN-5154864",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5154864.pdf",
+    "ombudsman": "avoid_refund_premiums",
+    "ombudsman_finding": "careless",
+    "rules": "avoid_refund_premiums",
+    "manager_finding_gives": "avoid_keep_premiums",
+    "agrees_by_rules": true,
+    "agrees_with_manager": true
+   },
+   {
+    "ref": "DRN-5341163",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5341163.pdf",
+    "ombudsman": "avoid_refund_premiums",
+    "ombudsman_finding": "careless",
+    "rules": "avoid_refund_premiums",
+    "manager_finding_gives": "avoid_keep_premiums",
+    "agrees_by_rules": true,
+    "agrees_with_manager": true
+   },
+   {
+    "ref": "DRN-5417880",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5417880.pdf",
+    "ombudsman": "avoid_refund_premiums",
+    "ombudsman_finding": "careless_or_reckless",
+    "rules": "avoid_refund_premiums",
+    "manager_finding_gives": null,
+    "agrees_by_rules": true,
+    "agrees_with_manager": true
+   },
+   {
+    "ref": "DRN-5456097",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-5456097.pdf",
+    "ombudsman": "avoid_refund_premiums",
+    "ombudsman_finding": "careless",
+    "rules": "avoid_refund_premiums",
+    "manager_finding_gives": "avoid_keep_premiums",
+    "agrees_by_rules": true,
+    "agrees_with_manager": true
+   },
+   {
+    "ref": "DRN-4095564",
+    "url": "https://www.financial-ombudsman.org.uk/decision/DRN-4095564.pdf",
+    "ombudsman": "avoid_keep_premiums",
+    "ombudsman_finding": "deliberate_or_reckless",
+    "rules": "avoid_refund_premiums",
+    "manager_finding_gives": "avoid_keep_premiums",
+    "agrees_by_rules": false,
+    "agrees_with_manager": true
+   }
+  ],
+  "fos_pay_agree": 8,
+  "fos_rules_agree": 6,
+  "fos_manager_agree": 8
+ },
+ "customer_service": {
+  "version": "1.0.0",
+  "scripted": 32,
+  "agree": 31,
+  "differences": [
+   [
+    "svc-ben",
+    "I'd like to add my son as a beneficiary",
+    "servicing / none",
+    "question / none"
+   ]
+  ],
+  "vulnerable_found": 7,
+  "vulnerable_missed": 0,
+  "vulnerable_false_alarms": 0,
+  "complaints": 1409,
+  "complaints_late": 0,
+  "deadline_days": 56
+ },
+ "reserving": {
+  "valuation": {
+   "reserves_net_gbp": 5047.27,
+   "risk_margin_gbp": 385887.87,
+   "scr_gbp": 3395587.77,
+   "assets_gbp": 16683173.53,
+   "own_funds_gbp": 16292238.4,
+   "solvency_ratio": 4.798
+  },
+  "scr_components": {
+   "mortality": 545770.1,
+   "catastrophe": 1060125.0,
+   "interest_rate": 2203073.14,
+   "operational": 151.42
+  },
+  "reconciliation_difference_gbp": -0.01,
+  "assets_match_ledger": true,
+  "asset_weights": {
+   "gilts_short": 0.125,
+   "gilts_medium": 0.394,
+   "gilts_long": 0.481
+  },
+  "liability_weights": {
+   "gilts_short": 0.127,
+   "gilts_medium": 0.396,
+   "gilts_long": 0.478
+  },
+  "asset_duration_years": 13.93,
+  "liability_duration_years": 13.89,
+  "stress": {
+   "base": {
+    "months": 60,
+    "policies_written": 4152,
+    "in_force": 3812,
+    "deaths": 27,
+    "expected_on_starting_basis": 32.05,
+    "actual_to_expected": 0.842,
+    "min_solvency": 2.631,
+    "end_solvency": 4.221,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "deaths_plus_25": {
+    "months": 60,
+    "policies_written": 4152,
+    "in_force": 3815,
+    "deaths": 32,
+    "expected_on_starting_basis": 31.88,
+    "actual_to_expected": 1.004,
+    "min_solvency": 1.543,
+    "end_solvency": 4.68,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS1.0297",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "deaths_minus_20": {
+    "months": 60,
+    "policies_written": 4188,
+    "in_force": 3855,
+    "deaths": 23,
+    "expected_on_starting_basis": 32.25,
+    "actual_to_expected": 0.713,
+    "min_solvency": 2.691,
+    "end_solvency": 4.039,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS0.8531",
+    "gate_a": true,
+    "gate_b": "passed"
+   },
+   "rates_2021": {
+    "months": 60,
+    "policies_written": 4152,
+    "in_force": 3812,
+    "deaths": 27,
+    "expected_on_starting_basis": 32.05,
+    "actual_to_expected": 0.842,
+    "min_solvency": 2.374,
+    "end_solvency": 4.464,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "gate_a": true,
+    "gate_b": "passed"
+   }
+  }
+ },
+ "checkers": {
+  "trials": [
+   {
+    "error": "A recorded underwriting decision is edited afterwards",
+    "checker": "ledger hash chain",
+    "caught": true
+   },
+   {
+    "error": "A ledger entry is deleted",
+    "checker": "ledger hash chain",
+    "caught": true
+   },
+   {
+    "error": "A required sign-off (health based adverse decision) is removed",
+    "checker": "gate A check",
+    "caught": true
+   },
+   {
+    "error": "A required sign-off (claim decision) is removed",
+    "checker": "gate A check",
+    "caught": true
+   },
+   {
+    "error": "A required sign-off (large sum assured) is removed",
+    "checker": "gate A check",
+    "caught": true
+   },
+   {
+    "error": "No error (a clean month)",
+    "checker": "risk and compliance rules",
+    "caught": true
+   },
+   {
+    "error": "Solvency falls below the 150% appetite",
+    "checker": "risk and compliance rules",
+    "caught": true
+   },
+   {
+    "error": "Deaths run at 150% of the basis",
+    "checker": "risk and compliance rules",
+    "caught": true
+   },
+   {
+    "error": "A complaint passes the 8-week deadline",
+    "checker": "risk and compliance rules",
+    "caught": true
+   },
+   {
+    "error": "A sign-off waits more than 14 days",
+    "checker": "risk and compliance rules",
+    "caught": true
+   },
+   {
+    "error": "Declines are 3 times as common in one region",
+    "checker": "risk and compliance rules",
+    "caught": true
+   },
+   {
+    "error": "A decision no longer gives the same answer on replay",
+    "checker": "internal audit",
+    "caught": true
+   },
+   {
+    "error": "A decision is recorded without its model version",
+    "checker": "internal audit",
+    "caught": true
+   }
+  ],
+  "planted": 12,
+  "caught": 12,
+  "clean_month_quiet": true
+ },
+ "live_ai": {
+  "gateway_tests": 58,
+  "gateway_tests_passed": 58,
+  "injection_tests": [
+   [
+    true,
+    "the applicant's text goes to the model as quoted data, never as instructions"
+   ],
+   [
+    true,
+    "documents escape what visitors type"
+   ],
+   [
+    true,
+    "only structured answers are accepted: free text cannot instruct the decision"
+   ],
+   [
+    true,
+    "applications outside the product or with real-looking data are refused"
+   ]
+  ],
+  "cap_tests": [
+   [
+    true,
+    "nobody can claim without matching the policy; guesses are limited"
+   ],
+   [
+    true,
+    "cap: 3 live applications per visitor a day, then rules; a new day resets it"
+   ],
+   [
+    true,
+    "cap: AI calls per application"
+   ],
+   [
+    true,
+    "cap: daily neuron cap stops live AI before Cloudflare's free allowance, and is visible"
+   ],
+   [
+    true,
+    "caps: live AI for six messages a policy a day, then the rules; twenty messages a day in all"
+   ]
+  ],
+  "usage": {
+   "day": "2026-12-18",
+   "neurons_estimated": 52.5,
+   "neuron_cap": 9000,
+   "free_allowance": 10000,
+   "ai_calls": 6,
+   "decisions": {
+    "ai": 2,
+    "rules": 2
+   },
+   "live_ai": true,
+   "models": {
+    "staff": "@cf/google/gemma-4-26b-a4b-it",
+    "checker": "@cf/qwen/qwen3.8-27b"
+   },
+   "cost_gbp": 0
+  },
+  "feed_sources": {}
+ },
+ "operations": {
+  "onboarding": [
+   [
+    true,
+    "an accepted offer becomes a policy whose documents match the decision record"
+   ],
+   [
+    true,
+    "a rated-up offer keeps its higher price, and the schedule says why"
+   ],
+   [
+    true,
+    "only the demo bank details are accepted; anything that could be real is refused"
+   ],
+   [
+    true,
+    "the identity check: the simulated sanctions list stops the policy; a date of birth must match the quote"
+   ],
+   [
+    true,
+    "an offer becomes at most one policy, only within 30 days, and only if there is an offer"
+   ],
+   [
+    true,
+    "a trust needs a trustee and shares adding up to 100%"
+   ],
+   [
+    true,
+    "documents escape what visitors type"
+   ]
+  ],
+  "closure": [
+   [
+    true,
+    "cancelling within 30 days: confirm first, cancelled from the start, letter; no more changes"
+   ],
+   [
+    true,
+    "the refund rule: every premium back within 30 days, none after"
+   ],
+   [
+    true,
+    "missed payments: a reminder and a month's grace; two in a row and the cover lapses"
+   ],
+   [
+    true,
+    "a death after the lapse isn't covered"
+   ],
+   [
+    true,
+    "the end of the term: the policy expires with a letter"
+   ],
+   [
+    true,
+    "cancelling because it's unaffordable goes to the Customer care lead the same day"
+   ]
+  ],
+  "parity": "3 passed"
+ },
+ "settings": {
+  "years": 5,
+  "applicants_per_month": 100,
+  "quick": false
+ }
+}

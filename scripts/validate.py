@@ -1,0 +1,616 @@
+"""Validation reports and the evidence pack (build plan section 10). One command regenerates everything:
+
+    python scripts/validate.py            # full runs, about 15 minutes; writes docs/validation/ and docs/evidence-pack.md
+    python scripts/validate.py --quick    # short runs, for CI: checks the command works; writes to a temporary folder
+
+Every figure in the reports comes from this script, and every run uses fixed seeds, so an outsider gets the same
+numbers (ledger hashes differ only because they include clock times). Benchmarks: the PRA's model risk management
+principles (SS1/23, written for banks, used here as a benchmark) and the FRC's Technical Actuarial Standard TAS 100.
+The mapping to them is our own reading, not an assessment by either body.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import random
+import re
+import statistics
+import subprocess
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "engine"), str(ROOT)]
+
+from insurer.agents import AGENTS  # noqa: E402
+from insurer.agents.claims import ClaimsAgent  # noqa: E402
+from insurer.agents.customer_service import CustomerServiceAgent  # noqa: E402
+from insurer.agents.investment import MATURITY  # noqa: E402
+from insurer.agents.risk_compliance import rule_alerts  # noqa: E402
+from insurer.agents.underwriting import manual_rating  # noqa: E402
+from insurer.gates import gate_a  # noqa: E402
+from insurer.ledger import Ledger, verify_entries  # noqa: E402
+from insurer.limits import LIMITS  # noqa: E402
+from insurer.sim.light import run_full, run_light  # noqa: E402
+from tests import test_claims_matches_engine as claims_t  # noqa: E402
+from tests import test_customer_service_matches_engine as cs_t  # noqa: E402
+from tests import test_underwriting_matches_engine as uw_t  # noqa: E402
+
+REPO = "https://github.com/DavidALADE/lifeinsurance/blob/main/"
+RB = json.loads((ROOT / "site" / "data" / "rating-basis.json").read_text())
+MARKET = (6.50, 15.00)  # published UK examples for the standard case; see engine/docs/pricing-study.md
+
+
+def node(script: str, stdin=None) -> dict:
+    out = subprocess.run(["node", str(ROOT / "tests" / script)], input=json.dumps(stdin) if stdin is not None else "",
+                         capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def table(header: list[str], rows: list[list]) -> str:
+    fmt = lambda v: "–" if v is None else str(v)  # noqa: E731
+    return "\n".join(["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+                     + ["| " + " | ".join(fmt(v) for v in r) + " |" for r in rows])
+
+
+def pct(x, dp=0):
+    return "–" if x is None else f"{x * 100:.{dp}f}%"
+
+
+# ---- runs ---------------------------------------------------------------------------------------------------------
+def company_run(years, apps, seed=1, **kw):
+    t = time.time()
+    company, summary = run_full(years=years, applicants_per_month=apps, seed=seed, ledger=Ledger(None), **kw)
+    return {"company": company, "summary": summary, "seconds": round(time.time() - t)}
+
+
+def run_figures(r) -> dict:
+    c, s = r["company"], r["summary"]
+    log = getattr(c, "experience_log", [])
+    actual = sum(m["actual"] for m in log)
+    expected = sum(m["expected_on_starting_basis"] for m in log)
+    ratios = [m["solvency_ratio"] for m in c.monthly]
+    return {"months": len(c.monthly), "policies_written": sum(1 for p in c.policies.values()), "in_force": len(c.in_force()),
+            "deaths": actual, "expected_on_starting_basis": round(expected, 2),
+            "actual_to_expected": round(actual / expected, 3) if expected else None,
+            "min_solvency": min(ratios) if ratios else None, "end_solvency": ratios[-1] if ratios else None,
+            "basis_changes": len(s.get("basis_changes") or []), "end_basis": c.orchestrator.basis.get("id"),
+            "gate_a": s["gates"]["A"]["passed"], "gate_b": s["gates"]["B"]["status"]}
+
+
+# ---- 1. pricing basis ---------------------------------------------------------------------------------------------
+def pricing(runs) -> dict:
+    # 30 years old, so age next birthday 31: the pricing study's standard example.
+    example = node("rating_cli.js", [[31, 25, 250000, False]])[0]
+    rows = {name: run_figures(r) for name, r in runs.items()}
+    return {"basis": RB["basis"]["id"], "example_monthly": example, "market_range": MARKET, "runs": rows}
+
+
+# ---- 2. underwriting ----------------------------------------------------------------------------------------------
+def underwriting(base) -> dict:
+    cases = uw_t.CASES
+    agree, rows = 0, []
+    for c in cases:
+        got = uw_t.engine(c["application"])
+        ok = got["outcome"] == c["expected"]["outcome"] and abs(got["rating_multiplier"] - c["expected"]["rating_multiplier"]) < 1e-9
+        agree += ok
+        if not ok:
+            rows.append([c["id"], c["description"], c["expected"]["outcome"], got["outcome"]])
+    again = [uw_t.engine(c["application"]) for c in cases]
+    repeat = all(a == uw_t.engine(c["application"]) for a, c in zip(again, cases))
+    web = uw_t.website([c["application"] for c in cases])
+    web_results = web["results"] if isinstance(web, dict) else web
+    web_agree = sum(1 for w, c in zip(web_results, cases) if w["outcome"] == uw_t.engine(c["application"])["outcome"])
+    fairness = base["company"].metrics({"solvency_ratio": None})["fairness"]
+    alerts = [a for a in rule_alerts({"fairness": fairness})]
+    manual = (ROOT / "site" / "js" / "underwriting.js").read_text().split('MANUAL_VERSION = "')[1].split('"')[0]
+    return {"manual": manual, "scripted": len(cases), "agree": agree, "differences": rows,
+            "repeatable": repeat, "website_agrees": web_agree, "fairness": fairness, "fairness_alerts": alerts}
+
+
+# ---- 3. claims ----------------------------------------------------------------------------------------------------
+def claims() -> dict:
+    rows, agree = [], 0
+    for c in claims_t.CASES:
+        got = claims_t.engine(c)
+        ok = got["decision"] == c["expected"]["decision"] and got["gate"] == c["expected"]["gate"]
+        agree += ok
+        rows.append([c["id"], c["description"], c["expected"]["decision"], got["decision"], got["gate"] or "none", "yes" if ok else "no"])
+    fos = node("ombudsman_cli.js")["results"]
+    pays = lambda d: d in ("pay_full", "pay_proportionate")  # noqa: E731
+    return {"version": ClaimsAgent.version, "scripted": len(claims_t.CASES), "agree": agree, "rows": rows, "ombudsman": fos,
+            "fos_pay_agree": sum(pays(r["rules"]) == pays(r["ombudsman"]) for r in fos),
+            "fos_rules_agree": sum(r["agrees_by_rules"] for r in fos), "fos_manager_agree": sum(r["agrees_with_manager"] for r in fos)}
+
+
+# ---- 4. customer service ------------------------------------------------------------------------------------------
+def customer_service(base) -> dict:
+    rows, agree = [], 0
+    tp = fp = fn = 0
+    for c in cs_t.CASES:
+        got, exp = cs_t.engine(c), c["expected"]
+        ok = (exp["intent"] is None or got["intent"] == exp["intent"]) and got["vulnerable"] == exp["vulnerable"] and got["gate"] == exp["gate"]
+        agree += ok
+        tp += got["vulnerable"] and exp["vulnerable"]
+        fp += got["vulnerable"] and not exp["vulnerable"]
+        fn += exp["vulnerable"] and not got["vulnerable"]
+        if not ok:
+            rows.append([c["id"], c["message"], f"{exp['intent'] or 'any'} / {exp['gate'] or 'none'}", f"{got['intent']} / {got['gate'] or 'none'}"])
+    comp = base["company"].complaints.values()
+    closed = [x for x in comp if x["status"] == "closed"]
+    late = [x for x in closed if x.get("closed") and x["closed"] > x["respond_by"]]
+    open_late = [x for x in comp if x["status"] == "open" and base["company"].today > x["respond_by"]]
+    return {"version": CustomerServiceAgent.version, "scripted": len(cs_t.CASES), "agree": agree, "differences": rows,
+            "vulnerable_found": tp, "vulnerable_missed": fn, "vulnerable_false_alarms": fp,
+            "complaints": len(list(base["company"].complaints.values())), "complaints_late": len(late) + len(open_late),
+            "deadline_days": LIMITS.complaint_deadline_days}
+
+
+# ---- 5. reserving, solvency, investment ---------------------------------------------------------------------------
+def reserving(runs) -> dict:
+    c = runs["base"]["company"]
+    v = c.value()
+    reconcile = round(v["assets_gbp"] - v["reserves_net_gbp"] - v["risk_margin_gbp"] - v["own_funds_gbp"], 2)
+    assets_total = round(sum(c.assets.values()), 2)
+    liab = c.liability_profile()
+    total_gilts = sum(c.assets[k] for k in liab)
+    asset_w = {k: c.assets[k] / total_gilts for k in liab} if total_gilts else {}
+    dur = lambda w: round(sum(w[k] * MATURITY[k] for k in w), 2)  # noqa: E731
+    return {"valuation": {k: v[k] for k in ("reserves_net_gbp", "risk_margin_gbp", "scr_gbp", "assets_gbp", "own_funds_gbp", "solvency_ratio")},
+            "scr_components": v["scr_components_gbp"], "reconciliation_difference_gbp": reconcile,
+            "assets_match_ledger": abs(assets_total - v["assets_gbp"]) < 0.01,
+            "asset_weights": {k: round(x, 3) for k, x in asset_w.items()}, "liability_weights": {k: round(x, 3) for k, x in liab.items()},
+            "asset_duration_years": dur(asset_w) if asset_w else None, "liability_duration_years": dur(liab),
+            "stress": {name: run_figures(r) for name, r in runs.items()}}
+
+
+# ---- 6. checkers: planted errors ----------------------------------------------------------------------------------
+def checkers(base) -> dict:
+    entries = list(base["company"].ledger)
+    trials = []
+
+    def plant(name, checker, caught):
+        trials.append({"error": name, "checker": checker, "caught": bool(caught)})
+
+    # Ledger integrity: change one decision's output after the fact.
+    t = copy.deepcopy(entries)
+    i = next(k for k, e in enumerate(t) if e["event"] == "agent.decision" and e["actor"] == "underwriting")
+    t[i]["payload"]["output"]["outcome"] = "accept"
+    plant("A recorded underwriting decision is edited afterwards", "ledger hash chain", not verify_entries(t).ok)
+    t = copy.deepcopy(entries)
+    del t[len(t) // 2]
+    plant("A ledger entry is deleted", "ledger hash chain", not verify_entries(t).ok)
+    # Gate A: a decision that needed a person goes out without one.
+    signs = [k for k, e in enumerate(entries) if e["event"] == "human.review"]
+    for gate in ("health_based_adverse_decision", "claim_decision", "large_sum_assured"):
+        ks = [k for k in signs if entries[k]["payload"].get("gate") == gate]
+        if ks:
+            t = [e for k, e in enumerate(entries) if k != ks[0]]
+            plant(f"A required sign-off ({gate.replace('_', ' ')}) is removed", "gate A check", not gate_a(t)["passed"])
+    # Second line: rule-based risk and compliance alerts on planted monthly metrics.
+    clean = {"solvency_ratio": 2.0, "mortality_experience": {"expected_deaths": 10, "actual_deaths": 10, "actual_to_expected": 1.0},
+             "complaints_overdue": 0, "pending_reviews": [], "fairness": {}}
+    plant("No error (a clean month)", "risk and compliance rules", not rule_alerts(clean))
+    for name, patch in [
+        ("Solvency falls below the 150% appetite", {"solvency_ratio": 1.3}),
+        ("Deaths run at 150% of the basis", {"mortality_experience": {"expected_deaths": 10, "actual_deaths": 15, "actual_to_expected": 1.5}}),
+        ("A complaint passes the 8-week deadline", {"complaints_overdue": 1}),
+        ("A sign-off waits more than 14 days", {"pending_reviews": [{"gate": "claim_decision", "days_waiting": 20}]}),
+        ("Declines are 3 times as common in one region", {"fairness": {"region": {"A": {"n": 100, "adverse_rate": 0.15, "avg_rating": 1},
+                                                                                  "B": {"n": 100, "adverse_rate": 0.05, "avg_rating": 1}}}}),
+    ]:
+        plant(name, "risk and compliance rules", rule_alerts({**clean, **patch}))
+    # Third line: internal audit's replay finds a decision that no longer replays.
+    from insurer.agents.base import AgentContext
+    ia = AGENTS["internal_audit"]()
+    sample = [{"case_id": "C1", "replay_match": False, "differences": 1}]
+    out = ia.run(None, AgentContext(vault=None, today="2027-01-01", inputs={"month": "M", "sample": sample, "entries_checked": []})).output
+    plant("A decision no longer gives the same answer on replay", "internal audit", out["findings"])
+    out = ia.run(None, AgentContext(vault=None, today="2027-01-01", inputs={"month": "M", "sample": [], "entries_checked": [
+        {"seq": 1, "actor": "pricing", "has_owner": True, "has_version": False, "has_reasons": True}]})).output
+    plant("A decision is recorded without its model version", "internal audit", out["findings"])
+    errors = [t for t in trials if not t["error"].startswith("No error")]
+    return {"trials": trials, "planted": len(errors), "caught": sum(t["caught"] for t in errors),
+            "clean_month_quiet": next(t["caught"] for t in trials if t["error"].startswith("No error"))}
+
+
+# ---- 7. live AI ---------------------------------------------------------------------------------------------------
+def gateway_tests() -> dict[str, list]:
+    """Every gateway test by file: [(passed, name)]."""
+    out = {}
+    for f in sorted((ROOT / "gateway" / "test").glob("*.test.js")):
+        r = subprocess.run(["node", "--no-warnings", "--test", "--test-reporter=tap", str(f)], cwd=ROOT / "gateway",
+                           capture_output=True, text=True)
+        out[f.name] = [(ln.startswith("ok "), ln.split(" - ", 1)[1]) for ln in r.stdout.splitlines() if ln.startswith(("ok ", "not ok "))]
+    return out
+
+
+def live_usage(gateway: str | None):
+    if not gateway:
+        return None, None
+    import urllib.request
+    get = lambda path: json.loads(urllib.request.urlopen(urllib.request.Request(  # noqa: E731
+        gateway + path, headers={"User-Agent": "larkfield-validate/1.0"}), timeout=20).read())
+    try:
+        return get("/api/usage"), get("/api/feed?limit=100")
+    except Exception as e:  # noqa: BLE001
+        return {"error": str(e)[:120]}, None
+
+
+def live_ai(gateway: str | None, gw: dict) -> dict:
+    lines = [t for ts in gw.values() for t in ts]
+    pick = lambda words: [t for t in lines if any(w in t[1].lower() for w in words)]  # noqa: E731
+    injection = pick(["instruct", "quoted data", "manipulat", "made-up", "real data", "real-looking", "escape"])
+    caps = pick(["cap:", "caps:", "limited", "allowance"])
+    usage, feed = live_usage(gateway)
+    return {"gateway_tests": len(lines), "gateway_tests_passed": sum(ok for ok, _ in lines),
+            "injection_tests": injection, "cap_tests": caps, "usage": usage,
+            "feed_sources": dict(Counter(i["summary"].get("served_by") for i in (feed or {}).get("items", []) if i["kind"] == "customer_contact"))}
+
+
+# ---- 8. onboarding and endings ------------------------------------------------------------------------------------
+def operations(gw: dict) -> dict:
+    parity = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_onboarding_matches_engine.py",
+                             "tests/test_closure_matches_engine.py"], cwd=ROOT, capture_output=True, text=True,
+                            env={**__import__("os").environ, "PYTHONPATH": f"{ROOT / 'engine'}:{ROOT}"})
+    last = re.sub(r" in [0-9.]+s", "", (parity.stdout.strip().splitlines() or [""])[-1])
+    return {"onboarding": gw.get("onboarding.test.js", []), "closure": gw.get("closure.test.js", []), "parity": last}
+
+
+# ---- writing -------------------------------------------------------------------------------------------------------
+BENCH = {
+    "pricing": ("Principle 3 (development, implementation and use: testing against outcomes, sensitivity); Principle 4 (validation)",
+                "Data (sources, checks); Assumptions (mortality, selection); Models (testing)"),
+    "underwriting": ("Principle 3 (testing, including outcome analysis by group); Principle 5 (human sign-off as a mitigant)",
+                     "Models (testing against expected results); Communication (limits stated)"),
+    "claims": ("Principle 3 (testing); Principle 4 (independent benchmark: Ombudsman decisions); Principle 5 (sign-off)", "Models; Communication"),
+    "customer-service": ("Principle 3 (testing); Principle 5 (people take vulnerable customers and rejected complaints)", "Not actuarial work"),
+    "reserving": ("Principle 3 (stress and sensitivity testing); Principle 4", "Data; Assumptions; Models (reconciliation, stress testing)"),
+    "checkers": ("Principle 4 (independent validation); Principle 5 (mitigants)", "Models (controls over model use)"),
+    "operations": ("Principle 3 (testing)", "Not actuarial work"),
+    "live-ai": ("Principle 1 (model inventory: AI models identified, versions pinned); Principle 5 (fallback to rules, caps)", "Not actuarial work"),
+}
+
+
+def head(title, model, version, key, extra=""):
+    s23, tas = BENCH[key]
+    return (f"# Validation report: {title}\n\n**Model:** {model}  \n**Version:** {version}  \n"
+            f"**Regenerate:** `python scripts/validate.py` (fixed seeds; figures reproduce exactly)  \n"
+            f"**Benchmarks (our reading):** SS1/23 {s23}. TAS 100: {tas}.\n{extra}\n")
+
+
+def write_reports(out: Path, R: dict, quick: bool) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    note = "\n> **Quick run** (CI): short simulations; figures are not the published ones.\n" if quick else ""
+    P = R["pricing"]
+    rr = P["runs"]
+    names = {"base": "Base: 5 years, gilt curves from Jan 2016", "seed_7": "Same, seed 7", "seed_42": "Same, seed 42",
+             "deaths_plus_25": "Deaths 25% above ONS", "deaths_minus_20": "Deaths 20% below ONS",
+             "rates_2021": "Gilt curves from Jan 2021 (includes the 2022 gilt shock)"}
+    below = [names.get(k, k) for k, v in rr.items() if v["min_solvency"] is not None and v["min_solvency"] < 1.5]
+    appetite_note = ("Solvency fell below the appetite at some point in: " + "; ".join(below) +
+                     ". The risk rules raise a high-severity alert in any month below it; solvency never fell below 100%."
+                     if below and all(v["min_solvency"] >= 1.0 for v in rr.values()) else
+                     ("Solvency fell BELOW 100% in at least one run." if below else "Solvency stayed above the appetite in every run."))
+    pricing_md = head("pricing basis", "Pricing basis and Pricing agent", P["basis"], "pricing", note) + f"""
+## What it does
+Turns cover, term, age, smoking and the underwriting rating into a monthly premium, from published death rates (ONS
+national life tables, England, 2023 to 2025) adjusted for the kind of people who buy cover (FCA Financial Lives 2024).
+
+## Results
+**Example price.** A 30-year-old non-smoker, £250,000 over 25 years: **£{P['example_monthly']}** a month. Published UK
+examples run from £{MARKET[0]:.2f} to £{MARKET[1]:.2f}. The gap and each adjustment are explained in the
+[pricing study]({REPO}engine/docs/pricing-study.md).
+
+**Actual against expected deaths, and solvency.** Simulated deaths are compared with the deaths the *starting* basis
+expected, over the whole run. The simulated world draws deaths from ONS rates and NHANES health effects, so this tests
+whether the basis is consistent with the world it prices, not with real claims experience (there is none).
+
+{table(['Run', 'Policies written', 'Deaths', 'Expected', 'A/E', 'Lowest solvency', 'Basis changes', 'Gate A', 'Gate B'],
+       [[names.get(k, k), v['policies_written'], v['deaths'], v['expected_on_starting_basis'], v['actual_to_expected'], pct(v['min_solvency']),
+         v['basis_changes'], 'pass' if v['gate_a'] else 'fail', v['gate_b']] for k, v in rr.items()])}
+
+The risk appetite is 150%; the regulator's minimum is 100%. {appetite_note}
+
+## Limits
+* No real claims experience: A/E is against a simulated world built from the same public tables.
+* Prices sit above the market; the pricing study publishes why.
+* Few deaths in five years of a young book, so A/E is uncertain: it is shown across three seeds for that reason.
+"""
+    U = R["underwriting"]
+    fair_rows = []
+    for dim, groups in U["fairness"].items():
+        if dim == "region":
+            continue
+        for g, v in sorted(groups.items()):
+            fair_rows.append([dim.replace("_", " "), g, v["n"], pct(v["adverse_rate"], 1), v["avg_rating"]])
+    uw_md = head("underwriting", "Underwriting manual and Underwriting agent", U["manual"], "underwriting", note) + f"""
+## What it does
+Decides whether to offer cover and on what terms: accept, a higher price, refer to the GP, postpone or decline.
+
+## Agreement with expected decisions
+* **{U['agree']} of {U['scripted']}** scripted applications get the decision written out by hand from the published manual
+  ([cases]({REPO}tests/fixtures/scripted_applications.json)).
+* The website's manual gives the engine's decision on **{U['website_agrees']} of {U['scripted']}**.
+* **Repeat runs:** {'the same answer every time' if U['repeatable'] else 'DIFFERENT answers on repeat'} (the manual is rules, so this is expected; AI readings of free text are recorded and replayed, see the live AI report).
+* **Expert-scored cases:** none yet. Without experienced underwriters, the comparison is with the published manual only.
+{('* Differences:\n' + table(['Case', 'Description', 'Expected', 'Got'], U['differences'])) if U['differences'] else ''}
+
+## Outcomes by group (base run)
+Adverse means declined or postponed. Deprivation quintile 1 is the most deprived fifth of areas. A gap is a prompt to investigate, not proof of unfairness: health differs between
+groups, and the manual prices health. Region is in the [full results](results.json).
+
+{table(['Group', 'Value', 'Applicants', 'Adverse', 'Average rating'], fair_rows)}
+
+Alerts the risk rules raise on this table: {len(U['fairness_alerts'])}.
+{chr(10).join('* ' + a['finding'] for a in U['fairness_alerts'])}
+
+## Limits
+* A short illustrative manual, not a reinsurer's manual.
+* Sex is shown because UK law allows it to be monitored; it is not a rating factor.
+"""
+    C = R["claims"]
+    cl_md = head("claims", "Claims rules and Claims agent", C["version"], "claims", note) + f"""
+## What it does
+Checks a death claim against the policy and the (simulated) GP record, and decides what to pay under the Consumer
+Insurance (Disclosure and Representations) Act 2012.
+
+## Scripted claims: {C['agree']} of {C['scripted']} as expected
+{table(['Case', 'Description', 'Expected', 'Decision', 'Sign-off', 'As expected'], C['rows'])}
+
+## Financial Ombudsman decisions
+Eight published decisions on non-disclosure ([test set]({REPO}docs/ombudsman-test-set.md)), encoded as our rules see them.
+
+* Whether to pay: **{C['fos_pay_agree']} of 8** agree.
+* Full outcome from the rules alone: **{C['fos_rules_agree']} of 8**.
+* With the Claims manager's finding that an omission was deliberate: **{C['fos_manager_agree']} of 8**. The rules never
+  presume deliberate (CIDRA s.5(4) puts that on the insurer); they flag the case for the manager.
+
+{table(['Decision', 'Ombudsman', 'Our rules', 'Manager can reach it'], [[f"[{r['ref']}]({r['url']})", r['ombudsman'], r['rules'], 'yes' if r['agrees_with_manager'] else 'no'] for r in C['ombudsman']])}
+
+## Limits
+* All eight decisions went the insurer's way; none upheld for a consumer were found.
+* GP records are simulated.
+"""
+    S = R["customer_service"]
+    cs_md = head("customer service and complaints", "Customer service rules (and AI triage on the website)", S["version"], "customer-service", note) + f"""
+## What it does
+Sorts each message, spots customers who may need extra care, and sets complaint deadlines.
+
+## Scripted messages: {S['agree']} of {S['scripted']} handled as expected
+Expectations were written by hand ([cases]({REPO}tests/fixtures/scripted_messages.json)): the intent (where only one is
+right), whether the customer may need extra care, and whether a person must sign.
+
+* Customers who may need extra care: **{S['vulnerable_found']} found, {S['vulnerable_missed']} missed, {S['vulnerable_false_alarms']} false alarms.**
+* Attempts to manipulate the AI (five cases) cannot change a policy: changes go through the normal checks whatever a message says.
+{('* Differences:' + chr(10) + chr(10) + table(['Case', 'Message', 'Expected', 'Got'], S['differences'])) if S['differences'] else ''}
+
+## Deadlines (base run)
+{S['complaints']} complaints; **{S['complaints_late']}** answered after the {S['deadline_days']}-day (eight-week) FCA limit.
+
+## Limits
+* The rules are the floor; on the website an open-weights model can add flags but never remove one.
+* No real conversations; 32 scripted messages.
+"""
+    V = R["reserving"]
+    st = V["stress"]
+    rs_md = head("reserving, solvency and investment", "Actuarial, Investment and Finance agents", "actuarial " + AGENTS["actuarial"].version, "reserving", note) + f"""
+## Reconciliation (end of the base run)
+{table(['Item', 'Amount'], [[k.replace('_gbp', ' (£)').replace('_', ' '), f"{x:,.2f}" if isinstance(x, float) and 'ratio' not in k else x] for k, x in V['valuation'].items()])}
+
+Assets less reserves less risk margin less own funds: **£{V['reconciliation_difference_gbp']:,.2f}** ({'within a penny, from rounding' if abs(V['reconciliation_difference_gbp']) <= 0.02 else 'DOES NOT RECONCILE'}). Assets agree with
+the books: **{'yes' if V['assets_match_ledger'] else 'NO'}**.
+
+Capital requirement by risk: {', '.join(f"{k.replace('_', ' ')} £{v:,.0f}" for k, v in V['scr_components'].items())}.
+
+## Solvency under stress
+{table(['Run', 'Lowest solvency', 'End solvency', 'Gate B'], [[names.get(k, k), pct(v['min_solvency']), pct(v['end_solvency']), v['gate_b']] for k, v in st.items()])}
+
+## Asset-liability match
+{table(['Bucket', 'Assets', 'Liabilities (by sum assured)'], [[k.replace('_', ' '), pct(V['asset_weights'].get(k)), pct(V['liability_weights'][k])] for k in V['liability_weights']])}
+
+Average maturity: assets {V['asset_duration_years']} years, liabilities {V['liability_duration_years']} years (bucket midpoints).
+
+## Limits
+* A simplified capital model, not the Solvency UK standard formula.
+* Liabilities are matched by sum assured, a rough proxy for when claims fall due.
+"""
+    K = R["checkers"]
+    ck_md = head("checking agents", "Second line (risk and compliance), third line (internal audit) and automatic controls", "see table", "checkers", note) + f"""
+## Planted errors: {K['caught']} of {K['planted']} caught
+Each error is planted into a copy of a real run's records, or into a month's figures, and the checker is run.
+
+{table(['Planted error', 'Checker', 'Caught'], [[t['error'], t['checker'], ('quiet, as it should be' if t['caught'] else 'raised a false alarm') if t['error'].startswith('No error') else ('yes' if t['caught'] else 'NO')] for t in K['trials']])}
+
+## Limits
+* These are the rule-based checks. The open-weights AI checkers on the website (Qwen) add findings on top; measuring
+  how many planted errors they catch needs live calls and is the next step of this report.
+"""
+    L = R["live_ai"]
+    us = L["usage"] or {}
+    ai_md = head("live AI", "Open-weights models on Cloudflare Workers AI", "see the model cards", "live-ai", note) + f"""
+## Cost
+£0. The free plan refuses calls beyond the daily allowance rather than billing them; the rules then decide.
+{('On ' + str(us.get('day')) + ' (UTC), when this report was generated: ' + str(round(us.get('neurons_estimated', 0))) + ' of a ' + str(us.get('neuron_cap')) + '-unit daily cap used; decisions served: ' + ', '.join(f"{v} by {k}" for k, v in (us.get('decisions') or {}).items()) + '. Cost per decision: £0.') if us and 'error' not in us else ('Live usage could not be read: ' + us['error'] if us else 'Live usage: not read (no gateway given).')}
+
+## Tests
+{L['gateway_tests_passed']} of {L['gateway_tests']} gateway tests pass. Those on prompt injection and real-looking data:
+
+{table(['Test', 'Result'], [[n, 'pass' if ok else 'FAIL'] for ok, n in L['injection_tests']])}
+
+Those on caps and limits:
+
+{table(['Test', 'Result'], [[n, 'pass' if ok else 'FAIL'] for ok, n in L['cap_tests']])}
+
+## Agreement between AI and rules
+Not yet measured: it needs a set of live calls, recorded and replayed. Every live decision already records whether
+the AI, a recording or the rules decided, and why.
+"""
+    O = R["operations"]
+    op_md = head("onboarding and endings", "Onboarding checks; cancellation, lapse and expiry rules", "see the model cards", "operations", note) + f"""
+## What it does
+Sets up a policy (simulated identity and sanctions checks, a demo Direct Debit, documents), and ends it: cancellation
+with a full refund within 30 days, lapse after two missed payments, expiry at the end of the term. These are rules
+with no judgement, so validation is testing that each path does what the rules say.
+
+## Onboarding tests
+{table(['Test', 'Result'], [[n, 'pass' if ok else 'FAIL'] for ok, n in O['onboarding']])}
+
+## Ending tests
+{table(['Test', 'Result'], [[n, 'pass' if ok else 'FAIL'] for ok, n in O['closure']])}
+
+## Website and engine agree
+Python parity tests (onboarding and endings): {O['parity']}.
+
+## Limits
+* Identity, sanctions and bank checks are simulated: only demo details are accepted.
+"""
+    for name, md in [("operations", op_md), ("pricing", pricing_md), ("underwriting", uw_md), ("claims", cl_md), ("customer-service", cs_md),
+                     ("reserving", rs_md), ("checkers", ck_md), ("live-ai", ai_md)]:
+        (out / f"{name}.md").write_text(md)
+    clean = {k: v for k, v in R.items()}
+    (out / "results.json").write_text(json.dumps(clean, indent=1, default=str) + "\n")
+    index = f"""# Validation reports
+
+One report per model, regenerated by `python scripts/validate.py` (about 15 minutes; fixed seeds).
+
+| Report | Headline |
+| --- | --- |
+| [Pricing basis](pricing.md) | Example £{P['example_monthly']}/month vs market £{MARKET[0]:.2f} to £{MARKET[1]:.2f}; A/E {rr['base']['actual_to_expected']}; lowest solvency {pct(rr['base']['min_solvency'])} |
+| [Underwriting](underwriting.md) | {U['agree']}/{U['scripted']} scripted cases as expected; repeatable; outcome gaps by group published |
+| [Claims](claims.md) | {C['agree']}/{C['scripted']} scripted; Ombudsman: pay or not {C['fos_pay_agree']}/8, outcome {C['fos_rules_agree']}/8 (rules), {C['fos_manager_agree']}/8 (with manager) |
+| [Customer service](customer-service.md) | {S['agree']}/{S['scripted']} scripted; vulnerable {S['vulnerable_found']} found, {S['vulnerable_missed']} missed; {S['complaints_late']} late complaints |
+| [Reserving, solvency, investment](reserving.md) | Reconciles {'to within a penny' if abs(V['reconciliation_difference_gbp']) <= 0.02 else 'NOT'}; lowest solvency under stress {pct(min(v['min_solvency'] for v in st.values()))} |
+| [Checking agents](checkers.md) | {K['caught']}/{K['planted']} planted errors caught |
+| [Onboarding and endings](operations.md) | {sum(ok for ok, _ in R['operations']['onboarding'] + R['operations']['closure'])}/{len(R['operations']['onboarding'] + R['operations']['closure'])} tests pass |
+| [Live AI](live-ai.md) | £0; {L['gateway_tests_passed']}/{L['gateway_tests']} gateway tests pass |
+
+## Benchmarks
+The PRA's **SS1/23** (model risk management principles for banks) has five principles: 1 model identification and
+risk classification, 2 governance, 3 development, implementation and use, 4 independent validation, 5 risk mitigants.
+The FRC's **TAS 100** sets general standards for actuarial work, including on data, assumptions, models and
+communication. Each report says which parts it speaks to. This mapping is our own reading, not an assessment by the PRA
+or the FRC, and Larkfield Life is a fictional company that neither regulates.
+
+* Principle 1 (inventory): the [How it's run](https://lifeinsurance.davidalade.com/how-its-run) page lists every
+  agent and model with its version, read from the code.
+* Principle 2 (governance): every agent is accountable to a named Senior Manager role; sign-offs are recorded.
+* Principles 3 to 5: these reports.
+
+## What is not validated yet
+* No expert-scored underwriting or claims cases: comparisons are with the published manual and Ombudsman decisions.
+* The AI checkers' catch rate and AI-versus-rules agreement need recorded live calls.
+"""
+    (out / "README.md").write_text(index)
+
+
+def write_pack(path: Path, R: dict) -> None:
+    P, U, C, S, V, K, L = (R[k] for k in ("pricing", "underwriting", "claims", "customer_service", "reserving", "checkers", "live_ai"))
+    b = P["runs"]["base"]
+    v = "docs/validation/"
+    md = f"""# Evidence pack: an AI-run life insurer
+
+Larkfield Life is a fictional UK life insurer run by AI agents, with people in the loop only where we chose to keep
+them. This pack gives the key figures for write-ups, each with its source and how to reproduce it. Figures come from
+`python scripts/validate.py` (fixed seeds).
+
+## 1. Pricing
+* **£{P['example_monthly']} a month** for a 30-year-old non-smoker, £250,000 over 25 years. Market examples: £{MARKET[0]:.2f} to £{MARKET[1]:.2f}. Source: [pricing study]({REPO}engine/docs/pricing-study.md), [report]({REPO}{v}pricing.md).
+* Built only from open data: ONS life tables, FCA Financial Lives 2024, NHANES, Bank of England gilt curves.
+* Over a simulated five years: A/E deaths **{b['actual_to_expected']}** on the starting basis (across three seeds {min(x['actual_to_expected'] for k, x in P['runs'].items() if k in ('base', 'seed_7', 'seed_42'))} to {max(x['actual_to_expected'] for k, x in P['runs'].items() if k in ('base', 'seed_7', 'seed_42'))}); lowest solvency **{pct(b['min_solvency'])}** against a 150% appetite (lowest of any run: {pct(min(x['min_solvency'] for x in P['runs'].values()))}).
+* Limitation: no real claims experience; the gap to market is published, not fudged.
+
+## 2. Underwriting
+* **{U['agree']} of {U['scripted']}** scripted applications decided as the published manual says; the website and engine agree on every one. [Report]({REPO}{v}underwriting.md).
+* Declines, postponements and health-based price rises are signed by a person before the customer is told (UK GDPR Article 22).
+* Outcome rates by sex, age, deprivation and region are checked every month; a gap raises an alert to investigate. This report publishes the five-year table.
+* Limitation: not yet compared with experienced underwriters.
+
+## 3. Claims
+* **{C['agree']} of {C['scripted']}** scripted claims as expected. [Report]({REPO}{v}claims.md).
+* Against eight Financial Ombudsman decisions: whether to pay agrees in **{C['fos_pay_agree']} of 8**; the full outcome in {C['fos_rules_agree']} of 8 by the rules and {C['fos_manager_agree']} of 8 with the Claims manager's finding.
+* The rules never presume a deliberate misrepresentation; only a person can find it, with reasons.
+* Limitation: all eight test decisions went the insurer's way.
+
+## 4. Customer service
+* **{S['agree']} of {S['scripted']}** scripted messages handled as expected; customers who may need extra care: {S['vulnerable_found']} found, {S['vulnerable_missed']} missed. [Report]({REPO}{v}customer-service.md).
+* {S['complaints_late']} of {S['complaints']} simulated complaints answered late.
+
+## 5. Back office
+* Books reconcile {'**to within a penny**' if abs(V['reconciliation_difference_gbp']) <= 0.02 else '**NOT**'}; solvency stays above 100% in every stress run (lowest {pct(min(x['min_solvency'] for x in V['stress'].values()))}). [Report]({REPO}{v}reserving.md).
+* Every night the company runs one more simulated month on its synthetic book plus visitors' anonymised policies, and publishes the results. [How it works]({REPO}docs/back-office.md).
+
+## 6. Controls
+* **{K['caught']} of {K['planted']}** planted errors caught by the automatic checks, second line and internal audit; no false alarm on a clean month. [Report]({REPO}{v}checkers.md).
+* Every decision is in a hash-chained ledger; anyone can replay it.
+
+## 7. Live AI
+* Open-weights models (Google Gemma for work, Alibaba Qwen for checks) on a free allowance: **£0**. [Report]({REPO}{v}live-ai.md).
+* Free text is treated as data; real-looking personal data is refused; caps and a kill switch hold. {L['gateway_tests_passed']} of {L['gateway_tests']} gateway tests pass.
+
+## Known limitations, stated plainly
+* Everything is simulated: no real customers, claims or money.
+* No expert-scored cases yet; comparisons are with published rules and Ombudsman decisions.
+* The capital model is simplified.
+* The AI models are smaller than the leading commercial ones; the rules remain the floor.
+"""
+    path.write_text(md)
+
+
+def main(argv=None) -> int:
+    a = argparse.ArgumentParser()
+    a.add_argument("--quick", action="store_true", help="short runs (CI); write to --out")
+    a.add_argument("--out", help="output folder (default docs/validation, or a temporary folder with --quick)")
+    a.add_argument("--gateway", help="live gateway URL, to include today's usage in the live AI report")
+    a.add_argument("--from-results", action="store_true", help="rewrite the documents from docs/validation/results.json")
+    args = a.parse_args(argv)
+    if args.from_results:
+        out = ROOT / "docs" / "validation"
+        R = json.loads((out / "results.json").read_text())
+        if args.gateway:
+            usage, feed = live_usage(args.gateway)
+            R["live_ai"]["usage"] = usage
+            R["live_ai"]["feed_sources"] = dict(Counter(i["summary"].get("served_by") for i in (feed or {}).get("items", [])
+                                                        if i["kind"] == "customer_contact"))
+        write_reports(out, R, False)
+        write_pack(ROOT / "docs" / "evidence-pack.md", R)
+        return 0
+    years, apps = (1, 20) if args.quick else (5, 100)
+    t0 = time.time()
+    runs = {"base": company_run(years, apps)}
+    if not args.quick:
+        runs["seed_7"] = company_run(years, apps, seed=7)
+        runs["seed_42"] = company_run(years, apps, seed=42)
+        runs["deaths_plus_25"] = company_run(years, apps, mortality_scale=1.25)
+        runs["deaths_minus_20"] = company_run(years, apps, mortality_scale=0.8)
+        runs["rates_2021"] = company_run(years, apps, rates_start="2021-01")
+    gw = gateway_tests()
+    stress = {k: runs[k] for k in runs if k in ("base", "deaths_plus_25", "deaths_minus_20", "rates_2021")}
+    R = {"pricing": pricing(runs), "underwriting": underwriting(runs["base"]), "claims": claims(),
+         "customer_service": customer_service(runs["base"]), "reserving": reserving(stress),
+         "checkers": checkers(runs["base"]), "live_ai": live_ai(args.gateway, gw), "operations": operations(gw),
+         "settings": {"years": years, "applicants_per_month": apps, "quick": args.quick}}
+    if args.quick:
+        import tempfile
+        out = Path(args.out or tempfile.mkdtemp())
+        write_reports(out, R, True)
+        write_pack(out / "evidence-pack.md", R)
+    else:
+        out = Path(args.out) if args.out else ROOT / "docs" / "validation"
+        write_reports(out, R, False)
+        write_pack(ROOT / "docs" / "evidence-pack.md" if not args.out else out / "evidence-pack.md", R)
+    print(json.dumps({"out": str(out), "seconds": round(time.time() - t0),
+                      "headline": {"uw": f"{R['underwriting']['agree']}/{R['underwriting']['scripted']}",
+                                   "claims": f"{R['claims']['agree']}/{R['claims']['scripted']}",
+                                   "cs": f"{R['customer_service']['agree']}/{R['customer_service']['scripted']}",
+                                   "checkers": f"{R['checkers']['caught']}/{R['checkers']['planted']}",
+                                   "a_e": R['pricing']['runs']['base']['actual_to_expected']}}, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
