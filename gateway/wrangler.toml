@@ -15,4 +15,4 @@ database_id = "9520d06f-8636-450e-8618-b3768b063cb9"
 migrations_dir = "migrations"
 
 [triggers]
-crons = ["17 3 * * *"]  # nightly clean-up: visitor records older than 90 days are deleted
+crons = ["17 3 * * *"]  # nightly: delete visitor records older than 90 days, then check the back office's night

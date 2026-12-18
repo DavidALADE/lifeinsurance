@@ -25,6 +25,8 @@
 //   POST /api/account/cancel     section 7: cancel (a full refund within 30 days); confirm after seeing the refund
 //   POST /api/account/demo-time  demonstration control: move this policy forward a month, a year or to its end date
 //   GET  /api/closures/summary   how policies have ended, refunds and the lapse rate (no names)
+//   GET  /api/book/export        section 8: visitors' policies, anonymised, for the nightly back-office run
+//   GET  /api/ops/checks         section 8: overnight checks of the back office's results, last 30 nights
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
@@ -37,6 +39,8 @@ import * as ob from "./onboard.js";
 import * as sv from "./service.js";
 import * as cl from "./claims.js";
 import * as cz from "./closure.js";
+import { exportBook } from "./book.js";
+import * as ops from "./ops.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -172,6 +176,14 @@ async function route(request, env, now) {
     const [status, out] = await cl.record(db, m[1]);
     return json(out, status);
   }
+  if (request.method === "GET" && path === "/api/ops/checks") {
+    const [status, out] = await ops.checks(db);
+    return json(out, status);
+  }
+  if (request.method === "GET" && path === "/api/book/export") {
+    const [status, out] = await exportBook(db, now);
+    return json(out, status);
+  }
   if (request.method === "GET" && path === "/api/closures/summary") {
     const [status, out] = await cz.summary(db);
     return json(out, status);
@@ -273,5 +285,6 @@ export async function cleanUp(env, now = new Date()) {
 
 export default {
   fetch: (request, env) => handle(request, env),
-  scheduled: (event, env, ctx) => ctx.waitUntil(cleanUp(env)),
+  // 03:17 UTC: clear old visitor records, then check the back office's night (it publishes by about 02:30).
+  scheduled: (event, env, ctx) => ctx.waitUntil(cleanUp(env).finally(() => ops.checkNight(env))),
 };

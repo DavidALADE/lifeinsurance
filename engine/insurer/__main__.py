@@ -1,4 +1,4 @@
-"""Command line: python -m insurer {simulate,company,gates,models,sandbox,verify}"""
+"""Command line: python -m insurer {simulate,company,nightly,gates,models,sandbox,verify}"""
 
 from __future__ import annotations
 
@@ -57,6 +57,14 @@ def main(argv=None) -> int:
     b.add_argument("--port", type=int, default=8000)
     b.add_argument("--ledger")
 
+    n = sub.add_parser("nightly", help="one night of the back office on the synthetic book plus visitors' policies")
+    n.add_argument("--book", help="anonymised visitor book (JSON list, or {policies: [...]}); default none")
+    n.add_argument("--launch", default="2026-12-18", help="date of the first night")
+    n.add_argument("--today", required=True, help="date of this night (YYYY-MM-DD)")
+    n.add_argument("--seed", type=int, default=1)
+    n.add_argument("--applicants-per-month", type=int, default=50)
+    n.add_argument("--ledger", default="nightly-ledger.jsonl")
+    n.add_argument("--out", help="write the night's report (JSON) here")
     v = sub.add_parser("verify", help="check a ledger file's hash chain")
     v.add_argument("ledger")
 
@@ -103,6 +111,23 @@ def main(argv=None) -> int:
     elif args.cmd == "sandbox":
         from .sandbox.server import serve
         serve(args.host, args.port, args.ledger)
+    elif args.cmd == "nightly":
+        from .sim.nightly import run_nightly
+        policies = []
+        if args.book:
+            with open(args.book) as f:
+                data = json.load(f)
+            policies = data["policies"] if isinstance(data, dict) else data
+        report = run_nightly(policies, args.launch, args.today, seed=args.seed,
+                             applicants_per_month=args.applicants_per_month, ledger=Ledger(args.ledger))
+        if args.out:
+            with open(args.out, "w") as f:
+                json.dump(report, f, indent=2)
+        g = report["summary"]["gates"]
+        print(json.dumps({"night": report["night"], "simulated_month": report["simulated_month"],
+                          "book": report["book"], "solvency_ratio": report["solvency_ratio"],
+                          "gate_a": g["A"]["passed"], "gate_b": g["B"]["status"]}, indent=2))
+        return 0 if g["A"]["passed"] and g["B"]["status"] != "failed" else 1
     elif args.cmd == "verify":
         r = verify_file(args.ledger)
         print(f"{'OK' if r.ok else 'FAILED'}: {r.entries} entries" + (f" ({r.error})" if r.error else ""))

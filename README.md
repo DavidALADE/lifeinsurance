@@ -19,6 +19,7 @@ Larkfield Life looks and behaves like any UK life insurer: you can read about it
 | `gateway/` | The live AI gateway: a Cloudflare Worker running open-weights models (Gemma 4 for staff, Qwen 3 for checkers) within the free allowance, with caps, recordings and a rules fallback. See [gateway/README.md](gateway/README.md) |
 | `site/js/servicing.js`, `site/js/customer-service.js` | Policy changes, and customer service and complaints rules, shared with the gateway |
 | `site/js/onboarding.js`, `site/js/documents.js` | Setting up a policy (identity check, Direct Debit, trust) and its documents, shared with the gateway |
+| `scripts/nightly.py`, `.github/workflows/nightly.yml` | The nightly back office: visitors' policies (anonymised) join the simulated book and the company runs one more month. Results on the `ops-data` branch; see [docs/back-office.md](docs/back-office.md) |
 | `site/js/gateway.js` | How the website talks to the gateway; with no gateway it uses the published rules |
 
 ## Run it yourself

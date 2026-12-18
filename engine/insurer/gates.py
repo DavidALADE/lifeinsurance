@@ -79,11 +79,15 @@ def gate_b(entries: list[dict[str, Any]], min_years: int = 3) -> dict[str, Any]:
         failures.append(f"solvency ratio below 100% in {len(breaches)} month(s), first {breaches[0]}")
     if rejected:
         failures.append(f"returns not accepted: {', '.join(rejected)}")
+    short = []
     if years < min_years:
-        failures.append(f"only {years:.1f} simulated years; gate B needs {min_years}")
+        short.append(f"only {years:.1f} simulated years; gate B needs {min_years}")
     if not reviews:
-        failures.append("no returns were filed and reviewed")
-    return {"gate": "B", "passed": not failures, "months": len(ratios),
+        short.append("no returns were filed and reviewed")
+    failures += short
+    # A young book can't pass yet, but it hasn't failed either: say so rather than call it a failure.
+    status = "passed" if not failures else ("not_yet_assessable" if len(failures) == len(short) else "failed")
+    return {"gate": "B", "passed": not failures, "status": status, "months": len(ratios),
             "min_solvency_ratio": min((r for _, r in ratios), default=None),
             "returns_reviewed": len(reviews), "returns_accepted": len(reviews) - len(rejected),
             "failures": failures}
