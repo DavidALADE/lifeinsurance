@@ -124,13 +124,20 @@
     return out;
   }
 
-  function bmi(heightCm, weightKg) { return weightKg / Math.pow(heightCm / 100, 2); }
+  // Python's round(x, 1): to the nearest tenth, an exact half going to the even digit.
+  function pyRound1(x) {
+    if (Number.isInteger(x * 20) && !Number.isInteger(x * 10)) { var f = Math.floor(x * 10); return (f % 2 === 0 ? f : f + 1) / 10; }
+    return Number(x.toFixed(1));
+  }
+
+  // BMI as the engine's Medical Intake agent records it: rounded to one decimal place.
+  function bmi(heightCm, weightKg) { return pyRound1(weightKg / Math.pow(heightCm / 100, 2)); }
 
   return {
     MANUAL_VERSION: MANUAL_VERSION, MAX_RATING_MULTIPLIER: MAX_RATING_MULTIPLIER,
     AUTO_ACCEPT_MAX_SUM_ASSURED: AUTO_ACCEPT_MAX_SUM_ASSURED,
     manualRating: manualRating, gateFor: gateFor, simulatedReferralDecision: simulatedReferralDecision,
     reviewOutcome: reviewOutcome,
-    plainReasons: plainReasons, bmi: bmi,
+    plainReasons: plainReasons, bmi: bmi, pyRound2: pyRound2,
   };
 });

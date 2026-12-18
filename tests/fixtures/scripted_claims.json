@@ -1,0 +1,327 @@
+[
+  {
+    "id": "clean",
+    "description": "Declaration matches the GP record",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": []
+    },
+    "expected": {
+      "decision": "pay_full",
+      "gate": null
+    }
+  },
+  {
+    "id": "clean-large",
+    "description": "Clean claim over \u00a3250,000 needs the Claims manager",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 400000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": []
+    },
+    "expected": {
+      "decision": "pay_full",
+      "gate": "claim_decision"
+    }
+  },
+  {
+    "id": "careless-rated",
+    "description": "Careless: undisclosed controlled hypertension would have meant a higher price",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": [
+        {
+          "code": "HYPERTENSION",
+          "years_before_application": 3,
+          "years_since_diagnosis_at_application": 3,
+          "controlled": true,
+          "discussed_with_patient": false
+        }
+      ]
+    },
+    "expected": {
+      "decision": "pay_proportionate",
+      "gate": "claim_decision"
+    }
+  },
+  {
+    "id": "careless-same",
+    "description": "Careless: undisclosed condition that wouldn't have changed the price",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": [
+        {
+          "code": "ASTHMA",
+          "years_before_application": 10,
+          "years_since_diagnosis_at_application": 10,
+          "controlled": true,
+          "discussed_with_patient": false
+        }
+      ]
+    },
+    "expected": {
+      "decision": "pay_full",
+      "gate": null
+    }
+  },
+  {
+    "id": "careless-decline",
+    "description": "Careless: undisclosed recent heart attack would have meant no cover",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": [
+        {
+          "code": "HEART_ATTACK",
+          "years_before_application": 0,
+          "years_since_diagnosis_at_application": 0,
+          "controlled": true,
+          "discussed_with_patient": false
+        }
+      ]
+    },
+    "expected": {
+      "decision": "avoid_refund_premiums",
+      "gate": "claim_decision"
+    }
+  },
+  {
+    "id": "deliberate",
+    "description": "Condition the GP had discussed with them: treated as careless and flagged for the Claims manager (CIDRA s.5(4))",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": [
+        {
+          "code": "T2_DIABETES",
+          "years_before_application": 4,
+          "years_since_diagnosis_at_application": 4,
+          "controlled": false,
+          "discussed_with_patient": true
+        }
+      ]
+    },
+    "expected": {
+      "decision": "avoid_refund_premiums",
+      "gate": "claim_decision"
+    }
+  },
+  {
+    "id": "outside-term",
+    "description": "Death after the end of the term",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2052-06-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": []
+    },
+    "expected": {
+      "decision": "decline_not_covered",
+      "gate": "claim_decision"
+    }
+  },
+  {
+    "id": "not-in-force",
+    "description": "Policy had lapsed",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "lapsed",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": []
+    },
+    "evidence": {
+      "conditions_on_record": []
+    },
+    "expected": {
+      "decision": "decline_not_covered",
+      "gate": "claim_decision"
+    }
+  },
+  {
+    "id": "declared-ok",
+    "description": "Condition on the GP record was declared",
+    "policy": {
+      "start_date": "2027-01-01",
+      "end_date": "2052-01-01",
+      "status": "in_force",
+      "sum_assured": 250000,
+      "term_years": 25,
+      "age_next_birthday": 31,
+      "rating_multiplier": 1.0,
+      "smoker": false,
+      "premiums_paid_gbp": 369.24
+    },
+    "date_of_death": "2027-08-01",
+    "declared": {
+      "height_cm": 178,
+      "weight_kg": 75,
+      "units_alcohol_per_week": 6,
+      "occupation_class": 1,
+      "family_history_early_heart_disease": false,
+      "conditions": [
+        {
+          "code": "ASTHMA",
+          "years_since_diagnosis": 5,
+          "controlled": true
+        }
+      ]
+    },
+    "evidence": {
+      "conditions_on_record": [
+        {
+          "code": "ASTHMA",
+          "years_before_application": 5,
+          "years_since_diagnosis_at_application": 5,
+          "controlled": true,
+          "discussed_with_patient": false
+        }
+      ]
+    },
+    "expected": {
+      "decision": "pay_full",
+      "gate": null
+    }
+  }
+]

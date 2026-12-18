@@ -7,7 +7,13 @@ Non-disclosure follows the shape of the Consumer Insurance (Disclosure and
 Representations) Act 2012 (CIDRA). This is a simplified illustration, not
 legal advice:
 * deliberate or reckless misrepresentation: the insurer may avoid the policy
-  and keep the premiums;
+  and keep the premiums. It is for the insurer to show that a misrepresentation
+  was deliberate or reckless (CIDRA s.5(4)), so these rules never presume it:
+  every undeclared condition is treated as careless, and a condition the GP had
+  discussed with the person before they applied is flagged
+  (GP_DISCUSSED_BEFORE_APPLYING) for the Claims manager, who alone may find it
+  deliberate or reckless and record why (version 1.1.0, 18 Dec 2026, after the
+  Ombudsman test set showed published decisions treating such cases as careless);
 * careless misrepresentation: the remedy depends on what the insurer would have
   done had it known. If it would not have offered cover, avoid the policy and
   refund premiums. If it would have charged more, pay proportionately
@@ -39,7 +45,7 @@ LETTER_SYSTEM = (
 
 class ClaimsAgent(Agent):
     name = "claims"
-    version = "1.0.0"
+    version = "1.1.0"
     owner = "SMF24 Chief Operations"
     model_capable = True
 
@@ -66,9 +72,7 @@ class ClaimsAgent(Agent):
 
         reasons += [f"UNDISCLOSED_{c['code']}" for c in missing]
         if any(c.get("discussed_with_patient") for c in missing):
-            reasons.append("MISREPRESENTATION_DELIBERATE_OR_RECKLESS")
-            return self._decide(ctx, pol, "avoid_keep_premiums", 0, reasons)
-
+            reasons.append("GP_DISCUSSED_BEFORE_APPLYING")
         reasons.append("MISREPRESENTATION_CARELESS")
         true_summary = {**declared, "conditions": declared["conditions"] + [
             {"code": c["code"], "years_since_diagnosis": c["years_since_diagnosis_at_application"],

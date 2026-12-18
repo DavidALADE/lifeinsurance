@@ -88,6 +88,65 @@
   function all(record) {
     var docs = [schedule(record), keyFacts(record), needs(record), cancellation(record)];
     (record.complaints || []).forEach(function (c) { if (c.final_response) docs.push(finalResponse(record, c)); });
+    return docs.concat(claimLetters(record));
+  }
+
+  // Section 6: the claim decision letter and, when money is paid, the payment confirmation. Written for someone
+  // who has just been bereaved: plain, kind, and clear about what happens next. Every figure comes from record.claim.
+  function list(names) { return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]; }
+
+  function claimLetters(r) {
+    var c = r.claim;
+    if (!c || c.stage !== "decided") return [];
+    var name = r.holder.first_name + " " + r.holder.last_name, first = r.holder.first_name;
+    var payee = r.trust ? "the trustees" : "the personal representatives of " + first + "'s estate";
+    var conds = list(c.undeclared_names || []);
+    var open = "We're very sorry for your loss. Thank you for letting us know about " + first + "'s death and for sending us what we needed.";
+    var paras;
+    if (c.decision === "pay_full") {
+      paras = [open, c.overruled
+        ? "Our claims manager has reviewed the claim on " + name + "'s policy and decided to pay it in full: " + whole(c.amount_gbp) + "."
+        : "We have accepted the claim on " + name + "'s policy and we are paying the full amount of cover, " + whole(c.amount_gbp) + "."];
+      if (c.undeclared_names && c.undeclared_names.length && !c.overruled) {
+        paras.push("The medical record mentions " + conds + ", which wasn't in the application. It would not have changed the price " + first + " paid, so it makes no difference to this claim.");
+      }
+      paras.push("The money goes to " + payee + ". The payment confirmation is with this letter. The policy has now ended.");
+    } else if (c.decision === "pay_proportionate") {
+      paras = [open,
+        "When we checked " + first + "'s medical record, as we do for every claim in the first two years, it showed " + conds + ", which wasn't in the application. We think this was an honest mistake.",
+        "If we had known, we would have charged " + gbp(c.correct_monthly) + " a month instead of " + gbp(c.charged_monthly) + ". In this situation the law allows us to pay the same share of the cover as the share of the right premium that was paid, so we are paying " + c.percent + "% of the cover: " + gbp(c.amount_gbp) + ".",
+        "The money goes to " + payee + ". The payment confirmation is with this letter. The policy has now ended."];
+    } else if (c.decision === "avoid_refund_premiums") {
+      paras = [open,
+        "When we checked " + first + "'s medical record, as we do for every claim in the first two years, it showed " + conds + ", which wasn't in the application. We think this was an honest mistake.",
+        "Unfortunately, if we had known, we would not have been able to offer cover. This means we can't pay the claim. We are treating the policy as if it had never started and refunding every premium that was paid, " + gbp(c.premium_refund_gbp) + ".",
+        "We know this is very hard to read, and we're sorry. The refund goes to " + payee + "; the payment confirmation is with this letter."];
+    } else if (c.decision === "avoid_keep_premiums") {
+      paras = [open,
+        "When we checked " + first + "'s medical record, as we do for every claim in the first two years, it showed " + conds + ". The record shows this had been discussed with " + first + " before the application, but the application said there was no such condition.",
+        "Where something important is left out of an application knowingly, the law allows an insurer to treat the policy as if it never existed and to keep the premiums. With great regret, that is the decision we have reached, so we can't pay the claim.",
+        "We're sorry to give you this news. If you think we've got any of the facts wrong, please tell us: we will look at the claim again."];
+    } else {
+      paras = [open, c.reason === "DEATH_OUTSIDE_COVER_PERIOD"
+        ? "The policy covered " + first + " from " + longDate(r.start_date) + " to " + longDate(r.end_date) + ". The date of death you gave, " + longDate(c.date_of_death) + ", falls outside that period, so we can't pay the claim."
+        : "The policy had already ended before " + longDate(c.date_of_death) + ", so we can't pay the claim.",
+        "If you think the date is wrong, please tell us and we'll look again."];
+    }
+    var rows = [["Claim reference", c.id], ["Policy number", r.policy_number], ["Claim received", longDate(c.opened)],
+      ["Date of death", longDate(c.date_of_death)], ["Decision date", longDate(c.decided_on)]];
+    if (c.signed_by) rows.push(["Reviewed and signed by", c.signed_by]);
+    var docs = [{ key: "claim_decision_" + c.id, title: "Our decision on your claim (" + c.id + ")", issued: c.decided_on, sections: [
+      { paras: paras },
+      { heading: "If you disagree", paras: ["Tell us in your own words and we'll look at the claim again with someone who wasn't involved. A real UK insurer's customers can also ask the Financial Ombudsman Service to look at it, free of charge. Larkfield Life is a fictional company, so the Ombudsman cannot look at claims on its policies."] },
+      { rows: rows }]}];
+    var amount = c.amount_gbp + c.premium_refund_gbp;
+    if (amount > 0) {
+      docs.push({ key: "claim_payment_" + c.id, title: "Payment confirmation (" + c.id + ")", issued: c.decided_on, sections: [
+        { paras: ["We have paid " + gbp(amount) + " to " + payee + " by bank transfer. It should arrive within two working days.",
+          "In this demonstration no money moves: the payment is simulated."] },
+        { rows: [["Claim reference", c.id], ["Amount", gbp(amount)], ["Paid to", payee.charAt(0).toUpperCase() + payee.slice(1)], ["Date", longDate(c.decided_on)],
+          ["What it is", c.amount_gbp > 0 ? (c.decision === "pay_full" ? "The amount of cover" : "Part of the amount of cover") : "A refund of the premiums paid"]] }]});
+    }
     return docs;
   }
 
@@ -125,9 +184,9 @@
         out.push("</table>");
       }
     });
-    out.push("<p class=\"foot\">Issued " + esc(longDate(r.start_date)) + ". Generated from the policy record (onboarding version " + esc(r.onboarding_version) + ").</p></body></html>");
+    out.push("<p class=\"foot\">Issued " + esc(longDate(doc.issued || r.start_date)) + ". Generated from the policy record (onboarding version " + esc(r.onboarding_version) + ").</p></body></html>");
     return out.join("\n");
   }
 
-  return { all: all, toHtml: toHtml, longDate: longDate, gbp: gbp };
+  return { all: all, toHtml: toHtml, claimLetters: claimLetters, longDate: longDate, gbp: gbp };
 });

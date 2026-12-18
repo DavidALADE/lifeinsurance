@@ -7,9 +7,9 @@ name: Live AI gateway
 on:
   push:
     branches: [main]
-    paths: ["gateway/**", ".github/workflows/gateway.yml"]
+    paths: ["gateway/**", "site/js/**", "site/data/rating-basis.json", "tests/fixtures/**", ".github/workflows/gateway.yml"]
   pull_request:
-    paths: ["gateway/**", ".github/workflows/gateway.yml"]
+    paths: ["gateway/**", "site/js/**", "site/data/rating-basis.json", "tests/fixtures/**", ".github/workflows/gateway.yml"]
   workflow_dispatch:
 
 permissions:

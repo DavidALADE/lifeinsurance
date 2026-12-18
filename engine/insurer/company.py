@@ -207,7 +207,7 @@ class Company:
         out = res.output
         self.actual_deaths += 1
         self.claims[out["claim_id"]] = {**out, "policy_id": policy_id, "opened": self.today, "status": "open",
-                                        "sum_assured": pol["sum_assured"]}
+                                        "sum_assured": pol["sum_assured"], "reasons": list(res.reasons)}
         self._set_policy_status(policy_id, "claim_notified", "death notified")
         if res.needs_human:
             self._open_review("claim_decision", policy_id, "claims", out)
@@ -358,7 +358,11 @@ class Company:
 
     # ---- human sign-off for in-force gates -------------------------------------
     def review(self, review_id: str, reviewer: str, role: str, approve: bool, note: str = "",
-               actor_type: str = "human") -> Review:
+               actor_type: str = "human", finding: str = "") -> Review:
+        """finding="deliberate_or_reckless" (claim_decision only): the Claims manager finds that a condition the GP
+        had discussed was withheld deliberately or recklessly. The insurer must show this (CIDRA s.5(4)), so it
+        needs the rules' GP_DISCUSSED_BEFORE_APPLYING flag and a note giving the reasons; the policy is avoided and
+        the premiums kept."""
         r = self.reviews.get(review_id)
         if r is None or r.status != "pending":
             raise ReviewError(f"{review_id} is not waiting for a human")
@@ -369,13 +373,22 @@ class Company:
             raise ReviewError(f"gate {r.gate} needs a {gate.signer_role}, not a {role}")
         if not reviewer.strip():
             raise ReviewError("reviewer name is required")
+        p = r.proposal
+        if finding:
+            claim = self.claims.get(p.get("claim_id"), {}) if r.gate == "claim_decision" else {}
+            if finding != "deliberate_or_reckless" or "GP_DISCUSSED_BEFORE_APPLYING" not in claim.get("reasons", []):
+                raise ReviewError("a deliberate or reckless finding needs a claim flagged GP_DISCUSSED_BEFORE_APPLYING")
+            if not note.strip():
+                raise ReviewError("a deliberate or reckless finding needs a note giving the reasons")
         r.status = "approved" if approve else "rejected"
         self.ledger.append(case_id=r.subject_id, actor=reviewer, actor_type=actor_type, event="human.review",
                            payload={"gate": r.gate, "role": role, "approve": approve, "note": note,
-                                    "review_id": review_id})
-        p = r.proposal
+                                    "review_id": review_id, **({"finding": finding} if finding else {})})
         if r.gate == "claim_decision":
-            if approve:
+            if finding:
+                self.claims[p["claim_id"]]["decision"] = "avoid_keep_premiums"
+                self._settle_claim(p["claim_id"], 0.0, 0.0)
+            elif approve:
                 self._settle_claim(p["claim_id"], p["amount_gbp"], p["premium_refund_gbp"])
             else:  # the person overrules the agent in the family's favour
                 self._settle_claim(p["claim_id"], self.claims[p["claim_id"]]["sum_assured"], 0.0)

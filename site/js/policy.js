@@ -53,6 +53,11 @@
     var p = $("panel-policy");
     p.innerHTML = "";
     p.appendChild(el("h2", {}, record.holder.first_name + " " + record.holder.last_name));
+    if (record.claim) {
+      var ended = { claim_paid: "This policy has ended: a claim was paid.", avoided: "This policy has ended: a claim was made and the policy was cancelled from the start.",
+        claim_declined: "A claim on this policy was declined." }[record.status] || "A claim has been made on this policy and is being looked at.";
+      p.appendChild(el("p", { "class": "note" }, ended + " Claim reference " + record.claim.id + "."));
+    }
     p.appendChild(V.summary(record));
     p.appendChild(el("h3", {}, "Your documents"));
     p.appendChild(V.documentsList(record));
