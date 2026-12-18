@@ -4,7 +4,8 @@
 //
 // Hard rules, whatever a model says: a model can add a vulnerability flag, never remove one the rules found;
 // a possibly vulnerable customer goes to the Customer care lead; a final response that rejects a complaint is
-// signed by a Complaints handler. Nothing said in a chat changes a policy: changes go through the change form.
+// signed by a Complaints handler. Nothing said in a chat changes a policy: changes go through the change form, which
+// can only reduce cover; asking for more cover gets MORE_COVER_REPLY (a new application), whatever a model drafted.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.LarkfieldCustomerService = factory();
@@ -81,8 +82,22 @@
   // Replies a customer sees must not promise or report a change, refund or payout, or quote a figure that isn't
   // in the account facts: those only happen through the normal checks. Returns a reason, or null if the reply is safe.
   var UNSAFE = /\b(i|we)('ve| have| has| will| shall|'ll)? ?(now )?(changed|updated|cancelled|canceled|increased|reduced|refunded|waived|removed|added|approved|paid|upheld|credited)\b|\brefund (has|have) been\b|\b(guarantee|promise)\b/i;
+  // "Make a change" can only lower cover, shorten the term or change details and the payment day. More cover (a
+  // bigger amount, a longer term, inflation-linked cover) means a new application with new health questions.
+  var MORE_COVER = /\b(increas\w*|rais(e|ing)|top(ping)? up|extend\w*|more cover|higher cover|bigger|inflation|index[- ]link\w*|add(ing)? (more )?cover|longer term)\b/i;
+  var CHANGE_ROUTE = /\b(change form|make a change|change request|"make a change"|amend(ment)? form|request (a|the) change)\b/i;
+  function asksForMoreCover(message) {
+    return MORE_COVER.test(message) && /\b(cover|policy|sum|amount|value|payout|term|insurance|protection)\b/i.test(message);
+  }
+  var MORE_COVER_REPLY = "Your cover can't be increased through \"Make a change\": that form can only reduce your cover, " +
+    "shorten your term or update your details and payment day. To get more cover, you can apply for a second policy from " +
+    "the Get a quote page. A new application asks the health questions again and is priced on its own.";
+
   function unsafeReply(reply, facts) {
     if (UNSAFE.test(reply)) return "reply says something was done or promised";
+    if (MORE_COVER.test(reply) && CHANGE_ROUTE.test(reply) && !(/\b(can'?t|cannot|can ?not)\b/i.test(reply) && /\b(new application|apply again|second policy|new policy|get a quote)\b/i.test(reply))) {
+      return "reply sends an increase to the change form, which can only reduce cover";
+    }
     var known = JSON.stringify(facts || {});
     var nums = reply.match(/\d[\d,.]*/g) || [];
     for (var i = 0; i < nums.length; i++) {
@@ -128,6 +143,6 @@
   };
 
   return { VERSION: VERSION, INTENTS: INTENTS, CUE_NAMES: CUE_NAMES, CATEGORIES: CATEGORIES, COMPLAINT_DEADLINE_DAYS: COMPLAINT_DEADLINE_DAYS,
-    SIGNERS: SIGNERS, NEXT_STEP: NEXT_STEP, rules: rules, validTriage: validTriage, unsafeReply: unsafeReply, combine: combine,
+    SIGNERS: SIGNERS, NEXT_STEP: NEXT_STEP, MORE_COVER_REPLY: MORE_COVER_REPLY, asksForMoreCover: asksForMoreCover, rules: rules, validTriage: validTriage, unsafeReply: unsafeReply, combine: combine,
     gateFor: gateFor, addDays: addDays };
 });

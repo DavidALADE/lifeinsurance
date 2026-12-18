@@ -284,6 +284,7 @@
       v.standard_monthly = R.ratedMonthlyPremium(rb, q.age_next_birthday, q.term, q.sum_assured, q.smoker, 1.0);
       v.monthly = offered ? R.ratedMonthlyPremium(rb, q.age_next_birthday, q.term, q.sum_assured, q.smoker, f.rating_multiplier) : null;
       v.reasons = f.outcome === "accept" ? [] : U.plainReasons(local.rating.reasons);
+      if (f.outcome === "postpone" && U.needsMedicalEvidence(local.rating)) v.evidence_needed = true;
       return v;
     },
   };
@@ -403,8 +404,13 @@
       out.appendChild(go);
     } else if (r.outcome === "postpone") {
       out.appendChild(el("h2", { "class": "outcome-head" }, "We can't offer cover at the moment"));
-      p("We're sorry. Because of " + r.reasons.join(", ") + ", we need to wait before we can make a decision. This is a postponement, not a refusal.");
-      p("You're welcome to apply again later. For a recent heart attack that's usually after a year; after cancer, usually five years from diagnosis.");
+      if (r.evidence_needed) {
+        p("Because of " + r.reasons.join(", ") + ", we need more medical information before we can make a decision. This is a postponement, not a refusal.");
+        p("Our underwriting manual doesn't cover this condition, so an underwriter won't set a price without a report from a specialist or your GP. In this demonstration no report is requested. You're welcome to apply again.");
+      } else {
+        p("We're sorry. Because of " + r.reasons.join(", ") + ", we need to wait before we can make a decision. This is a postponement, not a refusal.");
+        p("You're welcome to apply again later. For a recent heart attack that's usually after a year; after cancer, usually five years from diagnosis.");
+      }
       signpost(out);
     } else {
       out.appendChild(el("h2", { "class": "outcome-head" }, "We're sorry, we can't offer you cover"));

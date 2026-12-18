@@ -77,7 +77,9 @@ export function advance(row, now) {
     const o = reviewOutcome(row.gate, rating, true);
     return { stage: "decided", final: finalFor(quote, o.outcome, o.rating_multiplier),
       signed_by: `${SIGNERS[row.gate]} (simulated)`, signer_type: "simulated_human", signed_at: now.toISOString(),
-      sign_off_note: "Simulated reviewer: follows the published manual, as in the engine's simulated_humans()" };
+      sign_off_note: U.needsMedicalEvidence(rating) && row.gate === "underwriting_referral"
+        ? "Simulated reviewer: condition outside the manual, postponed until there is medical evidence (engine simulated_referral())"
+        : "Simulated reviewer: follows the published manual, as in the engine's simulated_humans()" };
   }
   return null;
 }
@@ -94,7 +96,8 @@ export function customerView(row) {
   const f = JSON.parse(row.final), rating = JSON.parse(row.rating);
   const quote = JSON.parse(row.quote);
   return { ...out, outcome: f.outcome, monthly: f.monthly, standard_monthly: quote.standard_monthly,
-    reasons: f.outcome === "accept" ? [] : U.plainReasons(rating.reasons) };
+    reasons: f.outcome === "accept" ? [] : U.plainReasons(rating.reasons),
+    ...(f.outcome === "postpone" && U.needsMedicalEvidence(rating) ? { evidence_needed: true } : {}) };
 }
 
 // The professional's view: the whole record, for the How it's run site and for replay.

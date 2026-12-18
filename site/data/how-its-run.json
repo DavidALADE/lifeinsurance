@@ -28,7 +28,7 @@
    "agent": "underwriting",
    "title": "Underwriting Agent",
    "job": "applies a simple, published underwriting manual.",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "accountable": "SMF23 Chief Underwriting Officer",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -198,7 +198,8 @@
    ],
    "limits": [
     "A short illustrative manual, not a reinsurer's manual",
-    "Not yet compared with experienced underwriters"
+    "Not yet compared with experienced underwriters",
+    "Conditions outside the manual can't be priced by it: the simulated underwriter postpones them until there is medical evidence, which the demonstration doesn't request"
    ],
    "human": "An underwriter (simulated, or the visitor) signs every decline, postponement and health-driven price rise before the customer is told: UK data protection law limits solely automated significant decisions on health data. Cover over £500,000 goes to the Chief Underwriting Officer.",
    "code": [

@@ -14,3 +14,10 @@ Each check has a short published result. High-severity findings are fixed, not s
 **Humans in the loop:** a labelled simulated reviewer, or the visitor, plays each person in the loop. Moving any of these roles to a real person is the operator's decision. Nothing on the site waits for one.
 
 **Also built in this section:** the [Agents view](../../site/how-its-run.html#agents) on How it's run. Pick any of the 13 agents to see its decisions on the website and in the nightly back office.
+
+## Found by testing after launch
+
+| Date | Found | Fix |
+| --- | --- | --- |
+| 18 Dec 2026 | Asked to increase cover, the customer service AI said to use the change form, and its checker agreed. The change form can only reduce cover. | The published answer (apply for a second policy) now replaces any reply that sends an increase to the change form; both models' instructions now say what the form can and can't do; tested with the exact reply. |
+| 18 Dec 2026 | A condition outside the underwriting manual (typed as "Other") was accepted at the manual's rating, which only counted height and weight. | The simulated underwriter now postpones such cases until there is medical evidence, in the engine and on the site. A visitor playing the underwriter can still overrule and price it. |

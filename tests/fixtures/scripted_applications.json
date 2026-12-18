@@ -765,7 +765,7 @@
  },
  {
   "id": "APP-33",
-  "description": "A condition outside the manual: referred",
+  "description": "A condition outside the manual: referred, then postponed for medical evidence",
   "application": {
    "height_cm": 175,
    "weight_kg": 70,
@@ -786,12 +786,12 @@
    "outcome": "refer",
    "rating_multiplier": 1.0,
    "gate": "underwriting_referral",
-   "after_sign_off": "accept"
+   "after_sign_off": "postpone"
   }
  },
  {
   "id": "APP-34",
-  "description": "Other condition + uncontrolled asthma: referred, then rated",
+  "description": "Other condition + uncontrolled asthma: referred, then postponed for medical evidence",
   "application": {
    "height_cm": 175,
    "weight_kg": 70,
@@ -817,7 +817,7 @@
    "outcome": "refer",
    "rating_multiplier": 1.5,
    "gate": "underwriting_referral",
-   "after_sign_off": "rate_up"
+   "after_sign_off": "postpone"
   }
  },
  {

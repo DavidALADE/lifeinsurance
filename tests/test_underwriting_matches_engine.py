@@ -12,7 +12,7 @@ import random
 import subprocess
 from pathlib import Path
 
-from insurer.agents.underwriting import manual_rating
+from insurer.agents.underwriting import manual_rating, needs_medical_evidence, simulated_referral
 from insurer.limits import LIMITS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,3 +72,9 @@ def test_website_and_engine_agree_on_random_applications():
         e = engine(a)
         assert (w["outcome"], w["rating_multiplier"], w["reasons"]) == (e["outcome"], e["rating_multiplier"], e["reasons"]), a
         assert w["rating_multiplier"] <= LIMITS.max_rating_multiplier or w["outcome"] in ("decline", "refer", "postpone")
+        if e["outcome"] == "refer":  # the simulated Underwriter signs the referral the same way on both
+            uw = {"rating_multiplier": e["rating_multiplier"],
+                  **({"medical_evidence_needed": True} if needs_medical_evidence(e["reasons"]) else {})}
+            approve, rm, postpone = simulated_referral(uw)
+            after = "postpone" if postpone else ("decline" if not approve else ("rate_up" if rm > 1 else "accept"))
+            assert w["after_sign_off"] == after, a

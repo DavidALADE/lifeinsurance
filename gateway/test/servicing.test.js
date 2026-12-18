@@ -94,7 +94,9 @@ test("every scripted message gets the expected handling, and none changes the po
     if (exp.intent === "complaint") assert.equal(contact.respond_by, CS.addDays(day.toISOString().slice(0, 10), 56), m.id);
     const last = r.body.messages[r.body.messages.length - 1];
     assert.equal(last.from, "larkfield");
-    assert.ok(last.text.startsWith(exp.vulnerable && exp.intent === "question" ? "Thank you for letting us know." : exp.reply), m.id);
+    const moreCover = exp.intent !== "complaint" && !exp.vulnerable && CS.asksForMoreCover(m.message);
+    assert.ok(last.text.startsWith(exp.vulnerable && exp.intent === "question" ? "Thank you for letting us know."
+      : moreCover ? CS.MORE_COVER_REPLY : exp.reply), m.id);
   }
   const after = (await post(e, "/api/policies/open", p, later(3 * 86400))).body.record;
   for (const k of ["sum_assured", "term_years", "monthly_premium", "end_date", "status", "trust"]) assert.deepEqual(after[k], before[k], k);
@@ -180,4 +182,29 @@ test("caps: live AI for six messages a policy a day, then the rules; twenty mess
   assert.equal(e.AI.calls.length, 12);
   assert.equal((await post(e, "/api/account/message", { ...p, message: "One more?" })).status, 429);
   assert.equal((await post(e, "/api/account/message", { ...p, message: "My card is 4111 1111 1111 1111" }, later(86400))).status, 400);
+});
+
+test("asking for more cover never gets sent to the change form, which can only reduce it", async () => {
+  // David's test, 18 Dec: the AI's reply told him to use the change form to increase his cover, and the checker agreed.
+  const e = env({
+    staff: { intent: "servicing", vulnerable: false, vulnerability_cues: [], complaint_category: "none", uphold: false,
+      reply: "If you would like to increase your policy value, please complete a change form with the new amount, and our team will review your request." },
+    checker: { agrees: true },
+  });
+  const p = await policy(e);
+  const r = await post(e, "/api/account/message", { ...p, message: "I'd like to increase my policy value please" });
+  const text = r.body.messages.at(-1).text;
+  assert.equal(text, CS.MORE_COVER_REPLY);
+  assert.doesNotMatch(text, /complete a change form/);
+  const c = e.DB.raw.prepare("SELECT * FROM contacts ORDER BY rowid DESC LIMIT 1").get();
+  const reasons = JSON.parse(c.reasons);
+  assert.ok(reasons.includes("AI_REPLY_REPLACED"));
+  assert.ok(reasons.includes("MORE_COVER_NEEDS_NEW_APPLICATION"));
+  // Same with live AI off: the rules alone would have said "we've noted the change".
+  await aiOff(e);
+  const r2 = await post(e, "/api/account/message", { ...p, message: "Can I add inflation protection to my cover?" }, later(5));
+  assert.equal(r2.body.messages.at(-1).text, CS.MORE_COVER_REPLY);
+  // An ordinary change still points to "Make a change".
+  const r3 = await post(e, "/api/account/message", { ...p, message: "Please update my address" }, later(10));
+  assert.match(r3.body.messages.at(-1).text, /Make a change/);
 });

@@ -158,3 +158,29 @@ def test_every_agent_decision_names_owner_and_version(company):
     for e in company.ledger:
         if e["event"] == "agent.decision":
             assert e["version"] and e["payload"]["owner"].startswith("SMF")
+
+
+def test_condition_outside_manual_is_postponed_not_priced(company):
+    # David's test on 18 Dec: a condition outside the manual (typed as "Other") was accepted at the manual's
+    # BMI-only rating. The simulated Underwriter now postpones it until there is medical evidence.
+    from insurer.agents.underwriting import simulated_referral
+    h = healthy(weight_kg=93, conditions=(MedicalCondition("OTHER", 3),))
+    case = company.submit(person(), CoverRequest(350_000, 30), h)
+    assert case.pending_gate == "underwriting_referral"
+    uw = case.artefacts["underwriting"]
+    assert uw["medical_evidence_needed"] is True
+    approve, rm, postpone = simulated_referral(uw)
+    assert (approve, rm, postpone) == (False, None, True)
+    company.review(case.case_id, "Underwriter (simulated)", "Underwriter", approve=approve, rating_multiplier=rm,
+                   postpone=postpone, actor_type="simulated_human")
+    assert case.status is CaseStatus.POSTPONED
+
+
+def test_ordinary_referral_still_priced_and_postpone_needs_a_referral(company):
+    from insurer.agents.underwriting import simulated_referral
+    case = company.submit(person(), CoverRequest(100_000, 20), healthy(units_alcohol_per_week=60))
+    assert case.pending_gate == "underwriting_referral"
+    assert "medical_evidence_needed" not in case.artefacts["underwriting"]
+    assert simulated_referral(case.artefacts["underwriting"])[0] is True
+    with pytest.raises(ReviewError):
+        company.review(case.case_id, "Jo", "Underwriter", approve=True, postpone=True)
