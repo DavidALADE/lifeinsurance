@@ -1,6 +1,6 @@
 """The website's prices must equal the simulated company's Pricing agent to the penny.
 
-Needs the engine on PYTHONPATH (github.com/DavidALADE/Claud_works) and Node.js.
+Needs the engine on PYTHONPATH (engine/ in this repository) and Node.js.
 """
 
 import json

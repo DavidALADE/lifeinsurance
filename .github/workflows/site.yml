@@ -14,12 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out the simulation engine (pinned)
-        uses: actions/checkout@v4
-        with:
-          repository: DavidALADE/Claud_works
-          ref: 1de5f5b0699b339c645c26ba2b3da6fe5b63f79c
-          path: engine
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,7 +21,21 @@ jobs:
         with:
           node-version: "22"
       - run: pip install pytest
-      - name: Website prices must equal the engine's Pricing agent
+      - name: Engine tests
+        working-directory: engine
+        run: python -m pytest -q
+      - name: Engine runs end to end and its ledgers verify
+        working-directory: engine
+        run: |
+          python -m insurer simulate --n 1000 --seed 1 --ledger ledger.jsonl
+          python -m insurer verify ledger.jsonl
+          python -m insurer company --years 3 --applicants-per-month 50 --seed 1 --ledger full.jsonl
+          python -m insurer gates full.jsonl
+      - name: The published rating basis is the engine's current basis
+        run: |
+          PYTHONPATH=engine python scripts/build_basis.py
+          git diff --exit-code site/data/rating-basis.json
+      - name: Website prices and underwriting must equal the engine's
         run: PYTHONPATH=engine:. pytest -q tests
 
   deploy:

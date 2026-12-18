@@ -1,0 +1,17 @@
+[project]
+name = "ai-life-insurer"
+version = "0.3.0"
+description = "Simulation of a UK life insurer run by AI agents, with human sign-off gates and a public, verifiable ledger"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+anthropic = ["anthropic>=2.22,<3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+insurer = ["data/*.csv", "sandbox/static/*"]

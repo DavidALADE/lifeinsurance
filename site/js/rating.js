@@ -1,6 +1,6 @@
 // Larkfield Life rating engine for the website.
 // A line-for-line port of insurer/agents/pricing.py in the simulation engine
-// (github.com/DavidALADE/Claud_works). tests/test_rating_matches_engine.py
+// (engine/ in this repository). tests/test_rating_matches_engine.py
 // checks the two agree to the penny across ages, terms and cover amounts.
 (function (root) {
   "use strict";

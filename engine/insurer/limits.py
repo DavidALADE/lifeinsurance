@@ -1,0 +1,64 @@
+"""Hard limits and human sign-off gates.
+
+These are enforced by the Orchestrator in code. Agents cannot change them and
+nothing an agent outputs can override them. Values are the blueprint's starting
+assumptions for the simulation; they get tuned from simulation results.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from types import MappingProxyType
+
+
+@dataclass(frozen=True)
+class Limits:
+    auto_accept_max_sum_assured: int = 500_000  # above this, Chief Underwriting Officer signs
+    max_sum_assured: int = 2_000_000  # product maximum
+    min_term_years: int = 5
+    max_term_years: int = 40
+    min_entry_age: int = 18
+    max_entry_age: int = 65
+    max_expiry_age: int = 80
+    max_rating_multiplier: float = 3.0  # above this the case must be referred
+    claim_auto_pay_max: int = 250_000  # claims above this are signed by a Claims manager
+    complaint_deadline_days: int = 56  # FCA DISP: final response within 8 weeks
+    min_solvency_ratio: float = 1.5  # risk appetite: own funds at least 150% of SCR
+    max_cash_weight: float = 0.20  # investment mandate: at most 20% in cash
+    min_cash_weight: float = 0.02  # investment mandate: keep at least 2% liquid
+
+
+LIMITS = Limits()
+
+
+@dataclass(frozen=True)
+class Gate:
+    name: str
+    signer_role: str
+    why: str
+
+
+# Sign-off gates from the blueprint's "Human sign-off points" table.
+GATES = MappingProxyType({
+    g.name: g
+    for g in [
+        Gate("health_based_adverse_decision", "Underwriter",
+             "UK GDPR: significant decisions based on health data need meaningful human review"),
+        Gate("large_sum_assured", "Chief Underwriting Officer",
+             "Sum assured above the auto-accept limit"),
+        Gate("underwriting_referral", "Underwriter",
+             "Outside the underwriting manual; an underwriter decides"),
+        Gate("vulnerable_customer", "Customer care lead",
+             "Consumer Duty: tailored support for a vulnerable customer"),
+        Gate("claim_decision", "Claims manager",
+             "Claim declines and large claims are signed by a person"),
+        Gate("complaint_rejection", "Complaints handler",
+             "A final response that rejects a complaint is signed by a person"),
+        Gate("investment_outside_mandate", "Chief Investment Officer",
+             "Prudent Person Principle: trades outside the mandate need the CIO"),
+        Gate("basis_change", "Chief Actuary",
+             "Rating basis changes are owned by the Chief Actuary and signed before use"),
+        Gate("regulatory_return", "Chief Finance Officer",
+             "Senior Managers attest to every regulatory return before submission"),
+    ]
+})

@@ -1,6 +1,6 @@
 // Larkfield Life underwriting manual for the website and the gateway.
 // A line-for-line port of manual_rating() in insurer/agents/underwriting.py
-// (github.com/DavidALADE/Claud_works, manual ILLUSTRATIVE-MANUAL-0.1).
+// (engine/ in this repository, manual ILLUSTRATIVE-MANUAL-0.1).
 // tests/test_underwriting_matches_engine.py checks the two agree on every scripted case.
 // The manual is illustrative only: it is not medical or actuarial advice.
 (function (root, factory) {
