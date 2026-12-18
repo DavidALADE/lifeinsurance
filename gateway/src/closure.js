@@ -8,6 +8,7 @@
 // People in the loop, by choice: none for the ending itself. A customer who cancels because they can't afford it is
 // passed to the Customer care lead the same day (section 5's vulnerable-customer gate).
 
+import { publicId } from "./book.js";
 import CL from "../../site/js/closure.js";
 import { randomHex } from "./crypto.js";
 import { authenticate } from "./service.js";
@@ -67,7 +68,7 @@ export async function demoTime(db, now, body) {
   return [200, { record, events }];
 }
 
-// For professionals: how policies have ended, and the lapse rate. No names.
+// For professionals: how policies have ended, and the lapse rate. No names; policies only under their public id.
 export async function summary(db) {
   const { results } = await db.prepare(`SELECT type, COUNT(*) AS n, SUM(refund_gbp) AS refunds, SUM(demonstration) AS demonstration
     FROM closures GROUP BY type ORDER BY type`).all();
@@ -79,5 +80,5 @@ export async function summary(db) {
   const lapsed = by.lapsed ? by.lapsed.count : 0;
   return [200, { policies_issued: issued, endings: by, lapse_rate: issued ? Math.round((lapsed / issued) * 10000) / 10000 : null,
     note: "Lapses and expiries reached with the demonstration control are counted separately in reached_by_demonstration_control.",
-    recent: recent.results || [] }];
+    recent: await Promise.all((recent.results || []).map(async ({ policy_number, ...r }) => ({ policy: await publicId(db, policy_number), ...r }))) }];
 }

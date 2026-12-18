@@ -27,6 +27,7 @@
 //   GET  /api/closures/summary   how policies have ended, refunds and the lapse rate (no names)
 //   GET  /api/book/export        section 8: visitors' policies, anonymised, for the nightly back-office run
 //   GET  /api/ops/checks         section 8: overnight checks of the back office's results, last 30 nights
+//   GET  /api/feed?limit=50      section 9: recent decisions across the company, each linking to its record (no names)
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
@@ -41,6 +42,7 @@ import * as cl from "./claims.js";
 import * as cz from "./closure.js";
 import { exportBook } from "./book.js";
 import * as ops from "./ops.js";
+import { feed } from "./feed.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -174,6 +176,10 @@ async function route(request, env, now) {
   }
   if (request.method === "GET" && (m = /^\/api\/claims\/(CL-\d{8})\/record$/.exec(path))) {
     const [status, out] = await cl.record(db, m[1]);
+    return json(out, status);
+  }
+  if (request.method === "GET" && path === "/api/feed") {
+    const [status, out] = await feed(db, url.searchParams.get("limit"));
     return json(out, status);
   }
   if (request.method === "GET" && path === "/api/ops/checks") {

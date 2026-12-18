@@ -6,9 +6,18 @@
 import { randomHex, sha256 } from "./crypto.js";
 import * as store from "./store.js";
 
-export async function exportBook(db, now) {
+async function bookSalt(db) {
   await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('book_salt', ?)").bind(randomHex(16)).run();
-  const salt = await store.setting(db, "book_salt");
+  return store.setting(db, "book_salt");
+}
+
+// The public id of a policy: the same on every public page and in the book, and can't be turned back into a policy number.
+export async function publicId(db, policyNumber) {
+  return policyNumber ? `V-${(await sha256(`${await bookSalt(db)}|${policyNumber}`)).slice(0, 16)}` : null;
+}
+
+export async function exportBook(db, now) {
+  const salt = await bookSalt(db);
   const { results } = await db.prepare(`SELECT p.policy_number, p.record, p.created, u.answers, c.type AS closure_type,
       c.at AS closure_at, c.effective_date, c.refund_gbp, k.final AS claim_final, k.stage AS claim_stage
     FROM policies p
