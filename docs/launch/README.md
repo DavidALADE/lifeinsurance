@@ -21,3 +21,7 @@ Each check has a short published result. High-severity findings are fixed, not s
 | --- | --- | --- |
 | 18 Dec 2026 | Asked to increase cover, the customer service AI said to use the change form, and its checker agreed. The change form can only reduce cover. | The published answer (apply for a second policy) now replaces any reply that sends an increase to the change form; both models' instructions now say what the form can and can't do; tested with the exact reply. |
 | 18 Dec 2026 | A condition outside the underwriting manual (typed as "Other") was accepted at the manual's rating, which only counted height and weight. | The simulated underwriter now postpones such cases until there is medical evidence, in the engine and on the site. A visitor playing the underwriter can still overrule and price it. |
+
+## After launch: how fixes go live
+
+Small fixes are checked by the [automated change reviewer](../change-reviewer.md) (build plan section 12). If every rule passes and two AI models from different vendors approve, the fix goes live without the owner. Anything touching prices, underwriting, claims, legal wording, what customers are told, the AI budget or the reviewer itself still goes to the owner. Every verdict is published on [How it's run](https://lifeinsurance.davidalade.com/how-its-run.html#changes).
