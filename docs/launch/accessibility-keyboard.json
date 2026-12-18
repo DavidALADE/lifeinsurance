@@ -1,0 +1,83 @@
+{
+ "privacy.html": {
+  "reflow320": true,
+  "stops": 12,
+  "problems": []
+ },
+ "index.html": {
+  "reflow320": true,
+  "stops": 15,
+  "problems": []
+ },
+ "life-insurance.html": {
+  "reflow320": true,
+  "stops": 13,
+  "problems": []
+ },
+ "quote.html": {
+  "reflow320": true,
+  "stops": 15,
+  "problems": []
+ },
+ "apply.html": {
+  "reflow320": true,
+  "stops": 9,
+  "problems": []
+ },
+ "onboard.html": {
+  "reflow320": true,
+  "stops": 9,
+  "problems": []
+ },
+ "policy.html": {
+  "reflow320": true,
+  "stops": 11,
+  "problems": []
+ },
+ "claims.html": {
+  "reflow320": true,
+  "stops": 28,
+  "problems": [
+   {
+    "tag": "INPUT#dob.short",
+    "text": "",
+    "visible": false,
+    "obscured": false,
+    "w": 160,
+    "h": 52.4375
+   },
+   {
+    "tag": "INPUT#dod.short",
+    "text": "",
+    "visible": false,
+    "obscured": false,
+    "w": 160,
+    "h": 52.4375
+   }
+  ]
+ },
+ "help.html": {
+  "reflow320": true,
+  "stops": 13,
+  "problems": []
+ },
+ "about-this-demo.html": {
+  "reflow320": true,
+  "stops": 11,
+  "problems": [
+   {
+    "tag": "A",
+    "text": "the simulated company",
+    "visible": true,
+    "obscured": true,
+    "w": 157.734375,
+    "h": 46.34375
+   }
+  ]
+ },
+ "how-its-run.html": {
+  "reflow320": true,
+  "stops": 60,
+  "problems": []
+ }
+}

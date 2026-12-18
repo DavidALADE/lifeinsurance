@@ -146,6 +146,21 @@ export async function runTask(env, now, name, body) {
   return json({ decision_id: d.decision_id, source: d.source, result: TASKS[name].customer(d.output) });
 }
 
+// Public summaries (the decision feed, usage, overnight checks, how policies ended) are the same for everyone, and a
+// popular post could send thousands of readers to How it's run. Each is kept for 15 seconds per Worker instance, so a
+// spike of readers doesn't spend the free database allowance (5 million rows read a day). Section 11 load check.
+const SHARED_TTL_MS = 15000;
+const shared = new WeakMap(); // database -> Map(path -> { until, status, body })
+async function cachedJson(db, key, make) {
+  let m = shared.get(db);
+  if (!m) shared.set(db, (m = new Map()));
+  const hit = m.get(key), t = Date.now();
+  if (hit && hit.until > t) return json(hit.body, hit.status, { "cache-control": "public, max-age=15" });
+  const [status, body] = await make();
+  if (status === 200) m.set(key, { until: t + SHARED_TTL_MS, status, body });
+  return json(body, status, { "cache-control": "public, max-age=15" });
+}
+
 async function route(request, env, now) {
   const url = new URL(request.url);
   const db = env.DB, day = store.today(now);
@@ -155,10 +170,12 @@ async function route(request, env, now) {
     return json({ ok: true, live_ai: (await store.setting(db, "live_ai")) === "on" });
   }
   if (request.method === "GET" && path === "/api/usage") {
-    const u = await store.usage(db, day);
-    return json({ day, neurons_estimated: Math.round(u.neurons * 10) / 10, neuron_cap: LIMITS.dailyNeuronCap,
-      free_allowance: 10000, ai_calls: u.ai_calls, decisions: await store.decisionCounts(db, day),
-      live_ai: (await store.setting(db, "live_ai")) === "on", models: MODELS, cost_gbp: 0 });
+    return cachedJson(db, `usage|${day}`, async () => {
+      const u = await store.usage(db, day);
+      return [200, { day, neurons_estimated: Math.round(u.neurons * 10) / 10, neuron_cap: LIMITS.dailyNeuronCap,
+        free_allowance: 10000, ai_calls: u.ai_calls, decisions: await store.decisionCounts(db, day),
+        live_ai: (await store.setting(db, "live_ai")) === "on", models: MODELS, cost_gbp: 0 }];
+    });
   }
   let m;
   if (request.method === "GET" && (m = /^\/api\/underwriting\/(U-[0-9a-f]{16})(\/record|\/replay|\/review)?$/.exec(path))) {
@@ -180,21 +197,15 @@ async function route(request, env, now) {
     return json(out, status);
   }
   if (request.method === "GET" && path === "/api/feed") {
-    const [status, out] = await feed(db, url.searchParams.get("limit"));
-    return json(out, status);
+    const limit = url.searchParams.get("limit");
+    return cachedJson(db, `feed|${limit}`, () => feed(db, limit));
   }
-  if (request.method === "GET" && path === "/api/ops/checks") {
-    const [status, out] = await ops.checks(db);
-    return json(out, status);
-  }
+  if (request.method === "GET" && path === "/api/ops/checks") return cachedJson(db, "checks", () => ops.checks(db));
   if (request.method === "GET" && path === "/api/book/export") {
     const [status, out] = await exportBook(db, now);
     return json(out, status);
   }
-  if (request.method === "GET" && path === "/api/closures/summary") {
-    const [status, out] = await cz.summary(db);
-    return json(out, status);
-  }
+  if (request.method === "GET" && path === "/api/closures/summary") return cachedJson(db, "closures", () => cz.summary(db));
   if (request.method === "GET" && path.startsWith("/api/decisions/")) {
     const row = await db.prepare("SELECT id, at, task, source, reason, models, input_hash, output, neurons FROM decisions WHERE id = ?")
       .bind(path.split("/").pop()).first();
@@ -268,7 +279,11 @@ export async function handle(request, env, now = new Date()) {
 export async function cleanUp(env, now = new Date()) {
   const db = env.DB, cutoff = new Date(now.getTime() - LIMITS.policyDays * 86400000).toISOString();
   await db.prepare("DELETE FROM policies WHERE expires < ?").bind(now.toISOString()).run();
-  await db.prepare("DELETE FROM claims WHERE at < ?").bind(cutoff).run();
+  // Every record of a visitor's case goes after 90 days (section 11 privacy check). The nightly back office keeps only
+  // the anonymised book; AI recordings hold condition codes and message labels keyed by a hash, never the words typed.
+  for (const table of ["claims", "underwriting", "onboarding", "contacts", "policy_changes", "closures", "decisions"]) {
+    await db.prepare(`DELETE FROM ${table} WHERE at < ?`).bind(cutoff).run();
+  }
   await db.prepare("DELETE FROM claim_attempts WHERE day < ?").bind(store.today(now)).run();
   await db.prepare("DELETE FROM visitor_days WHERE day < ?").bind(store.today(new Date(now.getTime() - 2 * 86400000))).run();
   await db.prepare("DELETE FROM applications WHERE created < ?").bind(cutoff).run();

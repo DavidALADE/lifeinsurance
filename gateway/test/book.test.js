@@ -32,7 +32,8 @@ test("the book export has policy facts only, under ids that don't reveal the pol
   const text = JSON.stringify(out.body.policies);
   for (const secret of ["Sam", "Example", "1996-07-14", "LS1 4AP", "sam@example.com", "12345678", "00-00-00", a.policy_number, b.policy_number,
     "larkfield-demo", "cheaper", "T10:00"]) assert.ok(!text.includes(secret), `export leaks ${secret}`);
-  const [pa, pb] = out.body.policies;
+  // Both policies were issued in the same second, so find each by what happened to it rather than by position.
+  const pa = out.body.policies.find((x) => !x.closure), pb = out.body.policies.find((x) => x.closure);
   assert.match(pa.id, /^V-[0-9a-f]{16}$/);
   assert.deepEqual(Object.keys(pa).sort(), ["age_next_birthday", "basis", "claim", "closure", "end_date", "id", "issued_at", "monthly_premium",
     "occupation_class", "rating_multiplier", "smoker", "start_date", "status", "sum_assured", "term_years", "underwriting_outcome"]);
@@ -42,7 +43,7 @@ test("the book export has policy facts only, under ids that don't reveal the pol
   assert.equal(pa.closure, null);
   assert.equal(pb.closure.type, "cancelled_cooling_off");
   // The same policy keeps the same id night after night, so the back office can follow it.
-  assert.equal((await call(e, "/api/book/export")).body.policies[0].id, pa.id);
+  assert.ok((await call(e, "/api/book/export")).body.policies.some((x) => x.id === pa.id && !x.closure));
 });
 
 test("a policy row that onboarding didn't issue is never exported or claimed on (section 11 red-team)", async () => {

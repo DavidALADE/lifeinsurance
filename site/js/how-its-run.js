@@ -218,8 +218,8 @@
     }).join("") + "</tbody></table></details>";
     var list = state.view === "signed" ? a.recent_sign_offs : a.recent;
     html += "<div class=\"tabs\" role=\"group\" aria-label=\"Which decisions\"><button type=\"button\" data-view=\"recent\" aria-pressed=\"" + (state.view !== "signed") +
-      "\" aria-selected=\"" + (state.view !== "signed") + "\">Latest decisions</button><button type=\"button\" data-view=\"signed\" aria-pressed=\"" + (state.view === "signed") +
-      "\" aria-selected=\"" + (state.view === "signed") + "\">Sent to a person</button></div>";
+      "\">Latest decisions</button><button type=\"button\" data-view=\"signed\" aria-pressed=\"" + (state.view === "signed") +
+      "\">Sent to a person</button></div>";
     if (!list.length) return html + "<p class=\"muted\">None yet.</p>";
     html += "<div class=\"table-scroll\"><table class=\"examples feedlike\"><thead><tr><th>Month</th><th>Case</th><th>Reasons</th><th>Person in the loop</th><th></th></tr></thead><tbody>" +
       list.map(function (r, n) {
@@ -367,7 +367,8 @@
   // ---- start ---------------------------------------------------------------------------------
   getJSON("data/how-its-run.json").then(function (d) { renderOrg(d); renderCards(d); initAgents(d); $("validation-note").innerHTML = "Every report regenerates with one command (<code>python scripts/validate.py</code>). " +
       link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/README.md", "All validation reports") + " · " +
-      link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/evidence-pack.md", "Evidence pack"); })
+      link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/evidence-pack.md", "Evidence pack") + " · " +
+      link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/launch/README.md", "Launch checks"); })
     .catch(function () { $("org").querySelector("tbody").innerHTML = "<tr><td colspan=\"5\">The organisation chart couldn't be loaded.</td></tr>"; });
 
   var gw = getJSON("data/gateway.json").then(function (c) { gateway = c.url || null; }).catch(function () { gateway = null; });
