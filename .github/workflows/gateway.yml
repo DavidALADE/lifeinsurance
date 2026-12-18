@@ -1,0 +1,70 @@
+name: Live AI gateway
+
+# Tests the gateway on every change. On main, deploys it to Cloudflare Workers when the
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets exist. Without them the
+# website keeps working on the published rules.
+
+on:
+  push:
+    branches: [main]
+    paths: ["gateway/**", ".github/workflows/gateway.yml"]
+  pull_request:
+    paths: ["gateway/**", ".github/workflows/gateway.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER: npx --yes wrangler@4.176.0
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Every cap, fallback and safeguard
+        run: cd gateway && npm test
+      - name: The Worker bundles
+        run: cd gateway && $WRANGLER deploy --dry-run --outdir /tmp/bundle
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Skip if Cloudflare is not connected yet
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare secrets not set: the website stays on the published rules."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Find or create the database
+        if: steps.ready.outputs.go == 'true'
+        working-directory: gateway
+        run: |
+          id=$($WRANGLER d1 list --json | jq -r '.[] | select(.name=="larkfield-gateway") | .uuid')
+          if [ -z "$id" ]; then
+            $WRANGLER d1 create larkfield-gateway
+            id=$($WRANGLER d1 list --json | jq -r '.[] | select(.name=="larkfield-gateway") | .uuid')
+          fi
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          $WRANGLER d1 migrations apply larkfield-gateway --remote
+      - name: Deploy
+        if: steps.ready.outputs.go == 'true'
+        working-directory: gateway
+        run: $WRANGLER deploy

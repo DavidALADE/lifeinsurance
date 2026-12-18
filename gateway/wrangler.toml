@@ -1,0 +1,18 @@
+# Cloudflare Worker for the Larkfield Life live AI gateway.
+# Nothing here is secret: a database id only works with an API token for the account.
+name = "larkfield-gateway"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "larkfield-gateway"
+database_id = "9520d06f-8636-450e-8618-b3768b063cb9"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]  # nightly clean-up: visitor records older than 90 days are deleted

@@ -1,0 +1,36 @@
+name: Live AI on or off
+
+# The kill switch. Run it from the Actions tab: choose "off" to stop every live AI call at once.
+# The website carries on using the published rules. Choose "on" to restart.
+
+on:
+  workflow_dispatch:
+    inputs:
+      live_ai:
+        description: Live AI
+        type: choice
+        options: ["off", "on"]
+        default: "off"
+
+permissions:
+  contents: read
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set live AI to ${{ inputs.live_ai }}
+        working-directory: gateway
+        run: |
+          id=$(npx --yes wrangler@4.176.0 d1 list --json | jq -r '.[] | select(.name=="larkfield-gateway") | .uuid')
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          npx --yes wrangler@4.176.0 d1 execute larkfield-gateway --remote \
+            --command "UPDATE settings SET value = '${{ inputs.live_ai }}' WHERE key = 'live_ai'"
