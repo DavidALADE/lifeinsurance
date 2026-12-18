@@ -1,0 +1,38 @@
+/* Larkfield Life: talking to the live AI gateway (build plan section 2).
+ * The address comes from data/gateway.json, written at deploy time. When there is no gateway,
+ * or it cannot be reached, every call resolves to null and the page uses the published rules.
+ * No key is ever needed here: the gateway reaches the AI models on its own. */
+(function (root) {
+  "use strict";
+  var base;
+
+  function gatewayUrl() {
+    if (base !== undefined) return Promise.resolve(base);
+    return fetch("data/gateway.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : { url: null }; })
+      .catch(function () { return { url: null }; })
+      .then(function (cfg) { base = cfg.url || null; return base; });
+  }
+
+  function call(path, body) {
+    return gatewayUrl().then(function (url) {
+      if (!url) return null;
+      var opts = body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
+      return fetch(url + path, opts)
+        .then(function (r) { return r.json().then(function (j) { j.httpStatus = r.status; return j; }); })
+        .catch(function () { return null; });
+    });
+  }
+
+  root.LarkfieldGateway = {
+    health: function () { return call("/api/health"); },
+    startApplication: function () { return call("/api/applications", {}); },
+    runTask: function (task, input, applicationId) {
+      return call("/api/tasks/" + task, { application_id: applicationId || null, input: input });
+    },
+    savePolicy: function (passcode, record) { return call("/api/policies", { passcode: passcode, record: record }); },
+    openPolicy: function (policyNumber, passcode) {
+      return call("/api/policies/open", { policy_number: policyNumber, passcode: passcode });
+    },
+  };
+})(typeof window !== "undefined" ? window : globalThis);

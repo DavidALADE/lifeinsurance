@@ -1,0 +1,9 @@
+{
+  "name": "larkfield-gateway",
+  "private": true,
+  "type": "module",
+  "description": "Larkfield Life live AI gateway (Cloudflare Worker). Tests use Node's built-in test runner and SQLite; no packages to install.",
+  "scripts": {
+    "test": "node --no-warnings --test test/*.test.js"
+  }
+}

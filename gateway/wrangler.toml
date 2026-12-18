@@ -1,0 +1,18 @@
+# Cloudflare Worker for the Larkfield Life live AI gateway.
+# The deploy workflow (.github/workflows/gateway.yml) fills in database_id; nothing here is secret.
+name = "larkfield-gateway"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "larkfield-gateway"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]  # nightly clean-up: visitor records older than 90 days are deleted

@@ -1,0 +1,191 @@
+// Larkfield Life live AI gateway: a Cloudflare Worker between the website and Workers AI.
+// Build plan section 2. Routes:
+//   GET  /api/health             is live AI on?
+//   GET  /api/usage              today's estimated usage against the cap, and how decisions were served
+//   POST /api/applications       start a live application (3 per visitor a day)
+//   POST /api/tasks/:task        run one AI task for an application; falls back to the published rules
+//   GET  /api/decisions/:id      the decision record (no visitor text), for replay and the How it's run site
+//   POST /api/policies           store a visitor's fictional policy behind a passcode they choose
+//   POST /api/policies/open      open it again with the policy number and passcode
+
+import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
+import { runModel } from "./ai.js";
+import { canonical, hashPasscode, policyNumber, randomHex, sameHash, sha256, validPolicyNumber } from "./crypto.js";
+import { realDataReason } from "./guard.js";
+import * as store from "./store.js";
+import { TASKS } from "./tasks.js";
+
+const json = (body, status = 200, headers = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+
+function cors(request) {
+  const origin = request.headers.get("origin");
+  if (!origin || !ALLOWED_ORIGINS.includes(origin)) return {};
+  return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" };
+}
+
+async function visitorKey(db, day, request) {
+  // A salt that changes every day and is never published, so the stored value cannot be turned back into an address.
+  await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)").bind(`salt:${day}`, randomHex(16)).run();
+  const salt = await store.setting(db, `salt:${day}`);
+  return sha256(`${salt}|${request.headers.get("cf-connecting-ip") || "unknown"}`);
+}
+
+async function readBody(request) {
+  try { return await request.json(); } catch { return null; }
+}
+
+export async function runTask(env, now, name, body) {
+  const task = TASKS[name];
+  if (!task) return json({ error: "unknown task" }, 404);
+  const input = body && body.input;
+  const problem = task.validateInput(input);
+  if (problem) return json({ error: problem }, 400);
+  if (canonical(input).length > LIMITS.maxInputChars) return json({ error: "answer too long" }, 400);
+  const realData = realDataReason(input);
+  if (realData) return json({ error: `Please use made-up details only: this ${realData}.` }, 400);
+
+  const db = env.DB, day = store.today(now);
+  const models = { staff: MODELS.staff, checker: MODELS.checker };
+  const inputHash = await sha256(canonical(input));
+  const key = await sha256(canonical({ task: name, models, input }));
+  const decision = { id: `D-${randomHex(8)}`, at: now.toISOString(), task: name, application_id: body.application_id,
+    models, input_hash: inputHash, neurons: 0 };
+
+  const finish = async (source, reason, output, record = {}) => {
+    await store.saveDecision(db, { ...decision, source, reason, output: { ...output, ...record } });
+    return json({ decision_id: decision.id, source, result: task.customer(output) });
+  };
+  const rules = (reason, record) => finish("rules", reason, task.rules(input), record);
+
+  const recorded = await store.recording(db, key);
+  if (recorded) return finish("recording", "identical case answered before", JSON.parse(recorded.output));
+  if ((await store.setting(db, "live_ai")) !== "on") return rules("live AI switched off");
+  if (!body.application_id) return rules("no live application");
+
+  // One model call: counts against the application and reserves neurons against the daily cap first.
+  const call = async (role, system, user) => {
+    if (!(await store.useApplicationCall(db, body.application_id, day))) return { stop: "application call limit reached" };
+    if (!(await store.reserveNeurons(db, day, LIMITS.neuronsReservedPerCall))) return { stop: "daily AI cap reached" };
+    try {
+      const r = await runModel(env.AI, MODELS[role], system, user);
+      await store.settleNeurons(db, day, LIMITS.neuronsReservedPerCall, r.neurons);
+      decision.neurons += r.neurons;
+      return r;
+    } catch (e) {
+      // Cloudflare refuses calls beyond the free allowance; treat any failure as "use the rules".
+      // A refused call used nothing, so the reservation is released.
+      await store.settleNeurons(db, day, LIMITS.neuronsReservedPerCall, 0);
+      return { stop: `AI unavailable (${String(e && e.message || e).slice(0, 80)})` };
+    }
+  };
+
+  const staff = await call("staff", task.staff.system, task.staff.user(input));
+  if (staff.stop) return rules(staff.stop);
+  const reading = task.staff.validate(staff.json);
+  if (!reading) return rules("AI answer did not match the required format", { ai_answer: staff.json ?? null });
+
+  const check = await call("checker", task.checker.system, task.checker.user(input, reading));
+  if (check.stop) return rules(`checker not run: ${check.stop}`, { ai_reading: reading });
+  const verdict = task.checker.validate(check.json);
+  if (!verdict) return rules("checker answer did not match the required format", { ai_reading: reading });
+  if (!verdict.agrees) return rules("checker disagreed", { ai_reading: reading, checker: verdict });
+
+  await store.saveRecording(db, key, name, reading, models, now);
+  return finish("ai", "AI reading confirmed by the independent checker", reading, { checker: verdict });
+}
+
+async function route(request, env, now) {
+  const url = new URL(request.url);
+  const db = env.DB, day = store.today(now);
+  const path = url.pathname.replace(/\/+$/, "");
+
+  if (request.method === "GET" && path === "/api/health") {
+    return json({ ok: true, live_ai: (await store.setting(db, "live_ai")) === "on" });
+  }
+  if (request.method === "GET" && path === "/api/usage") {
+    const u = await store.usage(db, day);
+    return json({ day, neurons_estimated: Math.round(u.neurons * 10) / 10, neuron_cap: LIMITS.dailyNeuronCap,
+      free_allowance: 10000, ai_calls: u.ai_calls, decisions: await store.decisionCounts(db, day),
+      live_ai: (await store.setting(db, "live_ai")) === "on", models: MODELS, cost_gbp: 0 });
+  }
+  if (request.method === "GET" && path.startsWith("/api/decisions/")) {
+    const row = await db.prepare("SELECT id, at, task, source, reason, models, input_hash, output, neurons FROM decisions WHERE id = ?")
+      .bind(path.split("/").pop()).first();
+    if (!row) return json({ error: "not found" }, 404);
+    return json({ ...row, models: JSON.parse(row.models), output: JSON.parse(row.output) });
+  }
+  if (request.method !== "POST") return json({ error: "not found" }, 404);
+  const body = await readBody(request);
+  if (body === null) return json({ error: "send JSON" }, 400);
+
+  if (path === "/api/applications") {
+    if ((await store.setting(db, "live_ai")) !== "on") return json({ application_id: null, live: false, reason: "live AI switched off" });
+    const id = `A-${randomHex(8)}`;
+    const ok = await store.startApplication(db, day, await visitorKey(db, day, request), id, now);
+    return ok ? json({ application_id: id, live: true })
+      : json({ application_id: null, live: false, reason: "daily limit of live applications reached; using the published rules" });
+  }
+  if (path.startsWith("/api/tasks/")) return runTask(env, now, path.split("/").pop(), body);
+
+  if (path === "/api/policies") {
+    const { passcode, record } = body;
+    if (typeof passcode !== "string" || passcode.length < LIMITS.passcodeMinLength || passcode.length > 64) {
+      return json({ error: `Choose a passcode of at least ${LIMITS.passcodeMinLength} characters.` }, 400);
+    }
+    if (!record || typeof record !== "object" || JSON.stringify(record).length > 20000) return json({ error: "record is required" }, 400);
+    const realData = realDataReason(record);
+    if (realData) return json({ error: `Please use made-up details only: this ${realData}.` }, 400);
+    const salt = randomHex(16), number = policyNumber();
+    const expires = new Date(now.getTime() + LIMITS.policyDays * 86400000).toISOString();
+    await db.prepare("INSERT INTO policies (policy_number, passcode_hash, salt, record, created, expires) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(number, await hashPasscode(passcode, salt), salt, JSON.stringify(record), now.toISOString(), expires).run();
+    return json({ policy_number: number, expires });
+  }
+  if (path === "/api/policies/open") {
+    const { policy_number: number, passcode } = body;
+    const refuse = json({ error: "That policy number and passcode don't match." }, 401);
+    if (!validPolicyNumber(number) || typeof passcode !== "string") return refuse;
+    const attempts = await db.prepare("SELECT failures FROM sign_in_attempts WHERE policy_number = ? AND day = ?").bind(number, day).first();
+    if (attempts && attempts.failures >= LIMITS.signInFailuresPerDay) {
+      return json({ error: "Too many attempts today. Please try again tomorrow." }, 429);
+    }
+    const row = await db.prepare("SELECT passcode_hash, salt, record, expires FROM policies WHERE policy_number = ?").bind(number).first();
+    if (!row || row.expires < now.toISOString() || !sameHash(await hashPasscode(passcode, row.salt), row.passcode_hash)) {
+      await db.prepare(`INSERT INTO sign_in_attempts (policy_number, day, failures) VALUES (?, ?, 1)
+        ON CONFLICT (policy_number, day) DO UPDATE SET failures = failures + 1`).bind(number, day).run();
+      return refuse;
+    }
+    return json({ policy_number: number, record: JSON.parse(row.record), expires: row.expires });
+  }
+  return json({ error: "not found" }, 404);
+}
+
+export async function handle(request, env, now = new Date()) {
+  const headers = cors(request);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  let response;
+  try {
+    response = await route(request, env, now);
+  } catch (e) {
+    response = json({ error: "Something went wrong. Please try again." }, 500);
+  }
+  for (const [k, v] of Object.entries(headers)) response.headers.set(k, v);
+  return response;
+}
+
+// Nightly clean-up: visitor records are deleted after 90 days; old salts and counters go too.
+export async function cleanUp(env, now = new Date()) {
+  const db = env.DB, cutoff = new Date(now.getTime() - LIMITS.policyDays * 86400000).toISOString();
+  await db.prepare("DELETE FROM policies WHERE expires < ?").bind(now.toISOString()).run();
+  await db.prepare("DELETE FROM visitor_days WHERE day < ?").bind(store.today(new Date(now.getTime() - 2 * 86400000))).run();
+  await db.prepare("DELETE FROM applications WHERE created < ?").bind(cutoff).run();
+  await db.prepare("DELETE FROM sign_in_attempts WHERE day < ?").bind(store.today(now)).run();
+  await db.prepare("DELETE FROM settings WHERE key LIKE 'salt:%' AND key < ?").bind(`salt:${store.today(now)}`).run();
+}
+
+export default {
+  fetch: (request, env) => handle(request, env),
+  scheduled: (event, env, ctx) => ctx.waitUntil(cleanUp(env)),
+};

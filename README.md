@@ -15,6 +15,8 @@ Larkfield Life looks and behaves like any UK life insurer: you can read about it
 | `site/js/rating.js` | The price calculation, a direct port of the engine's Pricing agent |
 | `scripts/build_basis.py` | Re-exports the rating basis from the engine |
 | `tests/` | Checks that every website price equals the engine's price to the penny |
+| `gateway/` | The live AI gateway: a Cloudflare Worker running open-weights models (Gemma 4 for staff, Qwen 3 for checkers) within the free allowance, with caps, recordings and a rules fallback. See [gateway/README.md](gateway/README.md) |
+| `site/js/gateway.js` | How the website talks to the gateway; with no gateway it uses the published rules |
 
 ## Run it yourself
 
