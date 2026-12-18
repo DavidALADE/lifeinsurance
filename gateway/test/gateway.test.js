@@ -213,9 +213,16 @@ test("policies: stored behind a passcode, opened with it, locked after repeated 
 
 test("visitor records are deleted after 90 days", async () => {
   const e = env({});
-  await issue(e);
+  const p = await issue(e);
+  await call(e, "/api/account/message", { method: "POST", body: { policy_number: p.policy_number, passcode: "harbour-77", message: "How does my cover work?" } });
+  await call(e, "/api/account/cancel", { method: "POST", body: { policy_number: p.policy_number, passcode: "harbour-77", reason: "cheaper", confirm: true } });
+  const tables = ["policies", "underwriting", "onboarding", "contacts", "closures", "claims", "applications", "decisions", "policy_changes"];
+  const count = (t) => e.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n;
+  assert.ok(["policies", "underwriting", "onboarding", "contacts", "closures"].every((t) => count(t) > 0));
+  await cleanUp(e, new Date(NOW.getTime() + 89 * 86400000));
+  assert.equal(count("underwriting"), 1, "kept until 90 days");
   await cleanUp(e, new Date(NOW.getTime() + 91 * 86400000));
-  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM policies").get().n, 0);
+  for (const t of tables) assert.equal(count(t), 0, `${t} kept past 90 days`);
 });
 
 test("visitors are counted by a salted hash, never by address", async () => {

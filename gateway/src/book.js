@@ -25,7 +25,7 @@ export async function exportBook(db, now) {
     LEFT JOIN underwriting u ON u.id = json_extract(p.record, '$.underwriting_id')
     LEFT JOIN closures c ON c.policy_number = p.policy_number
     LEFT JOIN claims k ON k.policy_number = p.policy_number
-    ORDER BY p.created`).all();
+    ORDER BY p.created, p.policy_number`).all();
   const policies = [];
   for (const row of results || []) {
     const r = JSON.parse(row.record);

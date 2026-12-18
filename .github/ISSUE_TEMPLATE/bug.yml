@@ -1,0 +1,31 @@
+name: Something isn't working
+description: A page, price, decision or record that looks wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Larkfield Life. It's a fictional insurer, so please don't include real personal or health details.
+        For a security problem (a way to change, see or break something you shouldn't), please follow SECURITY.md instead of opening a public issue.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The page address, or a reference from the website (U-, O-, S-, CL- or a V- public id). Please don't post a policy number or passcode.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options: [A wrong price or decision, Something an AI agent said or did, Accessibility, The How it's run page or a report, Something else]
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser (optional)

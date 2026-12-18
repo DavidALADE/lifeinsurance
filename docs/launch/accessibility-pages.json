@@ -1,0 +1,116 @@
+{
+ "privacy.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "index.html@1280": {
+  "violations": [],
+  "incomplete": [
+   "color-contrast"
+  ],
+  "overflow": false
+ },
+ "life-insurance.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "quote.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "apply.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "onboard.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "policy.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "claims.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "help.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "about-this-demo.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "how-its-run.html@1280": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "privacy.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "index.html@390": {
+  "violations": [],
+  "incomplete": [
+   "color-contrast"
+  ],
+  "overflow": false
+ },
+ "life-insurance.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "quote.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "apply.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "onboard.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "policy.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "claims.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "help.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "about-this-demo.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ },
+ "how-its-run.html@390": {
+  "violations": [],
+  "incomplete": [],
+  "overflow": false
+ }
+}

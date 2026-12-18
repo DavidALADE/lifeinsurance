@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | Larkfield Life</title>
+<meta name="description" content="What the Larkfield Life demonstration keeps, for how long, and who can see it.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 40 40' aria-hidden='true'><circle cx='20' cy='20' r='19' fill='%232f5d50'/><path d='M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z' fill='%23e8b04a'/></svg>">
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Demonstration only.</strong> Larkfield Life is a fictional company, not an authorised insurer. No real cover is offered, nothing is sold and no payment is taken. Please use made-up details. <a href="about-this-demo.html">About this demo</a></div>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2f5d50"/><path d="M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z" fill="#e8b04a"/></svg><span>Larkfield Life</span></a>
+<nav class="main"><a href="life-insurance.html">Life insurance</a><a href="claims.html">Claims</a><a href="help.html">Help</a><a class="btn" href="quote.html">Get a quote</a></nav>
+</div></header>
+<main>
+
+<div class="page-head"><div class="wrap"><h1>Privacy</h1>
+<p class="lead">Larkfield Life is a fictional insurer, run as a public demonstration. Please use made-up details everywhere on this site. This page explains what we keep, for how long, and who can see it.</p></div></div>
+<section><div class="wrap prose">
+
+<h2>Use made-up details</h2>
+<p>Nothing here is real insurance, so we never need your real name, date of birth, address, email, bank details or health. The site refuses anything that looks like an NHS number, a payment card number, a National Insurance number or a real bank account. In place of bank details it accepts only the demonstration sort code 00-00-00 and account number 12345678.</p>
+
+<h2>Decision records are public</h2>
+<p>This demonstration shows how an AI-run insurer makes its decisions, so every decision is published on <a href="how-its-run.html">How it's run</a>. That covers your application's answers and the decision on them, the set-up of your policy, how your messages were classified, and any claim. Anyone with the reference can open the full record. Records never show your name, contact details, date of birth, bank details, the words of your messages, or your policy number: a policy appears only under a public id that starts with V-.</p>
+
+<h2>What we keep and for how long</h2>
+<div class="table-scroll narrow"><table class="examples">
+<thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
+<tbody>
+<tr><td>Your policy, including the details you typed and your messages, behind your passcode</td><td>So you can open your account, make changes and claim</td><td>90 days, then deleted</td></tr>
+<tr><td>Decision records: applications, policy set-up, messages, claims, policy endings and AI decisions</td><td>Published on How it's run</td><td>90 days, then deleted</td></tr>
+<tr><td>Your policy's figures, anonymised: cover, term, premium, age, smoker or not, how it ended</td><td>The company's nightly accounts use them alongside its synthetic customers</td><td>Kept, in the <a href="https://github.com/DavidALADE/lifeinsurance/tree/ops-data">published results</a></td></tr>
+<tr><td>Readings the AI made, keyed by a fingerprint of the words, not the words themselves</td><td>So an identical answer gets the same reading without another AI call</td><td>Kept</td></tr>
+<tr><td>A daily count of live AI applications per visitor, keyed by a one-way fingerprint of your internet address that changes every day</td><td>To keep the free AI allowance fair</td><td>2 days</td></tr>
+</tbody></table></div>
+<p>Your passcode is stored only as a salted hash. A few things are kept only in your own browser: your quote and application while you complete them (until you close the tab), and, if you set up a policy while the online service can't be reached, that policy, protected by your passcode. We never receive these. You can clear them in your browser's settings.</p>
+
+<h2>Who handles it</h2>
+<p>The live service runs on Cloudflare (Workers, D1 database and Workers AI), and the website is hosted on GitHub Pages. Cloudflare and GitHub see your internet address when your browser connects, as with any website. We don't use cookies, analytics or advertising trackers. The AI models are open-weights models run by Cloudflare. They receive only the answer or message being read, never your name or contact details.</p>
+
+<h2>Questions, problems and deletion</h2>
+<p>This demonstration is run by David Alade as a personal project; the code is public. To ask a question, ask for something to be deleted early, or report a problem, open an issue on the <a href="https://github.com/DavidALADE/lifeinsurance/issues/new/choose">public issue tracker</a>. Please don't post a policy number or passcode there: give a reference such as U-… or CL-… instead. For a security problem, see the <a href="https://github.com/DavidALADE/lifeinsurance/blob/main/SECURITY.md">security policy</a>.</p>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div><strong>Larkfield Life</strong><br>Level term life insurance</div>
+<div><a href="life-insurance.html">Life insurance</a><br><a href="quote.html">Get a quote</a><br><a href="claims.html">Make a claim</a><br><a href="policy.html">My account</a></div>
+<div><a href="help.html">Help and FAQs</a><br><a href="about-this-demo.html">About this demo</a><br><a href="privacy.html">Privacy</a><br><a href="https://github.com/DavidALADE/lifeinsurance/issues/new/choose">Report a problem</a><br><a href="https://github.com/DavidALADE/lifeinsurance">Source code</a></div>
+</div>
+<p class="legal">Larkfield Life is a fictional company created for a public demonstration. It is not authorised by the Prudential Regulation Authority or regulated by the Financial Conduct Authority, it is not on the Financial Services Register, and it does not provide insurance. Prices shown are calculated from published UK death rates for demonstration purposes only and are not offers of cover.</p>
+</div></footer>
+
+</body>
+</html>
