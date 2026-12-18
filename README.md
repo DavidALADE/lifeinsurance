@@ -1,0 +1,34 @@
+# Larkfield Life
+
+**A fictional UK life insurer, built as a public demonstration. Not a real company: it is not authorised or regulated, sells nothing and takes no payments.**
+
+Live at https://lifeinsurance.davidalade.com
+
+Larkfield Life looks and behaves like any UK life insurer: you can read about its level term life cover and get a price. Behind it, the company is run by AI agents, with people in the loop only where we deliberately keep them. That operation, its rules and its open data live in the simulation engine, [DavidALADE/Claud_works](https://github.com/DavidALADE/Claud_works).
+
+## What's here
+
+| Path | What it is |
+| --- | --- |
+| `site/` | The customer website: plain HTML, CSS and JavaScript, no build step |
+| `site/data/rating-basis.json` | The signed rating basis, exported from the engine (ONS life tables, England, 2023 to 2025) |
+| `site/js/rating.js` | The price calculation, a direct port of the engine's Pricing agent |
+| `scripts/build_basis.py` | Re-exports the rating basis from the engine |
+| `tests/` | Checks that every website price equals the engine's price to the penny |
+
+## Run it yourself
+
+```
+python -m http.server -d site 8000      # then open http://localhost:8000
+```
+
+To run the tests you need Python 3.11+, Node.js and a copy of the engine:
+
+```
+git clone https://github.com/DavidALADE/Claud_works engine
+PYTHONPATH=engine:. python -m pytest tests
+```
+
+## Licence
+
+MIT. Life table data: Office for National Statistics, Open Government Licence v3.0.
