@@ -42,9 +42,12 @@
   function renderOrg(d) {
     $("org").querySelector("tbody").innerHTML = d.agents.map(function (a) {
       var line = a.agent === "internal_audit" ? "Third: audits both" : LINE[a.line_of_defence];
-      return "<tr><td><a href=\"" + esc(a.code) + "\">" + esc(a.title) + "</a></td><td>" + esc(a.job) + "</td><td>" +
+      return "<tr><td><a href=\"#agent-" + esc(a.agent) + "\" data-agent=\"" + esc(a.agent) + "\">" + esc(a.title) + "</a></td><td>" + esc(a.job) + "</td><td>" +
         esc(a.accountable) + "</td><td>" + esc(line) + "</td><td>" + esc(a.version) + (a.can_use_ai ? " <span class=\"tag\">can use AI</span>" : "") + "</td></tr>";
     }).join("");
+    Array.prototype.forEach.call($("org").querySelectorAll("a[data-agent]"), function (l) {
+      l.addEventListener("click", function (e) { e.preventDefault(); chooseAgent(l.getAttribute("data-agent")); $("agents").scrollIntoView(); $("agent-select").focus(); });
+    });
     $("org-models").textContent = "Live models on the website: " + d.models.staff + " for working agents, " + d.models.checker +
       " for independent checks. Versions are read from the code each time this page is built.";
   }
@@ -161,6 +164,127 @@
     return null;
   }
 
+  // ---- agents: one agent's work, on the website and in the nightly back office ----------------
+  // Which website decisions each agent takes part in. The website records decisions by case, so this map is how a case
+  // is credited to the agents that worked on it (the same agents, rules and versions as in the engine).
+  var ON_SITE = {
+    pricing: function (i) { return i.kind === "underwriting"; },
+    medical_intake: function (i) { return i.kind === "underwriting" && !!i.ai; },
+    underwriting: function (i) { return i.kind === "underwriting"; },
+    onboarding: function (i) { return i.kind === "onboarding" || (i.kind === "closure" && (i.summary || {}).type !== "lapsed"); },
+    customer_service: function (i) { return i.kind === "customer_contact"; },
+    claims: function (i) { return i.kind === "claim"; },
+    finance: function (i) { return i.kind === "closure" && (i.summary || {}).type === "lapsed"; },
+  };
+  var MADE_BY = { rules: "published rules", ai: "AI model", recording: "recording of an identical case" };
+  var state = { org: null, feed: null, feedOk: null, ops: undefined, agent: null, view: "recent" };
+
+  function signOffText(so) {
+    if (!so || !so.length) return "None needed";
+    return so.map(function (s) {
+      return plain(s.gate) + ": " + (s.signed_by ? esc(s.signed_by) + (s.approved ? " approved" : " did not approve") : esc(s.role) + ", waiting");
+    }).join("<br>");
+  }
+
+  function renderAgentSite(id) {
+    if (!ON_SITE[id]) return "<p class=\"muted\">This agent doesn't take part in visitors' cases on the website; its work is all in the back office below.</p>";
+    if (state.feedOk === null) return "<p class=\"muted\">Loading…</p>";
+    if (!state.feedOk) return "<p class=\"muted\">Visitors' decisions couldn't be loaded just now.</p>";
+    var items = state.feed.filter(ON_SITE[id]);
+    if (!items.length) return "<p class=\"muted\">No visitor decisions for this agent in the latest 100. Get a quote and apply on the website, and yours will appear here.</p>";
+    return "<div class=\"table-scroll\"><table class=\"examples feedlike\"><thead><tr><th>When</th><th>What</th><th>Outcome</th><th>Person in the loop</th><th></th></tr></thead><tbody>" +
+      items.slice(0, 15).map(function (i) {
+        var so = i.sign_off ? plain(i.sign_off.gate) + ": " + esc(BY[i.sign_off.by] || i.sign_off.by) : "None needed";
+        return "<tr><td data-label=\"When\">" + when(i.at) + "</td><td data-label=\"What\">" + esc(KIND[i.kind] || i.kind) +
+          (i.policy ? "<br><span class=\"muted small\">" + esc(i.policy) + "</span>" : "") + "</td><td data-label=\"Outcome\">" + outcomeOf(i) +
+          "</td><td data-label=\"Person in the loop\">" + so + "</td><td>" + (i.record ? "<button class=\"btn small secondary\" data-feed=\"" + state.feed.indexOf(i) + "\">Open record</button>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
+  function renderAgentNight(id) {
+    if (state.ops === undefined) return "<p class=\"muted\">Loading…</p>";
+    if (!state.ops) return "<p class=\"muted\">The nightly back office hasn't published its first night yet. It runs every night at 02:07 UTC.</p>";
+    var a = state.ops.agents[id];
+    if (!a) return "<p class=\"muted\">This agent made no decisions in the simulation so far.</p>";
+    var made = Object.keys(a.made_by).map(function (k) { return esc(a.made_by[k]) + " by " + esc(MADE_BY[k] || k); }).join(", ");
+    var html = "<p class=\"muted small\">Night " + esc(state.ops.night) + " (" + esc(state.ops.date) + "), simulated month " + esc(state.ops.simulated_month) +
+      ". <a href=\"" + OPS + "agents.json\">Data (JSON)</a></p><div class=\"tiles\">" +
+      tile("Decisions so far", esc(a.decisions), esc(a.decisions_this_month) + " this simulated month") +
+      tile("Sent to a person", esc(a.sent_for_sign_off), "for sign-off before anyone was told") +
+      tile("Made by", esc(Object.keys(a.made_by).length === 1 ? MADE_BY[Object.keys(a.made_by)[0]] || "" : "mixed"), made) +
+      tile("Versions used", esc(a.versions.join(", ")), "Every decision records the version that made it") + "</div>";
+    html += "<details><summary>Its most common reasons</summary><table class=\"examples\"><tbody>" + a.top_reasons.map(function (r) {
+      return "<tr><td>" + plain(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>";
+    }).join("") + "</tbody></table></details>";
+    var list = state.view === "signed" ? a.recent_sign_offs : a.recent;
+    html += "<div class=\"tabs\" role=\"group\" aria-label=\"Which decisions\"><button type=\"button\" data-view=\"recent\" aria-pressed=\"" + (state.view !== "signed") +
+      "\" aria-selected=\"" + (state.view !== "signed") + "\">Latest decisions</button><button type=\"button\" data-view=\"signed\" aria-pressed=\"" + (state.view === "signed") +
+      "\" aria-selected=\"" + (state.view === "signed") + "\">Sent to a person</button></div>";
+    if (!list.length) return html + "<p class=\"muted\">None yet.</p>";
+    html += "<div class=\"table-scroll\"><table class=\"examples feedlike\"><thead><tr><th>Month</th><th>Case</th><th>Reasons</th><th>Person in the loop</th><th></th></tr></thead><tbody>" +
+      list.map(function (r, n) {
+        return "<tr><td data-label=\"Month\">" + esc(r.month) + "</td><td data-label=\"Case\">" + esc(r.case) + "</td><td data-label=\"Reasons\">" +
+          r.reasons.map(plain).join("<br>") + "</td><td data-label=\"Person in the loop\">" + signOffText(r.sign_offs) + "</td><td><button class=\"btn small secondary\" data-dec=\"" + n +
+          "\" aria-expanded=\"false\">Show decision</button></td></tr><tr class=\"decision-detail\" hidden><td colspan=\"5\">" +
+          show({ decision: r.output, made_by: (MADE_BY[r.made_by] || r.made_by) + (r.model ? " (" + r.model + ")" : ""), version: r.version, ledger_entry: r.ledger_seq }) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    return html;
+  }
+
+  function renderAgent() {
+    var id = state.agent, body = $("agent-body");
+    if (!id || !state.org) return;
+    var a = state.org.agents.filter(function (x) { return x.agent === id; })[0];
+    var cards = state.org.cards.filter(function (c) { return c.agent === id; });
+    body.innerHTML = "<div class=\"card agent-card\"><h3>" + esc(a.title) + "</h3><p>" + esc(a.job.charAt(0).toUpperCase() + a.job.slice(1)) + "</p>" +
+      "<dl class=\"review\"><dt>Accountable</dt><dd>" + esc(a.accountable) + "</dd><dt>Version</dt><dd>" + esc(a.version) + (a.can_use_ai ? " <span class=\"tag\">can use AI</span>" : "") +
+      "</dd><dt>Code</dt><dd>" + link(a.code, file(a.code)) + "</dd>" + (cards.length ? "<dt>Model card</dt><dd>" + cards.map(function (c) {
+        return "<a href=\"#card-" + esc(c.id) + "\" data-card=\"" + esc(c.id) + "\">" + esc(c.name) + "</a>"; }).join("<br>") + "</dd>" : "") + "</dl></div>" +
+      "<h3>On the website</h3>" + renderAgentSite(id) + "<h3>In the nightly back office</h3>" + renderAgentNight(id);
+    Array.prototype.forEach.call(body.querySelectorAll("button[data-feed]"), function (b) {
+      b.addEventListener("click", function () { openRecord(state.feed[Number(b.getAttribute("data-feed"))]); });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("button[data-view]"), function (b) {
+      b.addEventListener("click", function () { state.view = b.getAttribute("data-view"); renderAgent(); body.querySelector("button[data-view=" + state.view + "]").focus(); });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("button[data-dec]"), function (b) {
+      b.addEventListener("click", function () {
+        var row = b.closest("tr").nextElementSibling, open = row.hidden;
+        row.hidden = !open;
+        b.setAttribute("aria-expanded", String(open));
+        b.textContent = open ? "Hide decision" : "Show decision";
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("a[data-card]"), function (l) {
+      l.addEventListener("click", function () { var c = $("card-" + l.getAttribute("data-card")); if (c) c.open = true; });
+    });
+  }
+
+  function chooseAgent(id) {
+    state.agent = id;
+    state.view = "recent";
+    $("agent-select").value = id;
+    if (history.replaceState) history.replaceState(null, "", "#agent-" + id);
+    renderAgent();
+  }
+
+  function initAgents(d) {
+    state.org = d;
+    var sel = $("agent-select");
+    sel.innerHTML = d.agents.map(function (a) { return "<option value=\"" + esc(a.agent) + "\">" + esc(a.title) + "</option>"; }).join("");
+    sel.addEventListener("change", function () { chooseAgent(sel.value); });
+    var m = /^#agent-([a-z_]+)$/.exec(location.hash);
+    var start = m && d.agents.some(function (a) { return a.agent === m[1]; }) ? m[1] : "underwriting";
+    state.agent = start;
+    sel.value = start;
+    renderAgent();
+    if (m) $("agents").scrollIntoView();
+    window.addEventListener("hashchange", function () {
+      var h = /^#agent-([a-z_]+)$/.exec(location.hash);
+      if (h && h[1] !== state.agent && d.agents.some(function (a) { return a.agent === h[1]; })) { chooseAgent(h[1]); $("agents").scrollIntoView(); }
+    });
+  }
+
   // ---- company dashboard ---------------------------------------------------------------------
   function tile(label, value, sub) {
     return "<div class=\"tile\"><div class=\"tile-label\">" + esc(label) + "</div><div class=\"tile-value\">" + value + "</div>" +
@@ -241,7 +365,7 @@
   }
 
   // ---- start ---------------------------------------------------------------------------------
-  getJSON("data/how-its-run.json").then(function (d) { renderOrg(d); renderCards(d); $("validation-note").innerHTML = "Every report regenerates with one command (<code>python scripts/validate.py</code>). " +
+  getJSON("data/how-its-run.json").then(function (d) { renderOrg(d); renderCards(d); initAgents(d); $("validation-note").innerHTML = "Every report regenerates with one command (<code>python scripts/validate.py</code>). " +
       link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/README.md", "All validation reports") + " · " +
       link("https://github.com/DavidALADE/lifeinsurance/blob/main/docs/evidence-pack.md", "Evidence pack"); })
     .catch(function () { $("org").querySelector("tbody").innerHTML = "<tr><td colspan=\"5\">The organisation chart couldn't be loaded.</td></tr>"; });
@@ -252,8 +376,14 @@
       $("feed-status").textContent = "The live service isn't connected here, so there are no visitor decisions to show.";
       $("ai-body").textContent = "The live service isn't connected here.";
     }
-    api("/api/feed?limit=50").then(function (f) { renderFeed(f.items || []); })
-      .catch(function () { if (gateway) $("feed-status").textContent = "Recent decisions couldn't be loaded just now."; });
+    api("/api/feed?limit=100").then(function (f) {
+      state.feed = f.items || []; state.feedOk = true;
+      renderFeed(state.feed.slice(0, 50)); renderAgent();
+    }).catch(function () {
+      state.feedOk = false; renderAgent();
+      if (gateway) $("feed-status").textContent = "Recent decisions couldn't be loaded just now.";
+    });
+    getJSON(OPS + "agents.json").then(function (a) { state.ops = a; }).catch(function () { state.ops = null; }).then(renderAgent);
     api("/api/usage").then(renderUsage).catch(function () { if (gateway) $("ai-body").textContent = "Usage couldn't be loaded just now."; });
     Promise.all([
       getJSON(OPS + "latest.json").catch(function () { return null; }),

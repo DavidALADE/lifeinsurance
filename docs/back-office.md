@@ -18,7 +18,8 @@ the people in the loop are labelled simulated reviewers, as everywhere else.
 4. It publishes the results to the `ops-data` branch:
    - `latest.json`: the full report;
    - `history/<date>.json`: each night's report;
-   - `nights.json`: one line per night.
+   - `nights.json`: one line per night;
+   - `agents.json`: what each agent did (decisions so far and this month, how many went to a person, its most common reasons, and its latest decisions with their sign-offs, each pointing to its ledger entry). The Agents view on the How it's run page reads it. Built by `engine/insurer/sim/activity.py`; rerun with `python -m insurer nightly ... --agents agents.json`.
    The night's full decision ledger is kept as a workflow artifact for 90 days.
 5. **03:17 UTC.** The live service checks the night. First it applies fixed rules: the night ran, the ledger
    verifies, solvency is at or above the 150% risk appetite, gate A passes, gate B hasn't failed, the audit sample is
