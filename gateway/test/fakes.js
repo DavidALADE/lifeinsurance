@@ -12,7 +12,9 @@ class Statement {
 
 export function fakeD1() {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8"));
+  for (const f of ["0001_init.sql", "0002_underwriting.sql"]) {
+    db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), "utf8"));
+  }
   return { prepare: (sql) => new Statement(db, sql), raw: db };
 }
 

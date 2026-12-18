@@ -7,6 +7,10 @@
 //   GET  /api/decisions/:id      the decision record (no visitor text), for replay and the How it's run site
 //   POST /api/policies           store a visitor's fictional policy behind a passcode they choose
 //   POST /api/policies/open      open it again with the policy number and passcode
+//   POST /api/underwrite         section 3: the manual's decision on an application (held for sign-off if needed)
+//   GET  /api/underwriting/:id   the customer's view; moves on the simulated GP report and simulated sign-off
+//   GET  /api/underwriting/:id/review, POST .../review   the visitor plays the underwriter
+//   GET  /api/underwriting/:id/record, .../replay        the full decision record, and a rerun of the manual
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
 import { runModel } from "./ai.js";
@@ -14,6 +18,7 @@ import { canonical, hashPasscode, policyNumber, randomHex, sameHash, sha256, val
 import { realDataReason } from "./guard.js";
 import * as store from "./store.js";
 import { TASKS } from "./tasks.js";
+import * as uw from "./underwrite.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -30,6 +35,11 @@ async function visitorKey(db, day, request) {
   await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)").bind(`salt:${day}`, randomHex(16)).run();
   const salt = await store.setting(db, `salt:${day}`);
   return sha256(`${salt}|${request.headers.get("cf-connecting-ip") || "unknown"}`);
+}
+
+async function recordOf(db, id) {
+  const row = await db.prepare("SELECT * FROM underwriting WHERE id = ?").bind(id).first();
+  return row ? [200, uw.recordView(row)] : [404, { error: "not found" }];
 }
 
 async function readBody(request) {
@@ -110,6 +120,13 @@ async function route(request, env, now) {
       free_allowance: 10000, ai_calls: u.ai_calls, decisions: await store.decisionCounts(db, day),
       live_ai: (await store.setting(db, "live_ai")) === "on", models: MODELS, cost_gbp: 0 });
   }
+  let m;
+  if (request.method === "GET" && (m = /^\/api\/underwriting\/(U-[0-9a-f]{16})(\/record|\/replay|\/review)?$/.exec(path))) {
+    const [id, view] = [m[1], m[2]];
+    const [status, body] = view === "/record" ? await recordOf(db, id) : view === "/replay" ? await uw.replay(db, id)
+      : view === "/review" ? await uw.reviewCase(db, id) : await uw.status(db, now, id);
+    return json(body, status);
+  }
   if (request.method === "GET" && path.startsWith("/api/decisions/")) {
     const row = await db.prepare("SELECT id, at, task, source, reason, models, input_hash, output, neurons FROM decisions WHERE id = ?")
       .bind(path.split("/").pop()).first();
@@ -128,6 +145,14 @@ async function route(request, env, now) {
       : json({ application_id: null, live: false, reason: "daily limit of live applications reached; using the published rules" });
   }
   if (path.startsWith("/api/tasks/")) return runTask(env, now, path.split("/").pop(), body);
+  if (path === "/api/underwrite") {
+    const [status, out] = await uw.underwrite(db, now, body);
+    return json(out, status);
+  }
+  if ((m = /^\/api\/underwriting\/(U-[0-9a-f]{16})\/review$/.exec(path))) {
+    const [status, out] = await uw.review(db, now, m[1], body);
+    return json(out, status);
+  }
 
   if (path === "/api/policies") {
     const { passcode, record } = body;

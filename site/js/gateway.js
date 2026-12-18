@@ -30,6 +30,10 @@
     runTask: function (task, input, applicationId) {
       return call("/api/tasks/" + task, { application_id: applicationId || null, input: input });
     },
+    underwrite: function (body) { return call("/api/underwrite", body); },
+    underwritingStatus: function (id) { return call("/api/underwriting/" + id); },
+    reviewCase: function (id) { return call("/api/underwriting/" + id + "/review"); },
+    review: function (id, agree, note) { return call("/api/underwriting/" + id + "/review", { agree: agree, note: note || "" }); },
     savePolicy: function (passcode, record) { return call("/api/policies", { passcode: passcode, record: record }); },
     openPolicy: function (policyNumber, passcode) {
       return call("/api/policies/open", { policy_number: policyNumber, passcode: passcode });

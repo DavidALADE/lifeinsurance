@@ -1,0 +1,1223 @@
+[
+ {
+  "id": "APP-01",
+  "description": "Healthy non-smoker",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-02",
+  "description": "Healthy smoker (smoking is priced, not rated)",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": true,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-03",
+  "description": "BMI 31",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 95,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.25,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-04",
+  "description": "BMI 36",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 110,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.75,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-05",
+  "description": "BMI 41: referred",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 126,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "refer",
+   "rating_multiplier": 1.0,
+   "gate": "underwriting_referral",
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-06",
+  "description": "BMI 17.5",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 53.6,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.25,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-07",
+  "description": "40 units of alcohol a week",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 40,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-08",
+  "description": "60 units of alcohol a week: referred",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 60,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "refer",
+   "rating_multiplier": 1.0,
+   "gate": "underwriting_referral",
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-09",
+  "description": "35 units: at the limit, standard",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 35,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-10",
+  "description": "50 units: top of the rated band",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 50,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-11",
+  "description": "Asthma, controlled",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "ASTHMA",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-12",
+  "description": "Asthma, not controlled",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "ASTHMA",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-13",
+  "description": "High blood pressure, controlled",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HYPERTENSION",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.25,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-14",
+  "description": "High blood pressure, not controlled",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HYPERTENSION",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.75,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-15",
+  "description": "Type 2 diabetes, controlled",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "T2_DIABETES",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.75,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-16",
+  "description": "Type 2 diabetes, not controlled: referred",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "T2_DIABETES",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "refer",
+   "rating_multiplier": 1.0,
+   "gate": "underwriting_referral",
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-17",
+  "description": "Depression diagnosed 1 year ago",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "DEPRESSION",
+     "years_since_diagnosis": 1,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.25,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-18",
+  "description": "Depression diagnosed 5 years ago",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "DEPRESSION",
+     "years_since_diagnosis": 5,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-19",
+  "description": "Cancer 2 years ago: postponed",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "CANCER_HISTORY",
+     "years_since_diagnosis": 2,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "postpone",
+   "rating_multiplier": 1.0,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "postpone"
+  }
+ },
+ {
+  "id": "APP-20",
+  "description": "Cancer 7 years ago",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "CANCER_HISTORY",
+     "years_since_diagnosis": 7,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-21",
+  "description": "Heart attack this year: postponed",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 0,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "postpone",
+   "rating_multiplier": 1.0,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "postpone"
+  }
+ },
+ {
+  "id": "APP-22",
+  "description": "Heart attack 3 years ago",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 2.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-23",
+  "description": "Family history of early heart disease",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": true,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.25,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-24",
+  "description": "Hazardous occupation (class 4)",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 4,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-25",
+  "description": "Manual occupation (class 3)",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 3,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-26",
+  "description": "Heart attack + uncontrolled blood pressure: over the maximum",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    },
+    {
+     "code": "HYPERTENSION",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "decline",
+   "rating_multiplier": 3.25,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "decline"
+  }
+ },
+ {
+  "id": "APP-27",
+  "description": "Heart attack + family history",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": true,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 2.75,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-28",
+  "description": "Heart attack + hazardous job: exactly the maximum",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 4,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 3.0,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-29",
+  "description": "Heart attack + hazardous job + family history",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": true,
+   "occupation_class": 4,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "decline",
+   "rating_multiplier": 3.25,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "decline"
+  }
+ },
+ {
+  "id": "APP-30",
+  "description": "Controlled diabetes + BMI 36",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 110,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "T2_DIABETES",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 2.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-31",
+  "description": "Controlled diabetes + BMI 36 + 40 units",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 110,
+   "smoker": false,
+   "units_alcohol_per_week": 40,
+   "conditions": [
+    {
+     "code": "T2_DIABETES",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 3.0,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-32",
+  "description": "Uncontrolled diabetes + recent cancer: postpone outranks refer",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "T2_DIABETES",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    },
+    {
+     "code": "CANCER_HISTORY",
+     "years_since_diagnosis": 2,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "postpone",
+   "rating_multiplier": 1.0,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "postpone"
+  }
+ },
+ {
+  "id": "APP-33",
+  "description": "A condition outside the manual: referred",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "OTHER",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "refer",
+   "rating_multiplier": 1.0,
+   "gate": "underwriting_referral",
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-34",
+  "description": "Other condition + uncontrolled asthma: referred, then rated",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "OTHER",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    },
+    {
+     "code": "ASTHMA",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "refer",
+   "rating_multiplier": 1.5,
+   "gate": "underwriting_referral",
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-35",
+  "description": "BMI 41 + heart attack + uncontrolled blood pressure: referred, then declined",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 126,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    },
+    {
+     "code": "HYPERTENSION",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "refer",
+   "rating_multiplier": 3.25,
+   "gate": "underwriting_referral",
+   "after_sign_off": "decline"
+  }
+ },
+ {
+  "id": "APP-36",
+  "description": "Healthy, \u00a3750,000 of cover: Chief Underwriting Officer signs",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 750000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": "large_sum_assured",
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-37",
+  "description": "Family history, \u00a31,000,000 of cover",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": true,
+   "occupation_class": 1,
+   "sum_assured": 1000000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.25,
+   "gate": "large_sum_assured",
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-38",
+  "description": "Cancer 4 years ago: postponed",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "CANCER_HISTORY",
+     "years_since_diagnosis": 4,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "postpone",
+   "rating_multiplier": 1.0,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "postpone"
+  }
+ },
+ {
+  "id": "APP-39",
+  "description": "Cancer exactly 5 years ago",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "CANCER_HISTORY",
+     "years_since_diagnosis": 5,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-40",
+  "description": "Heart attack exactly 1 year ago",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 1,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 2.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-41",
+  "description": "Depression exactly 2 years ago",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "DEPRESSION",
+     "years_since_diagnosis": 2,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-42",
+  "description": "BMI exactly 30",
+  "application": {
+   "height_cm": 200,
+   "weight_kg": 120,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.25,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-43",
+  "description": "BMI exactly 35",
+  "application": {
+   "height_cm": 200,
+   "weight_kg": 140,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.75,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-44",
+  "description": "BMI exactly 40: referred",
+  "application": {
+   "height_cm": 200,
+   "weight_kg": 160,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "refer",
+   "rating_multiplier": 1.0,
+   "gate": "underwriting_referral",
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-45",
+  "description": "BMI exactly 18.5",
+  "application": {
+   "height_cm": 200,
+   "weight_kg": 74,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "accept",
+   "rating_multiplier": 1.0,
+   "gate": null,
+   "after_sign_off": "accept"
+  }
+ },
+ {
+  "id": "APP-46",
+  "description": "Three mild conditions",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": false,
+   "units_alcohol_per_week": 10,
+   "conditions": [
+    {
+     "code": "ASTHMA",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    },
+    {
+     "code": "DEPRESSION",
+     "years_since_diagnosis": 1,
+     "controlled": true
+    },
+    {
+     "code": "HYPERTENSION",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.5,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-47",
+  "description": "Smoker, controlled blood pressure, 40 units",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 70,
+   "smoker": true,
+   "units_alcohol_per_week": 40,
+   "conditions": [
+    {
+     "code": "HYPERTENSION",
+     "years_since_diagnosis": 3,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 1.75,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-48",
+  "description": "Five factors adding to the maximum",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 95,
+   "smoker": false,
+   "units_alcohol_per_week": 40,
+   "conditions": [
+    {
+     "code": "ASTHMA",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    }
+   ],
+   "family_history_early_heart_disease": true,
+   "occupation_class": 4,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "rate_up",
+   "rating_multiplier": 3.0,
+   "gate": null,
+   "after_sign_off": "rate_up"
+  }
+ },
+ {
+  "id": "APP-49",
+  "description": "Five factors plus recent depression: declined",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 95,
+   "smoker": false,
+   "units_alcohol_per_week": 40,
+   "conditions": [
+    {
+     "code": "ASTHMA",
+     "years_since_diagnosis": 3,
+     "controlled": false
+    },
+    {
+     "code": "DEPRESSION",
+     "years_since_diagnosis": 1,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": true,
+   "occupation_class": 4,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "decline",
+   "rating_multiplier": 3.25,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "decline"
+  }
+ },
+ {
+  "id": "APP-50",
+  "description": "Recent heart attack + 60 units + BMI 41: postpone outranks referrals",
+  "application": {
+   "height_cm": 175,
+   "weight_kg": 126,
+   "smoker": false,
+   "units_alcohol_per_week": 60,
+   "conditions": [
+    {
+     "code": "HEART_ATTACK",
+     "years_since_diagnosis": 0,
+     "controlled": true
+    }
+   ],
+   "family_history_early_heart_disease": false,
+   "occupation_class": 1,
+   "sum_assured": 250000
+  },
+  "expected": {
+   "outcome": "postpone",
+   "rating_multiplier": 1.0,
+   "gate": "health_based_adverse_decision",
+   "after_sign_off": "postpone"
+  }
+ }
+]

@@ -4,30 +4,12 @@
 // Section 2 ships one task, used as the end-to-end test case: reading a free-text health answer
 // into the condition codes of the published underwriting manual. Later sections add their own.
 
-export const CONDITION_CODES = ["ASTHMA", "HYPERTENSION", "T2_DIABETES", "DEPRESSION", "CANCER_HISTORY", "HEART_ATTACK", "OTHER"];
+import HR from "../../site/js/health-reading.js";
 
-// Published rules: keyword reading. Deliberately simple and predictable; the AI exists to do better.
-const KEYWORDS = [
-  ["ASTHMA", /\basthma/i],
-  ["HYPERTENSION", /(high blood pressure|hypertension)/i],
-  ["T2_DIABETES", /diabet/i], // type 1 diabetes is read as OTHER below
-  ["DEPRESSION", /(depress|anxiety)/i],
-  ["CANCER_HISTORY", /(cancer|tumou?r|lymphoma|leuk(a)?emia|melanoma)/i],
-  ["HEART_ATTACK", /(heart attack|myocardial infarction|\bmi\b|cardiac arrest)/i],
-];
-const NEGATION = /^\s*(no|none|nothing|n\/a|nil|not that i know)\b/i;
+export const CONDITION_CODES = HR.CONDITION_CODES;
 
-function rulesReading(input) {
-  const text = input.text;
-  const type1 = /type\s*(1|one|i)\b\s*diabet|diabet\w*\s*type\s*(1|one|i)\b/i.test(text);
-  let codes = NEGATION.test(text) ? [] : KEYWORDS.filter(([, re]) => re.test(text)).map(([c]) => c);
-  if (type1 && !/type\s*(2|two|ii)\b/i.test(text)) codes = codes.map((c) => (c === "T2_DIABETES" ? "OTHER" : c));
-  const controlled = /(controlled|under control|well managed|stable)/i.test(text) ? true : null;
-  return {
-    conditions: codes.map((code) => ({ code, controlled, years_since_diagnosis: null })),
-    unclear: codes.length === 0 && !NEGATION.test(text) && text.trim().length > 3,
-  };
-}
+// Published rules (site/js/health-reading.js, shared with the website): keyword reading.
+const rulesReading = HR.rulesReading;
 
 function validReading(out) {
   if (!out || typeof out !== "object" || !Array.isArray(out.conditions) || typeof out.unclear !== "boolean") return null;

@@ -23,6 +23,14 @@ A Cloudflare Worker between the Larkfield Life website and Workers AI (build pla
 | `POST /api/tasks/:task` | Runs one task, e.g. `read_health_answer`. |
 | `GET /api/decisions/:id` | Returns a decision record, for replay. |
 | `POST /api/policies`, `POST /api/policies/open` | Stores a visitor's policy, then opens it again. |
+| `POST /api/underwrite` | Section 3: applies the published underwriting manual to an application. Declines, postponements and referrals wait for an underwriter's sign-off before the customer is told, and so does cover over £500,000 (the Chief Underwriting Officer signs that). |
+| `GET /api/underwriting/:id` | The customer's view. It moves on as the simulated GP report arrives (20 seconds) and a labelled simulated reviewer signs (45 seconds). |
+| `GET`/`POST /api/underwriting/:id/review` | Lets the visitor play the reviewer: agree with the manual, or overrule it. |
+| `GET /api/underwriting/:id/record`, `.../replay` | Returns the full decision record (no names or contact details), and reruns the manual on it. |
+
+## Shared with the website
+
+`site/js/underwriting.js` (the manual), `site/js/rating.js` (prices), `site/js/health-reading.js` (the rules reading) and `site/js/guard.js` (real-data refusal) are each one file, used by both the website and the gateway. The repository's Python tests check the manual and the prices against the engine.
 
 ## Run the tests
 
