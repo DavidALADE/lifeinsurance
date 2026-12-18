@@ -10,7 +10,12 @@ Gate A: every quote, decline and claim can be explained from the ledger.
       (or a labelled simulated reviewer) holding the Underwriter role;
     * every claim has a Claims Agent decision with reasons, and every claim
       not paid in full, or above the auto-pay limit, was signed by a Claims
-      manager before it was settled.
+      manager before it was settled;
+    * every sign-off the company asked for (a gate opened in the ledger) was
+      given before the case moved on: a quote, a close, a claim settlement, a
+      filed return, a basis change or a closed complaint. Added after the
+      section 10 planted-error test found that removing the Chief Underwriting
+      Officer's sign-off on large cover went unnoticed.
 
 Gate B: the company stays solvent and files correct returns across several
 simulated years.
@@ -62,6 +67,21 @@ def gate_a(entries: list[dict[str, Any]]) -> dict[str, Any]:
                           and e["seq"] < s["seq"]]
                 if not signed:
                     failures.append(f"{cid}: claim needed a Claims manager's sign-off before settlement")
+    # Any sign-off the company asked for must be given before the step it guards. Matched by review id where the
+    # ledger has one, otherwise by gate, so two reviews on the same policy (a complaint and a claim) aren't confused.
+    guards = {"health_based_adverse_decision": {"case.quoted", "case.closed"}, "large_sum_assured": {"case.quoted", "case.closed"},
+              "underwriting_referral": {"case.quoted", "case.closed"}, "claim_decision": {"claim.settled"},
+              "complaint_rejection": {"complaint.closed"}, "regulatory_return": {"return.filed"}, "basis_change": {"basis.changed"}}
+    for cid, es in by_case.items():
+        for g in (e for e in es if e["event"] == "gate.opened"):
+            gate, rid = g["payload"]["gate"], g["payload"].get("review_id")
+            after = [e for e in es if e["seq"] > g["seq"] and e["event"] in guards.get(gate, ())]
+            if not after:
+                continue  # nothing guarded by it has happened yet (or it guards no single step, e.g. a vulnerable customer)
+            signed = [e for e in es if e["event"] == "human.review" and e["payload"].get("gate") == gate
+                      and (rid is None or e["payload"].get("review_id") in (None, rid)) and g["seq"] < e["seq"] < after[0]["seq"]]
+            if not signed:
+                failures.append(f"{cid}: {after[0]['event']} without the {gate.replace('_', ' ')} sign-off it needed")
     return {"gate": "A", "passed": not failures, "quotes": quotes, "declines_and_postponements": declines,
             "claims": claims, "failures": failures[:50], "failure_count": len(failures)}
 

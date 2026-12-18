@@ -18,7 +18,7 @@ def test_every_agent_is_on_the_org_chart_with_its_current_version_and_owner():
 
 
 def test_every_link_to_the_repository_points_to_a_file_that_exists():
-    links = [a["code"] for a in DATA["agents"]] + [u for c in DATA["cards"] for u in c["code"] + c["tests"]]
+    links = [a["code"] for a in DATA["agents"]] + [u for c in DATA["cards"] for u in c["code"] + c["tests"] + [c["validation"]]]
     links += [s["url"] for s in DATA["sources"].values()]
     for url in links:
         if url.startswith(REPO):

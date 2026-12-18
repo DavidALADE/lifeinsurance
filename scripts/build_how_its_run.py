@@ -88,7 +88,7 @@ def cards(models: dict[str, str]) -> list[dict]:
          "inputs": ["Height and weight", "Smoking and alcohol", "Health conditions with follow-up answers", "Family history", "Occupation"],
          "sources": ["nhanes", "ons_life", "data_readme"],
          "assumptions": ["US relative risks (NHANES) carry over to England once rescaled to ONS death rates"],
-         "limits": ["A short illustrative manual, not a reinsurer's manual", "Not yet compared with experienced underwriters (section 10)"],
+         "limits": ["A short illustrative manual, not a reinsurer's manual", "Not yet compared with experienced underwriters"],
          "human": "An underwriter (simulated, or the visitor) signs every decline, postponement and health-driven price rise before the customer is told: UK data protection law limits solely automated significant decisions on health data. Cover over £500,000 goes to the Chief Underwriting Officer.",
          "code": [REPO + "site/js/underwriting.js", REPO + "engine/insurer/agents/underwriting.py", REPO + "gateway/src/underwrite.js"],
          "tests": [REPO + "tests/test_underwriting_matches_engine.py", REPO + "gateway/test/underwriting.test.js"]},
@@ -158,17 +158,26 @@ def cards(models: dict[str, str]) -> list[dict]:
          "inputs": ["The working agent's answer, or company-level figures only"],
          "sources": [],
          "assumptions": ["A different model family is less likely to make the same mistake"],
-         "limits": ["Share of planted errors caught is measured in section 10"],
+         "limits": ["The rule-based checks caught every planted error in the validation report; the AI checker's own catch rate needs recorded live calls and is not measured yet"],
          "human": "Findings go to the Chief Risk Officer (simulated).",
          "code": [REPO + "gateway/src/ops.js", REPO + "engine/insurer/agents/risk_compliance.py"],
          "tests": [REPO + "gateway/test/ops.test.js"]},
     ]
 
 
+REPORT = {"pricing": "pricing", "underwriting": "underwriting", "health_reading": "live-ai", "onboarding": "operations",
+          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "back_office": "reserving",
+          "checkers": "checkers"}
+
+
 def main() -> None:
     models = gateway_models()
-    data = {"models": models, "agents": agents(), "cards": cards(models), "sources": SOURCES,
-            "validation_note": "Each model's validation report arrives in build plan section 10."}
+    cs = cards(models)
+    for c in cs:
+        c["validation"] = f"{REPO}docs/validation/{REPORT[c['id']]}.md"
+    data = {"models": models, "agents": agents(), "cards": cs, "sources": SOURCES,
+            "validation_note": "Every report regenerates with one command: python scripts/validate.py. Evidence pack: "
+                               + REPO + "docs/evidence-pack.md"}
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     print(f"wrote {OUT}")
 

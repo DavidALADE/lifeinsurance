@@ -456,7 +456,15 @@ class Company:
     # ---- month-end -------------------------------------------------------------
     def close_month(self) -> None:
         from .agents.actuarial import expected_deaths_per_month
-        self.expected_deaths += expected_deaths_per_month(self.in_force(), self.orchestrator.basis)
+        month_expected = expected_deaths_per_month(self.in_force(), self.orchestrator.basis)
+        self.expected_deaths += month_expected
+        # Whole-run experience, never reset: for the pricing basis validation report (build plan section 10).
+        if not hasattr(self, "experience_log"):
+            self.experience_log, self._start_basis, self._deaths_so_far = [], dict(self.orchestrator.basis), 0
+        total = sum(1 for c in self.claims.values())
+        self.experience_log.append({"month": self.month_id, "actual": total - self._deaths_so_far, "expected": round(month_expected, 4),
+                                    "expected_on_starting_basis": round(expected_deaths_per_month(self.in_force(), self._start_basis), 4)})
+        self._deaths_so_far = total
         for p in self.in_force():
             p["months_in_force"] += 1
             if add_months(date.fromisoformat(p["start_date"]), p["months_in_force"]).isoformat() > p["end_date"]:
