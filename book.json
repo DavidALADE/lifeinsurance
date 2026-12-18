@@ -1,0 +1,23 @@
+{
+ "note": "Visitors' fictional policies, anonymised.",
+ "policies": [
+  {
+   "id": "V-abaf45f644f69afa",
+   "issued_at": "2026-12-18",
+   "start_date": "2026-12-18",
+   "end_date": "2051-12-18",
+   "age_next_birthday": null,
+   "smoker": false,
+   "occupation_class": 1,
+   "sum_assured": 250000,
+   "term_years": 25,
+   "monthly_premium": 30.77,
+   "rating_multiplier": 1,
+   "underwriting_outcome": "accept",
+   "basis": "ONS-2023-25-BUY",
+   "status": "in_force",
+   "closure": null,
+   "claim": null
+  }
+ ]
+}
