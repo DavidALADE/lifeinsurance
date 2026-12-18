@@ -1,0 +1,137 @@
+[
+ {
+  "n": 1,
+  "title": "Customer website: home, product, quote journey and demo banner",
+  "files": 21,
+  "diff": 53777,
+  "asked": false,
+  "route": "David",
+  "why": "too big (53777 chars, 21 files); protected: workflows and the reviewer itself, prices"
+ },
+ {
+  "n": 2,
+  "title": "Prices from the buyer-mix basis (build plan section 1)",
+  "files": 3,
+  "diff": 2242,
+  "asked": false,
+  "route": "David",
+  "why": "protected: workflows and the reviewer itself, prices"
+ },
+ {
+  "n": 3,
+  "title": "Live AI gateway on open-weights models (build plan section 2)",
+  "files": 20,
+  "diff": 59042,
+  "asked": false,
+  "route": "David",
+  "why": "too big (59042 chars, 20 files); protected: workflows and the reviewer itself, database changes (need a manual step), AI budget and limits, AI instructions (what the AI decides and tells customers)"
+ },
+ {
+  "n": 4,
+  "title": "Application, underwriting (section 3), and the engine moved into this repo",
+  "files": 99,
+  "diff": 575392,
+  "asked": false,
+  "route": "David",
+  "why": "too big (575392 chars, 99 files); protected: workflows and the reviewer itself, prices, claims rules, what customers are told or promised, underwriting rules, underwriting and sign-off limits, database changes (need a manual step), AI instructions (what the AI decides and tells customers)"
+ },
+ {
+  "n": 5,
+  "title": "Onboarding: set up a policy from an offer (build plan section 4)",
+  "files": 27,
+  "diff": 99480,
+  "asked": false,
+  "route": "David",
+  "why": "too big (99480 chars, 27 files); protected: database changes (need a manual step), legal wording (policy documents), what customers are told or promised"
+ },
+ {
+  "n": 6,
+  "title": "My account: changes, customer service and complaints (build plan section 5)",
+  "files": 31,
+  "diff": 115051,
+  "asked": false,
+  "route": "David",
+  "why": "too big (115051 chars, 31 files); protected: database changes (need a manual step), AI budget and limits, AI instructions (what the AI decides and tells customers), what customers are told or promised, legal wording (policy documents)"
+ },
+ {
+  "n": 7,
+  "title": "Section 6: claims",
+  "files": 24,
+  "diff": 122272,
+  "asked": false,
+  "route": "David",
+  "why": "too big (122272 chars, 24 files); protected: workflows and the reviewer itself, claims rules, database changes (need a manual step), legal wording (policy documents), underwriting rules"
+ },
+ {
+  "n": 8,
+  "title": "Section 7: how a policy ends",
+  "files": 13,
+  "diff": 47876,
+  "asked": false,
+  "route": "David",
+  "why": "too big (47876 chars, 13 files); protected: database changes (need a manual step), what customers are told or promised, legal wording (policy documents)"
+ },
+ {
+  "n": 9,
+  "title": "Section 8: nightly back office on visitors' policies",
+  "files": 19,
+  "diff": 52423,
+  "asked": false,
+  "route": "David",
+  "why": "too big (52423 chars, 19 files); protected: workflows and the reviewer itself, database changes (need a manual step), AI budget and limits"
+ },
+ {
+  "n": 10,
+  "title": "Section 9: the How it's run site",
+  "files": 18,
+  "diff": 84132,
+  "asked": false,
+  "route": "David",
+  "why": "too big (84132 chars, 18 files); protected: workflows and the reviewer itself"
+ },
+ {
+  "n": 11,
+  "title": "Section 10: validation reports and the evidence pack",
+  "files": 23,
+  "diff": 110406,
+  "asked": false,
+  "route": "David",
+  "why": "too big (110406 chars, 23 files); protected: workflows and the reviewer itself"
+ },
+ {
+  "n": 12,
+  "title": "Section 11: Agents view on How it's run",
+  "files": 9,
+  "diff": 32256,
+  "asked": false,
+  "route": "David",
+  "why": "too big (32256 chars, 9 files); protected: workflows and the reviewer itself"
+ },
+ {
+  "n": 13,
+  "title": "Section 11: red-team fixes (forged policies, 'nothing to declare')",
+  "files": 11,
+  "diff": 26692,
+  "asked": false,
+  "route": "David",
+  "why": "too big (26692 chars, 11 files); protected: AI instructions (what the AI decides and tells customers), underwriting rules"
+ },
+ {
+  "n": 14,
+  "title": "Section 11: launch checks and published results",
+  "files": 30,
+  "diff": 59818,
+  "asked": false,
+  "route": "David",
+  "why": "too big (59818 chars, 30 files); protected: workflows and the reviewer itself, legal wording"
+ },
+ {
+  "n": 15,
+  "title": "Fix two problems from owner testing: cover increases and conditions outside the manual",
+  "files": 18,
+  "diff": 36516,
+  "asked": false,
+  "route": "David",
+  "why": "too big (36516 chars, 18 files); protected: underwriting rules, AI instructions (what the AI decides and tells customers), what customers are told or promised"
+ }
+]

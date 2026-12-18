@@ -43,6 +43,7 @@ import * as cz from "./closure.js";
 import { exportBook } from "./book.js";
 import * as ops from "./ops.js";
 import { feed } from "./feed.js";
+import * as cr from "./change-review.js";
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -200,6 +201,10 @@ async function route(request, env, now) {
     const limit = url.searchParams.get("limit");
     return cachedJson(db, `feed|${limit}`, () => feed(db, limit));
   }
+  if (request.method === "GET" && path === "/api/changes") {
+    const limit = url.searchParams.get("limit");
+    return cachedJson(db, `changes|${limit}`, () => cr.list(db, limit));
+  }
   if (request.method === "GET" && path === "/api/ops/checks") return cachedJson(db, "checks", () => ops.checks(db));
   if (request.method === "GET" && path === "/api/book/export") {
     const [status, out] = await exportBook(db, now);
@@ -224,6 +229,10 @@ async function route(request, env, now) {
       : json({ application_id: null, live: false, reason: "daily limit of live applications reached; using the published rules" });
   }
   if (path.startsWith("/api/tasks/")) return runTask(env, now, path.split("/").pop(), body);
+  if (path === "/api/change-review") {
+    const [status, out] = await cr.review(env, now, request, body, env.JWKS_FETCH || fetch);
+    return json(out, status);
+  }
   if (path === "/api/underwrite") {
     const [status, out] = await uw.underwrite(db, now, body);
     return json(out, status);
