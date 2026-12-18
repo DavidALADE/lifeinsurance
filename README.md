@@ -20,6 +20,7 @@ Larkfield Life looks and behaves like any UK life insurer: you can read about it
 | `site/js/servicing.js`, `site/js/customer-service.js` | Policy changes, and customer service and complaints rules, shared with the gateway |
 | `site/js/onboarding.js`, `site/js/documents.js` | Setting up a policy (identity check, Direct Debit, trust) and its documents, shared with the gateway |
 | `scripts/nightly.py`, `.github/workflows/nightly.yml` | The nightly back office: visitors' policies (anonymised) join the simulated book and the company runs one more month. Results on the `ops-data` branch; see [docs/back-office.md](docs/back-office.md) |
+| `site/how-its-run.html`, `scripts/build_how_its_run.py` | The How it's run site for professionals: org chart, model cards, recent decisions with their records and replay, the company dashboard and live AI usage. Linked only from About this demo |
 | `site/js/gateway.js` | How the website talks to the gateway; with no gateway it uses the published rules |
 
 ## Run it yourself

@@ -5,6 +5,7 @@
 // check, a simulated Direct Debit that accepts only the demo bank details, then the policy and its documents.
 // No person is in the loop: in a real firm a failed identity check goes to a person; here it is labelled simulated.
 
+import { publicId } from "./book.js";
 import O from "../../site/js/onboarding.js";
 import D from "../../site/js/documents.js";
 import { hashPasscode, policyNumber, randomHex, sha256 } from "./crypto.js";
@@ -97,5 +98,7 @@ export async function onboard(db, now, body) {
 
 export async function record(db, id) {
   const row = await db.prepare("SELECT * FROM onboarding WHERE id = ? OR policy_number = ?").bind(id, id).first();
-  return row ? [200, recordView(row)] : [404, { error: "not found" }];
+  if (!row) return [404, { error: "not found" }];
+  const { policy_number, ...view } = recordView(row);
+  return [200, { ...view, policy: view.policy, public_policy_id: await publicId(db, policy_number) }];
 }

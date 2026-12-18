@@ -13,6 +13,7 @@
 // payment and every claim above £250,000. A labelled simulated Claims manager signs after 45 seconds, or the visitor
 // plays the Claims manager.
 
+import { publicId } from "./book.js";
 import C from "../../site/js/claims.js";
 import D from "../../site/js/documents.js";
 import O from "../../site/js/onboarding.js";
@@ -315,7 +316,7 @@ export async function record(db, id) {
   const c = await db.prepare("SELECT * FROM claims WHERE id = ?").bind(id).first();
   if (!c) return [404, { error: "not found" }];
   const parse = (k) => (c[k] ? JSON.parse(c[k]) : null);
-  return [200, { id: c.id, at: c.at, policy_number: c.policy_number, claimant_relationship: c.relationship, date_of_death: c.date_of_death,
+  return [200, { id: c.id, at: c.at, public_policy_id: await publicId(db, c.policy_number), claimant_relationship: c.relationship, date_of_death: c.date_of_death,
     evidence_needed: parse("evidence_needed"), gp_scenario: c.gp_scenario, evidence: parse("evidence"), declared_conditions: parse("declared"),
     policy: parse("policy"), proposal: parse("proposal"), explanation: parse("explanation"), gate: c.gate,
     can_find_deliberate: c.proposal ? C.canFindDeliberate(parse("proposal")) : false,

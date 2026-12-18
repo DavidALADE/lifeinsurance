@@ -69,6 +69,7 @@ def run_nightly(policies: list[dict[str, Any]], launch: str, today: str, seed: i
                  "in_force": len(company.in_force())},
         "solvency_ratio": last.get("solvency_ratio"), "own_funds_gbp": last.get("own_funds_gbp"),
         "risk_appetite_min_solvency": 1.5,
+        "investments_gbp": {k: round(v, 2) for k, v in company.assets.items()},
         "risk": reports.get("risk"), "audit": reports.get("audit"),
         "summary": summary, "monthly": company.monthly,
     }

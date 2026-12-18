@@ -135,3 +135,32 @@ dl.review dd{margin:0;font-weight:600}
 .progress li.skip{color:var(--muted)}
 .claim-ref{font-size:1.15rem;white-space:nowrap}
 #gp-box{margin-bottom:1.4rem}
+/* Section 9: How it's run */
+.lead{font-size:1.1rem;max-width:760px}
+.page-head p{max-width:760px}
+.logo small{font-weight:500;font-size:.85rem}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-scroll table{min-width:640px}
+.tag{display:inline-block;font-size:.75rem;background:#eef5f2;color:var(--brand);border-radius:999px;padding:.05rem .5rem;font-weight:600;white-space:nowrap}
+.small{font-size:.85rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem;margin:1rem 0 1.4rem}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}
+.tile-label{font-size:.85rem;color:var(--muted)}
+.tile-value{font-size:1.6rem;font-weight:700;color:var(--brand);line-height:1.25;margin:.15rem 0}
+.tile-sub{font-size:.82rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1rem}
+.model-card summary{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline}
+.model-card dl.review dd{font-weight:400}
+.model-card ul{margin:0;padding-left:1.1rem}
+.record{margin-top:1.2rem}
+.record h3{margin-top:0;word-break:break-all}
+dl.record-dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:.25rem 1rem;margin:.3rem 0}
+dl.record-dl dt{color:var(--muted)}
+dl.record-dl dd{margin:0;word-break:break-word}
+.record ol{margin:.2rem 0;padding-left:1.2rem}
+.lookup{margin:1rem 0 1.4rem}
+.lookup .pair{align-items:center}
+.lookup input{max-width:320px}
+main.hir section{padding:2.5rem 0}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}nav.main.hir a{display:none}dl.record-dl{grid-template-columns:1fr}dl.record-dl dd{margin-bottom:.4rem}}
+@media (max-width:820px){#feed{min-width:0}#feed thead{display:none}#feed tr{display:block;border-bottom:1px solid var(--line);padding:.6rem 0}#feed td{display:block;border:0;padding:.15rem .9rem}#feed td[data-label]:before{content:attr(data-label);display:block;font-size:.78rem;color:var(--muted)}}

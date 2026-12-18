@@ -37,6 +37,10 @@ jobs:
         run: |
           PYTHONPATH=engine python scripts/build_basis.py
           git diff --exit-code site/data/rating-basis.json
+      - name: The How it's run page shows the code's current agents, versions and models
+        run: |
+          PYTHONPATH=engine python scripts/build_how_its_run.py
+          git diff --exit-code site/data/how-its-run.json
       - name: Website prices and underwriting must equal the engine's
         run: PYTHONPATH=engine:. pytest -q tests
 

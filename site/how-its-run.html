@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it's run | Larkfield Life</title>
+<meta name="description" content="How the fictional Larkfield Life is run by AI: every agent, model card, decision record and the company dashboard.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 40 40' aria-hidden='true'><circle cx='20' cy='20' r='19' fill='%232f5d50'/><path d='M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z' fill='%23e8b04a'/></svg>">
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Demonstration only.</strong> Larkfield Life is a fictional company, not an authorised insurer. No real cover is offered, nothing is sold and no payment is taken. Please use made-up details. <a href="about-this-demo.html">About this demo</a></div>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2f5d50"/><path d="M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z" fill="#e8b04a"/></svg><span>Larkfield Life <small class="muted">How it's run</small></span></a>
+<nav class="main hir"><a href="#organisation">Organisation</a><a href="#models">Models</a><a href="#decisions">Decisions</a><a href="#company">Company</a><a href="#live-ai">Live AI</a></nav>
+</div></header>
+<main class="hir">
+
+<div class="page-head"><div class="wrap"><h1>How Larkfield Life is run</h1>
+<p class="lead">Larkfield Life is a fictional UK life insurer run by AI agents, with people in the loop only where we chose to keep them. This page shows the whole company: who does what, every decision model and the data behind it, each decision visitors have triggered, and the company's books. Customers never see this page; it is for actuaries, underwriters, risk and compliance staff, regulators, journalists and anyone curious.</p>
+<p class="muted">Everything here is public and reproducible: the code, the data and every decision record. Nothing a visitor types that could identify them is shown, and policies appear only under a public id.</p></div></div>
+
+<section id="principles"><div class="wrap">
+<h2>How a decision is made</h2>
+<div class="grid3">
+<div class="card"><span class="step-num">1</span><h3>Published rules first</h3><p>Prices, underwriting, claims and endings follow rules published in the code. The website and the simulated company run the same rules, and tests check they agree to the penny.</p></div>
+<div class="card"><span class="step-num">2</span><h3>AI where words need reading</h3><p>Open-weights models read what people write in their own words. A second model from a different family checks each reading. If they disagree, or the AI is switched off or over its free allowance, the rules decide.</p></div>
+<div class="card"><span class="step-num">3</span><h3>People where it matters</h3><p>Declines, reduced claim payments, rejected complaints and customers who may need extra care go to a person before anyone is told. In this demo those people are labelled simulated reviewers, or the visitor plays the role.</p></div>
+</div>
+<details><summary>How this compares with spreadsheet models</summary><p>Many insurers price and reserve in spreadsheets with macros, where the logic sits in cells and the history of a decision is hard to recover. Here every model is versioned code with tests, every decision is recorded with the version that made it, and anyone can rerun it. That's a side point: the main claim is that the whole company can run this way.</p></details>
+</div></section>
+
+<section id="organisation"><div class="wrap">
+<h2>Organisation</h2>
+<p>Thirteen agents, each accountable to a Senior Manager role as the UK Senior Managers and Certification Regime requires. The first line does the work; the second line (risk and compliance) checks it; the third line (internal audit) checks both.</p>
+<div class="table-scroll"><table class="examples" id="org"><thead><tr><th>Agent</th><th>Job</th><th>Accountable</th><th>Line</th><th>Version</th></tr></thead><tbody><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table></div>
+<p class="muted small-print" id="org-models"></p>
+</div></section>
+
+<section id="models"><div class="wrap">
+<h2>Decision models</h2>
+<p>One card per model: what it does, what it reads, where its data comes from, what it assumes, where it falls short, and where a person signs and why.</p>
+<div id="cards" class="cards"></div>
+<p class="muted" id="validation-note"></p>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+<h2>Recent decisions</h2>
+<p>Every decision a visitor has triggered on the website, newest first. Open any one to see its full record, and rerun an underwriting decision against the current manual.</p>
+<form id="lookup" class="lookup"><label class="q" for="ref">Look up a reference from the website</label>
+<p class="hint">An application, onboarding, contact or claim reference (for example CL-12345678), or your own policy number.</p>
+<div class="pair"><input type="text" id="ref" autocomplete="off" spellcheck="false"><button class="btn small" type="submit">Show the record</button></div></form>
+<div id="feed-status" class="muted">Loading…</div>
+<div class="table-scroll"><table class="examples" id="feed"><thead><tr><th>When</th><th>What</th><th>Outcome</th><th>Person in the loop</th><th></th></tr></thead><tbody></tbody></table></div>
+<div id="record" class="card record" hidden tabindex="-1"></div>
+</div></section>
+
+<section id="company"><div class="wrap">
+<h2>The company tonight</h2>
+<p>Every night the company runs one more simulated month on its whole book: the synthetic customers the simulation creates, plus visitors' policies (anonymised). Then the results are checked by fixed rules and an independent AI checker. <a href="https://github.com/DavidALADE/lifeinsurance/blob/main/docs/back-office.md">How the nightly run works</a>.</p>
+<div id="company-body" class="muted">Loading…</div>
+</div></section>
+
+<section id="live-ai"><div class="wrap">
+<h2>Live AI</h2>
+<p>The live models run on Cloudflare Workers AI's free daily allowance. Beyond it, calls are refused rather than billed, so the cost is £0 and the rules take over.</p>
+<div id="ai-body" class="muted">Loading…</div>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div><strong>Larkfield Life</strong><br>Level term life insurance</div>
+<div><a href="life-insurance.html">Life insurance</a><br><a href="quote.html">Get a quote</a><br><a href="claims.html">Make a claim</a><br><a href="policy.html">My account</a></div>
+<div><a href="help.html">Help and FAQs</a><br><a href="about-this-demo.html">About this demo</a><br><a href="https://github.com/DavidALADE/lifeinsurance">Source code</a></div>
+</div>
+<p class="legal">Larkfield Life is a fictional company created for a public demonstration. It is not authorised by the Prudential Regulation Authority or regulated by the Financial Conduct Authority, it is not on the Financial Services Register, and it does not provide insurance. Prices shown are calculated from published UK death rates for demonstration purposes only and are not offers of cover.</p>
+</div></footer>
+
+<script src="js/how-its-run.js"></script>
+</body>
+</html>

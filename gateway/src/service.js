@@ -7,6 +7,7 @@
 // response that rejects a complaint is signed by a Complaints handler. In this demonstration a labelled simulated
 // reviewer acts, or the visitor plays the reviewer.
 
+import { publicId } from "./book.js";
 import CS from "../../site/js/customer-service.js";
 import SV from "../../site/js/servicing.js";
 import D from "../../site/js/documents.js";
@@ -242,6 +243,7 @@ export async function review(db, now, body) {
 export async function record(db, id) {
   const c = await db.prepare("SELECT * FROM contacts WHERE id = ?").bind(id).first();
   if (!c) return [404, { error: "not found" }];
-  return [200, { ...c, vulnerable: c.vulnerable === 1, uphold: c.uphold === 1, vulnerability_cues: JSON.parse(c.vulnerability_cues),
+  const { policy_number, ...rest } = c;
+  return [200, { ...rest, public_policy_id: await publicId(db, policy_number), vulnerable: c.vulnerable === 1, uphold: c.uphold === 1, vulnerability_cues: JSON.parse(c.vulnerability_cues),
     reasons: JSON.parse(c.reasons), sign_off_role: c.gate ? CS.SIGNERS[c.gate] : null }];
 }
