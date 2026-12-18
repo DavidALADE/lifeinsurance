@@ -31,8 +31,9 @@ jobs:
           python -m insurer verify ledger.jsonl
           python -m insurer company --years 3 --applicants-per-month 50 --seed 1 --ledger full.jsonl
           python -m insurer gates full.jsonl
-          python -m insurer nightly --today 2027-01-05 --applicants-per-month 20 --ledger nightly.jsonl
+          python -m insurer nightly --today 2027-01-05 --applicants-per-month 20 --ledger nightly.jsonl --agents agents.json
           python -m insurer verify nightly.jsonl
+          python -c "import json; a = json.load(open('agents.json')); assert len(a['agents']) >= 11, sorted(a['agents'])"
       - name: The published rating basis is the engine's current basis
         run: |
           PYTHONPATH=engine python scripts/build_basis.py

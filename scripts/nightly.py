@@ -7,7 +7,8 @@
    missing or unreadable (gateway down) is recorded, and the night runs on the kept book.
 2. Run the engine's nightly command on the combined book.
 3. Publish: ops/latest.json (the night's full report), ops/history/<date>.json (the same without the monthly
-   table) and ops/nights.json (one line per night, used to count unattended nights in a row).
+   table), ops/nights.json (one line per night, used to count unattended nights in a row) and ops/agents.json (what
+   each agent did: counts, top reasons, its latest decisions and their sign-offs, for the How it's run page).
 
 Everything written to ops/ is public. It holds no names, dates of birth, contact or bank details: the export
 never contained them.
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engine"))
 
 from insurer.ledger import Ledger, verify_file  # noqa: E402
+from insurer.sim.activity import agent_activity  # noqa: E402
 from insurer.sim.nightly import run_nightly  # noqa: E402
 
 FIELDS = {"id", "issued_at", "start_date", "end_date", "age_next_birthday", "smoker", "occupation_class", "sum_assured",
@@ -91,6 +93,9 @@ def main(argv=None) -> int:
     report["ok"] = ok
     (ops / "latest.json").write_text(json.dumps(report, indent=1))
     (ops / "history" / f"{args.today}.json").write_text(json.dumps({k: v for k, v in report.items() if k != "monthly"}, indent=1))
+
+    activity = agent_activity(Ledger(args.ledger))
+    (ops / "agents.json").write_text(json.dumps({"night": report["night"], "date": args.today, **activity}, separators=(",", ":")))
 
     nights = [n for n in load(ops / "nights.json", []) if n.get("date") != args.today]
     nights.append({"date": args.today, "night": report["night"], "simulated_month": report["simulated_month"], "ok": ok,

@@ -65,6 +65,7 @@ def main(argv=None) -> int:
     n.add_argument("--applicants-per-month", type=int, default=50)
     n.add_argument("--ledger", default="nightly-ledger.jsonl")
     n.add_argument("--out", help="write the night's report (JSON) here")
+    n.add_argument("--agents", help="write what each agent did (JSON) here, as published in ops-data/agents.json")
     v = sub.add_parser("verify", help="check a ledger file's hash chain")
     v.add_argument("ledger")
 
@@ -123,6 +124,11 @@ def main(argv=None) -> int:
         if args.out:
             with open(args.out, "w") as f:
                 json.dump(report, f, indent=2)
+        if args.agents:
+            from .sim.activity import agent_activity
+            with open(args.agents, "w") as f:
+                json.dump({"night": report["night"], "date": report["date"],
+                           **agent_activity(Ledger(args.ledger))}, f, separators=(",", ":"))
         g = report["summary"]["gates"]
         print(json.dumps({"night": report["night"], "simulated_month": report["simulated_month"],
                           "book": report["book"], "solvency_ratio": report["solvency_ratio"],
