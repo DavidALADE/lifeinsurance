@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your policy | Larkfield Life</title>
+<meta name="description" content="Set up your Larkfield Life policy.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 40 40' aria-hidden='true'><circle cx='20' cy='20' r='19' fill='%232f5d50'/><path d='M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z' fill='%23e8b04a'/></svg>">
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Demonstration only.</strong> Larkfield Life is a fictional company, not an authorised insurer. No real cover is offered, nothing is sold and no payment is taken. Please use made-up details. <a href="about-this-demo.html">About this demo</a></div>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2f5d50"/><path d="M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z" fill="#e8b04a"/></svg><span>Larkfield Life</span></a>
+<nav class="main"><a href="life-insurance.html">Life insurance</a><a href="claims.html">Claims</a><a href="help.html">Help</a><a class="btn" href="quote.html">Get a quote</a></nav>
+</div></header>
+<main>
+
+<div class="page-head"><div class="wrap"><h1>Set up your policy</h1><p class="muted" id="head-note">About five minutes. Please use made-up details: this is a demonstration.</p></div></div>
+<section><div class="wrap apply-layout">
+
+<div id="no-offer" class="card" hidden>
+<h2>Start with an application</h2>
+<p>To set up a policy, first get a quote and apply. If we can offer you cover, you can set it up here.</p>
+<p><a class="btn" href="quote.html">Get a quote</a></p>
+</div>
+
+<form id="onboard-form" class="card" novalidate hidden>
+<ol class="steps" aria-label="Steps">
+<li data-step="1">Your details</li><li data-step="2">Your needs</li><li data-step="3">Direct Debit</li><li data-step="4">Trust</li><li data-step="5">Accept</li>
+</ol>
+<div class="errors" id="errors" role="alert" aria-live="assertive" tabindex="-1"></div>
+
+<fieldset data-step="1">
+<legend><h2>Confirm your details</h2></legend>
+<p class="note">We check your identity before your cover starts. In this demonstration the check is simulated and no identity service is contacted.</p>
+<div class="field"><label class="q" for="first-name">First name</label><input type="text" id="first-name" autocomplete="off" maxlength="40"></div>
+<div class="field"><label class="q" for="last-name">Last name</label><input type="text" id="last-name" autocomplete="off" maxlength="40"></div>
+<div class="field"><label class="q" for="dob">Date of birth</label><p class="hint">It needs to match the age you gave for your quote (<span id="quoted-age"></span> next birthday).</p><input type="date" id="dob" class="short"></div>
+<div class="field"><label class="q" for="address">First line of address</label><input type="text" id="address" autocomplete="off" maxlength="120"></div>
+<div class="field"><label class="q" for="postcode">Postcode</label><input type="text" id="postcode" autocomplete="off" maxlength="8" class="short"></div>
+<div class="field"><label class="q" for="email">Email address</label><input type="email" id="email" autocomplete="off" maxlength="80"></div>
+<p class="actions"><button class="btn" type="button" data-next>Continue</button></p>
+</fieldset>
+
+<fieldset data-step="2" hidden>
+<legend><h2>Your needs</h2></legend>
+<p>We don't give advice. These questions help us check that this policy suits what you've told us you need.</p>
+<div class="field"><label class="q" id="purpose-label">What is the cover mainly for?</label>
+<div class="choice" role="radiogroup" aria-labelledby="purpose-label">
+<label><input type="radio" name="purpose" value="mortgage">Paying off a mortgage</label>
+<label><input type="radio" name="purpose" value="family">Supporting my family</label>
+<label><input type="radio" name="purpose" value="both">Both</label>
+<label><input type="radio" name="purpose" value="other">Something else</label></div></div>
+<div class="field"><label class="q" id="shape-label">How would you like the amount of cover to behave over time?</label>
+<div class="choice" role="radiogroup" aria-labelledby="shape-label">
+<label><input type="radio" name="shape" value="level">Stay the same</label>
+<label><input type="radio" name="shape" value="decreasing">Go down as my repayment mortgage is paid off</label>
+<label><input type="radio" name="shape" value="increasing">Rise with inflation</label></div>
+<p class="note" id="shape-note" hidden></p></div>
+<label class="tick"><input type="checkbox" id="no-cash"> I understand this policy has no cash value, and pays nothing if I'm alive at the end of the term.</label>
+<p class="actions"><button class="btn secondary" type="button" data-back>Back</button> <button class="btn" type="button" data-next>Continue</button></p>
+</fieldset>
+
+<fieldset data-step="3" hidden>
+<legend><h2>Set up your Direct Debit</h2></legend>
+<p class="note"><strong>Demonstration bank details only.</strong> No payment is ever taken. To make sure nobody types in a real account, we only accept the demo details below.</p>
+<div class="field"><label class="q" for="acct-name">Name of the account holder</label><input type="text" id="acct-name" autocomplete="off" maxlength="80"></div>
+<div class="pair">
+<label>Sort code<input type="text" id="sort-code" autocomplete="off" inputmode="numeric" maxlength="8" value="00-00-00"></label>
+<label>Account number<input type="text" id="acct-number" autocomplete="off" inputmode="numeric" maxlength="8" value="12345678"></label></div>
+<div class="field"><label class="q" for="pay-day">Which day of the month should we collect your premium?</label>
+<select id="pay-day" class="short"></select><p class="hint" id="first-payment"></p></div>
+<label class="tick"><input type="checkbox" id="mandate"> I'm the account holder and the only person needed to authorise Direct Debits from this account. Please pay Larkfield Life Direct Debits from the account above, protected by the Direct Debit Guarantee.</label>
+<details class="field"><summary>The Direct Debit Guarantee</summary>
+<p>We'll tell you at least 10 working days before we change the amount, date or frequency of a payment. If a payment is taken in error, you're entitled to a full and immediate refund from your bank. You can cancel a Direct Debit at any time by contacting your bank.</p></details>
+<p class="actions"><button class="btn secondary" type="button" data-back>Back</button> <button class="btn" type="button" data-next>Continue</button></p>
+</fieldset>
+
+<fieldset data-step="4" hidden>
+<legend><h2>Would you like to put your policy in trust?</h2></legend>
+<p>A trust lets the money go straight to the people you choose, usually faster and often without Inheritance Tax. It's optional, and you can set one up later.</p>
+<div class="choice"><label><input type="radio" name="trust" value="no" checked>Not now</label><label><input type="radio" name="trust" value="yes">Yes, set up a trust</label></div>
+<div id="trust-box" hidden>
+<div class="field"><label class="q" for="trustee-1">Trustees</label><p class="hint">You're a trustee. Add at least one other person you trust to deal with the claim (made-up names, please).</p>
+<div id="trustees"><input type="text" id="trustee-1" class="trustee" autocomplete="off" maxlength="80" aria-label="Trustee 1"></div>
+<button class="btn secondary small" type="button" id="add-trustee">Add another trustee</button></div>
+<div class="field"><label class="q" id="ben-label">Who should benefit, and what share?</label><p class="hint">Shares must add up to 100%. The trustees use this as a guide.</p>
+<div id="beneficiaries" role="group" aria-labelledby="ben-label"></div>
+<button class="btn secondary small" type="button" id="add-ben">Add another person</button></div>
+</div>
+<p class="actions"><button class="btn secondary" type="button" data-back>Back</button> <button class="btn" type="button" data-next>Continue</button></p>
+</fieldset>
+
+<fieldset data-step="5" hidden>
+<legend><h2>Check and accept</h2></legend>
+<dl class="review" id="review"></dl>
+<p>Before you accept, please read the key facts and your demands and needs statement.</p>
+<p class="actions"><button class="btn secondary" type="button" id="read-key-facts">Read the key facts</button> <button class="btn secondary" type="button" id="read-needs">Read your demands and needs statement</button></p>
+<label class="tick"><input type="checkbox" id="docs-read"> I've read the key facts and the demands and needs statement.</label>
+<div class="field"><label class="q" for="passcode">Choose a passcode</label><p class="hint">You'll use it with your policy number to see your policy again. At least 6 characters. Don't reuse a real password.</p>
+<input type="password" id="passcode" autocomplete="new-password" maxlength="64"></div>
+<div class="field"><label class="q" for="passcode2">Type your passcode again</label><input type="password" id="passcode2" autocomplete="new-password" maxlength="64"></div>
+<p class="actions"><button class="btn secondary" type="button" data-back>Back</button> <button class="btn" type="submit" id="accept">Accept and start my cover</button></p>
+</fieldset>
+</form>
+
+<div id="result" class="card" hidden aria-live="polite"></div>
+
+<aside class="price-box" id="offer-box" hidden>
+<p class="muted" style="margin:0">Your offer</p>
+<p class="price" id="offer-price"></p>
+<ul class="summary-list" id="offer-summary"></ul>
+<p class="muted" style="font-size:.85rem">Application reference <span id="offer-ref"></span></p>
+</aside>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div><strong>Larkfield Life</strong><br>Level term life insurance</div>
+<div><a href="life-insurance.html">Life insurance</a><br><a href="quote.html">Get a quote</a><br><a href="claims.html">Make a claim</a><br><a href="policy.html">View your policy</a></div>
+<div><a href="help.html">Help and FAQs</a><br><a href="about-this-demo.html">About this demo</a><br><a href="https://github.com/DavidALADE/lifeinsurance">Source code</a></div>
+</div>
+<p class="legal">Larkfield Life is a fictional company created for a public demonstration. It is not authorised by the Prudential Regulation Authority or regulated by the Financial Conduct Authority, it is not on the Financial Services Register, and it does not provide insurance. Prices shown are calculated from published UK death rates for demonstration purposes only and are not offers of cover.</p>
+</div></footer>
+<script src="js/guard.js"></script><script src="js/onboarding.js"></script><script src="js/documents.js"></script><script src="js/gateway.js"></script><script src="js/policy-view.js"></script><script src="js/onboard.js"></script>
+</body>
+</html>

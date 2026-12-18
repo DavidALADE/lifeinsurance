@@ -71,7 +71,7 @@ table.examples th{background:#eef5f2}
 fieldset{border:0;padding:0;margin:0}
 legend{padding:0}
 legend h2{margin-bottom:.6rem}
-input[type=text],input[type=email],textarea{font:inherit;padding:.65rem .8rem;border:1.5px solid #c9c2b4;border-radius:8px;width:100%;max-width:420px;background:#fff}
+input[type=text],input[type=email],input[type=password],textarea{font:inherit;padding:.65rem .8rem;border:1.5px solid #c9c2b4;border-radius:8px;width:100%;max-width:420px;background:#fff}
 textarea{max-width:100%}
 input.short{max-width:160px}
 select{max-width:100%}
@@ -105,3 +105,14 @@ dl.review dd{margin:0;font-weight:600}
 .demo-box .actions{margin-top:.8rem}
 @media (max-width:820px){.apply-layout{grid-template-columns:1fr}#quote-box{order:-1}dl.review{grid-template-columns:1fr}dl.review dd{margin-bottom:.5rem}}
 @media (max-width:820px){.grid3,.quote-layout{grid-template-columns:1fr}.hero h1{font-size:2rem}nav.main a:not(.btn){display:none}.price-box{position:static}}
+/* Section 4: onboarding and "Your policy" */
+.wrap.narrow{max-width:44rem}
+.btn.small{padding:.45rem .9rem;font-size:.9rem}
+.doc-list{list-style:none;padding:0;margin:.6rem 0 1.2rem}
+.doc-list li{margin:.45rem 0}
+.doc-list a{display:inline-block;padding:.5rem .9rem;border:1.5px solid var(--brand);border-radius:8px;text-decoration:none}
+.policy-number{font-size:1.15rem}
+.ben{border-bottom:1px solid var(--line);padding:.6rem 0}
+.ben input.ben-share{max-width:90px}
+#trustees input{display:block;margin-bottom:.5rem}
+.policy-number strong,#policy-number{white-space:nowrap}

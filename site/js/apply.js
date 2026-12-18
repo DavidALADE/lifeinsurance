@@ -389,8 +389,16 @@
         p("This is more than our standard price of " + window.formatGBP(r.standard_monthly) + " a month because of " + r.reasons.join(", ") + ".");
         p("If your health changes, you can ask us to look at your price again.", "muted");
       } else p("That's the price you were quoted.");
-      p("Your offer is valid for 30 days. Setting up your policy online (Direct Debit, documents and choosing who receives the money) opens soon.", "note");
-      try { sessionStorage.setItem("larkfield_offer", JSON.stringify({ id: r.id, monthly: r.monthly, outcome: r.outcome, sum: quote.sum, term: quote.term })); } catch (e) { /* ignore */ }
+      var smoker = document.querySelector("input[name=smoker]:checked").value === "yes";
+      try {
+        sessionStorage.setItem("larkfield_offer", JSON.stringify({ id: r.id, monthly: r.monthly, standard_monthly: r.standard_monthly,
+          outcome: r.outcome, sum: quote.sum, term: quote.term, smoker: smoker, age_next_birthday: quote.age_next_birthday,
+          basis: rb.basis.id, decided_at: new Date().toISOString() }));
+      } catch (e) { /* ignore */ }
+      p("Your offer is valid for 30 days. Setting up your policy takes about five minutes: we'll confirm your identity, set up your Direct Debit and give you your documents.");
+      var go = el("p", { "class": "actions" });
+      go.appendChild(el("a", { "class": "btn", href: "onboard.html", id: "accept-offer" }, "Accept and set up your policy"));
+      out.appendChild(go);
     } else if (r.outcome === "postpone") {
       out.appendChild(el("h2", { "class": "outcome-head" }, "We can't offer cover at the moment"));
       p("We're sorry. Because of " + r.reasons.join(", ") + ", we need to wait before we can make a decision. This is a postponement, not a refusal.");
@@ -456,6 +464,10 @@
       if (!$("decl-gp").checked) p.push("Confirm that we may ask your GP for a report.");
       if (!$("decl-demo").checked) p.push("Confirm that you understand this is a demonstration.");
       if (p.length) { showErrors(p); return; }
+      try {
+        sessionStorage.setItem("larkfield_applicant", JSON.stringify({ first_name: $("first-name").value.trim(),
+          last_name: $("last-name").value.trim(), email: $("email").value.trim(), postcode: $("postcode").value.trim() }));
+      } catch (e) { /* ignore */ }
       decide();
     });
   }

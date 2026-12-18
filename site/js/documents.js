@@ -1,0 +1,113 @@
+// Larkfield Life policy documents (build plan section 4): the policy schedule, key facts, the demands-and-needs
+// statement and the cancellation notice. Every figure comes from the policy record, so the documents always match
+// the decision record. Shared by the website and the gateway (which keeps a fingerprint of each document).
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./onboarding.js"));
+  else root.LarkfieldDocuments = factory(root.LarkfieldOnboarding);
+})(typeof self !== "undefined" ? self : this, function (O) {
+  "use strict";
+
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function longDate(s) { var p = s.split("-").map(Number); return p[2] + " " + MONTHS[p[1] - 1] + " " + p[0]; }
+  function gbp(n) { return "£" + n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function whole(n) { return "£" + n.toLocaleString("en-GB"); }
+  function ordinal(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+
+  var DEMO = "Demonstration only. Larkfield Life is a fictional company, not an authorised insurer. This document gives no real cover.";
+
+  function schedule(r) {
+    var h = r.holder, rows = [
+      ["Policy number", r.policy_number], ["Policyholder and life insured", h.first_name + " " + h.last_name],
+      ["Date of birth", longDate(h.date_of_birth)], ["Address", (h.address_line ? h.address_line + ", " : "") + h.postcode],
+      ["Product", r.product], ["Amount of cover", whole(r.sum_assured) + ", level (it stays the same throughout)"],
+      ["Start date", longDate(r.start_date)], ["End date", longDate(r.end_date) + " (cover ends at midnight)"],
+      ["Policy term", r.term_years + " years"], ["Smoker status", r.smoker ? "Smoker" : "Non-smoker"],
+      ["Monthly premium", gbp(r.monthly_premium) + ", fixed for the whole term"],
+      ["Payment", "Monthly by Direct Debit from " + r.direct_debit.bank + " account ending " + r.direct_debit.account_ending +
+        ", on the " + ordinal(r.direct_debit.payment_day) + " of each month. First payment " + longDate(r.direct_debit.first_collection) + "."],
+      ["Cancellation period", "You can cancel for a full refund until " + longDate(r.cancellation_window_ends) + "."],
+      ["Held in trust", r.trust ? "Yes, see below" : "No"],
+    ];
+    var sections = [{ rows: rows }];
+    if (r.underwriting_outcome === "rate_up") {
+      sections.push({ heading: "Your premium", paras: ["Your premium is higher than our standard premium of " + gbp(r.standard_monthly) +
+        " a month because of the health and lifestyle answers in your application. Your application reference is " + r.underwriting_id + "."] });
+    }
+    sections.push({ heading: "What we pay", paras: ["If the life insured dies before the end date, we pay " + whole(r.sum_assured) +
+      (r.trust ? " to the trustees." : " to the policyholder's estate.") + " We pay nothing if the life insured is alive at the end date. The policy has no cash value at any time."] });
+    if (r.trust) {
+      sections.push({ heading: "Trust", paras: ["This policy is held in a discretionary trust. The trustees are " + h.first_name + " " + h.last_name +
+        " and " + r.trust.trustees.join(", ") + ". The beneficiaries you named, as a guide to the trustees, are:"],
+        rows: r.trust.beneficiaries.map(function (b) { return [b.name + " (" + b.relationship + ")", b.share + "%"]; }) });
+    }
+    sections.push({ heading: "Your application", paras: ["This policy is based on the answers you gave in your application. If any were not true and complete, a claim may not be paid in full, or at all. Please tell us if you think anything you told us was wrong."] });
+    return { key: "schedule", title: "Policy schedule", sections: sections };
+  }
+
+  function keyFacts(r) {
+    return { key: "key_facts", title: "Key facts: level term life insurance", sections: [
+      { heading: "Its aims", paras: ["To pay a fixed lump sum of " + whole(r.sum_assured) + " if you die during the " + r.term_years + "-year term."] },
+      { heading: "Your commitment", paras: ["To pay " + gbp(r.monthly_premium) + " every month by Direct Debit until the end date, " + longDate(r.end_date) + ", or until a claim is paid.",
+        "To have told us everything we asked about truthfully and completely."] },
+      { heading: "Risks", paras: [
+        "If you miss two monthly payments in a row, your cover stops and you get nothing back.",
+        "The policy has no cash value. If you are alive at the end date, we pay nothing.",
+        "The amount of cover does not rise with inflation, so it will buy less in future.",
+        "If you did not answer our questions truthfully and completely, a claim may not be paid in full, or at all."] },
+      { heading: "Questions and answers", rows: [
+        ["Can I change my cover?", "You can reduce the amount of cover or shorten the term at any time. Your premium is worked out again. To increase it, you would need to apply again."],
+        ["Is the premium guaranteed?", "Yes. It stays at " + gbp(r.monthly_premium) + " a month for the whole term."],
+        ["What about tax?", "Life cover paid out may count towards the value of your estate for Inheritance Tax. Putting the policy in trust can mean it does not, and can make the payment faster. You may want to take advice."],
+        ["Can I cancel?", "Yes. You can cancel for a full refund within 30 days, until " + longDate(r.cancellation_window_ends) + ". After that you can stop at any time, but you will not get any money back."],
+        ["How do I claim?", "Whoever deals with the estate, or the trustees, can claim online or by phone. We will need a death certificate."]] },
+      { heading: "If you have a complaint", paras: ["Tell us and we'll try to put things right. If you're not happy with our response, a real insurer's customers could go to the Financial Ombudsman Service. Larkfield Life is fictional and is not covered by the Ombudsman or the Financial Services Compensation Scheme."] }]};
+  }
+
+  function needs(r) {
+    var d = O.demandsNeeds(r.needs, r.sum_assured, r.term_years);
+    return { key: "demands_needs", title: "Statement of your demands and needs", sections: [
+      { paras: ["We have not given you advice or a personal recommendation. This statement records what you told us and whether this policy meets it."] },
+      { heading: "What you told us", paras: d.lines },
+      { heading: "Our conclusion", paras: [d.conclusion].concat(d.notes) },
+      { heading: "What you are buying", paras: [whole(r.sum_assured) + " of level term life cover for " + r.term_years + " years, for " + gbp(r.monthly_premium) + " a month."] }]};
+  }
+
+  function cancellation(r) {
+    return { key: "cancellation", title: "Your right to cancel", sections: [
+      { paras: ["You can cancel this policy for any reason within 30 days of the start date, which means until " + longDate(r.cancellation_window_ends) +
+        ". If you do, we refund every premium you have paid and the policy ends as if it had never started."] },
+      { heading: "How to cancel", paras: ["Sign in to your policy online with your policy number, " + r.policy_number + ", and your passcode, or write to us. In this demonstration, cancelling online is not open yet."] },
+      { heading: "After 30 days", paras: ["You can stop your policy at any time, but you will not get any premiums back and your cover ends."] },
+      { heading: "Direct Debit Guarantee", paras: ["Your Direct Debit is protected by the Direct Debit Guarantee. We will tell you at least 10 working days before we change the amount, date or frequency of a payment. If a payment is taken in error, you're entitled to a full and immediate refund from your bank. You can cancel a Direct Debit at any time by contacting your bank. (In this demonstration no payments are ever taken.)"] }]};
+  }
+
+  function all(record) { return [schedule(record), keyFacts(record), needs(record), cancellation(record)]; }
+
+  // A whole, printable web page for one document, with nothing loaded from elsewhere.
+  function toHtml(doc, r) {
+    var out = ["<!DOCTYPE html><html lang=\"en-GB\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "<title>" + esc(doc.title + " | " + r.policy_number + " | Larkfield Life") + "</title>",
+      "<style>body{font:16px/1.5 system-ui,sans-serif;color:#1d2b27;max-width:46rem;margin:2rem auto;padding:0 1rem}h1{color:#2f5d50}",
+      ".demo{background:#fff4d6;border:1px solid #e8b04a;padding:.6rem .8rem;font-size:.9rem}table{border-collapse:collapse;width:100%}",
+      "th,td{text-align:left;vertical-align:top;padding:.4rem .5rem;border-bottom:1px solid #d9e1dd}th{width:38%;font-weight:600}",
+      ".foot{color:#5b6b66;font-size:.85rem;margin-top:2rem}</style></head><body>",
+      "<p class=\"demo\">" + esc(DEMO) + "</p>", "<p><strong>Larkfield Life</strong></p>", "<h1>" + esc(doc.title) + "</h1>",
+      "<p>Policy number " + esc(r.policy_number) + " &middot; " + esc(r.holder.first_name + " " + r.holder.last_name) + "</p>"];
+    doc.sections.forEach(function (s) {
+      if (s.heading) out.push("<h2>" + esc(s.heading) + "</h2>");
+      (s.paras || []).forEach(function (p) { out.push("<p>" + esc(p) + "</p>"); });
+      if (s.rows) {
+        out.push("<table>");
+        s.rows.forEach(function (row) { out.push("<tr><th scope=\"row\">" + esc(row[0]) + "</th><td>" + esc(row[1]) + "</td></tr>"); });
+        out.push("</table>");
+      }
+    });
+    out.push("<p class=\"foot\">Issued " + esc(longDate(r.start_date)) + ". Generated from the policy record (onboarding version " + esc(r.onboarding_version) + ").</p></body></html>");
+    return out.join("\n");
+  }
+
+  return { all: all, toHtml: toHtml, longDate: longDate, gbp: gbp };
+});

@@ -27,10 +27,12 @@ A Cloudflare Worker between the Larkfield Life website and Workers AI (build pla
 | `GET /api/underwriting/:id` | The customer's view. It moves on as the simulated GP report arrives (20 seconds) and a labelled simulated reviewer signs (45 seconds). |
 | `GET`/`POST /api/underwriting/:id/review` | Lets the visitor play the reviewer: agree with the manual, or overrule it. |
 | `GET /api/underwriting/:id/record`, `.../replay` | Returns the full decision record (no names or contact details), and reruns the manual on it. |
+| `POST /api/onboard` | Section 4: turns an offer into a policy. The price comes from the underwriting record, never the browser. Runs the simulated identity and sanctions check, accepts only the demo bank details, and issues the policy and its four documents behind the visitor's passcode. One policy per offer; offers last 30 days. |
+| `GET /api/onboarding/:id/record` | The onboarding record, by onboarding id or policy number: checks, dates, premium and each document's SHA-256 fingerprint. No names, contact or bank details. |
 
 ## Shared with the website
 
-`site/js/underwriting.js` (the manual), `site/js/rating.js` (prices), `site/js/health-reading.js` (the rules reading) and `site/js/guard.js` (real-data refusal) are each one file, used by both the website and the gateway. The repository's Python tests check the manual and the prices against the engine.
+`site/js/underwriting.js` (the manual), `site/js/rating.js` (prices), `site/js/onboarding.js` (onboarding rules), `site/js/documents.js` (policy documents), `site/js/health-reading.js` (the rules reading) and `site/js/guard.js` (real-data refusal) are each one file, used by both the website and the gateway. The repository's Python tests check the manual, the prices and the policy dates against the engine.
 
 ## Run the tests
 
