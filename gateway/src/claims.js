@@ -110,7 +110,9 @@ export async function submit(db, now, body) {
   if (dod > addDays(record.end_date, 366)) return [400, { error: "In this demonstration the date of death can be up to a year after the policy ends." }];
 
   const uw = await db.prepare("SELECT quote, answers, final FROM underwriting WHERE id = ?").bind(record.underwriting_id).first();
-  if (!uw) return [409, { error: "We can't find the application for this policy." }];
+  // Only a policy onboarding issued can be claimed on (a stored record alone proves nothing about its cover).
+  const issued = await db.prepare("SELECT 1 AS ok FROM onboarding WHERE policy_number = ? AND issued = 1").bind(number).first();
+  if (!uw || !issued) return [409, { error: "We can't find the application for this policy." }];
   const quote = JSON.parse(uw.quote), declared = JSON.parse(uw.answers), uwFinal = JSON.parse(uw.final || "{}");
   const dd = record.direct_debit;
   // The policy's status on the date of death: a policy that lapsed or was cancelled later (not within the 30 days,

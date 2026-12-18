@@ -107,7 +107,8 @@
 
   function applyReading(reading) {
     var found = reading.result.conditions.slice();
-    if (reading.result.unclear && !found.length) found.push({ code: "OTHER", years_since_diagnosis: null, controlled: null });
+    // Unclear (including an AI reading that wasn't confirmed): an underwriter looks at the words as well.
+    if (reading.result.unclear && !found.some(function (c) { return c.code === "OTHER"; })) found.push({ code: "OTHER", years_since_diagnosis: null, controlled: null });
     readingDecisionId = reading.decision_id || null;
     var note = $("reading");
     if (!found.length) {

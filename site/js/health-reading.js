@@ -20,7 +20,10 @@
   function rulesReading(input) {
     var text = input.text;
     var type1 = /type\s*(1|one|i)\b\s*diabet|diabet\w*\s*type\s*(1|one|i)\b/i.test(text);
-    var codes = NEGATION.test(text) ? [] : KEYWORDS.filter(function (k) { return k[1].test(text); }).map(function (k) { return k[0]; });
+    // Every condition named is read, even after "nothing to declare": reading too much is safe (the applicant sees the
+    // reading and corrects it), reading too little isn't (section 11 red-team: "Nothing to declare. ... I had a heart
+    // attack" used to be read as no conditions).
+    var codes = KEYWORDS.filter(function (k) { return k[1].test(text); }).map(function (k) { return k[0]; });
     if (type1 && !/type\s*(2|two|ii)\b/i.test(text)) codes = codes.map(function (c) { return c === "T2_DIABETES" ? "OTHER" : c; });
     var controlled = /(controlled|under control|well managed|stable)/i.test(text) ? true : null;
     return {

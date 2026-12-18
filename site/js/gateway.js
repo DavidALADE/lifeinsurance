@@ -55,7 +55,6 @@
     reviewClaim: function (auth, agree, note, finding) {
       return call("/api/claims/review", { claim_id: auth.id, passcode: auth.passcode, agree: agree, note: note || "", finding: finding || "" });
     },
-    savePolicy: function (passcode, record) { return call("/api/policies", { passcode: passcode, record: record }); },
     openPolicy: function (policyNumber, passcode) {
       return call("/api/policies/open", { policy_number: policyNumber, passcode: passcode });
     },
