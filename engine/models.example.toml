@@ -1,0 +1,25 @@
+# Which AI model serves which agent. Copy to models.toml and pass with --models.
+# With no file, every agent uses its published rules and no model is called.
+#
+# Decided 18 Dec 2026: the checking agents (risk and compliance, internal audit)
+# run on an open-weights model from a different vendor than the working agents,
+# so anyone can download the same pinned weights and re-run every check.
+# The company refuses to start if both lines share a vendor.
+
+[first_line]            # agents that do the work
+provider = "anthropic"  # pip install ".[anthropic]", then `ant auth login` or set ANTHROPIC_API_KEY
+model = "claude-opus-5-5"
+effort = "medium"
+
+[second_line]           # agents that check the work
+provider = "openai_compatible"
+vendor = "open-weights"
+model = "qwen3:8b"      # pin an exact tag; any open-weights model served with an OpenAI-style API works
+base_url = "http://localhost:11434/v1"   # e.g. Ollama; vLLM and llama.cpp server work too
+api_key_env = ""
+
+# [overrides]
+# customer_service = { provider = "rules" }
+
+[recording]
+cassette = "runs/cassette.jsonl"   # every live answer is saved here so others can replay the run

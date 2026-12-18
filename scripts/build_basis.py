@@ -3,9 +3,9 @@
 The website must quote exactly what the simulated company's Pricing agent
 would charge. So the price is not recalculated from a copy of the numbers:
 this script reads the basis and the ONS life table straight from the engine
-(github.com/DavidALADE/Claud_works) and writes site/data/rating-basis.json.
+(engine/ in this repository) and writes site/data/rating-basis.json.
 
-Usage: PYTHONPATH=/path/to/Claud_works python scripts/build_basis.py
+Usage: PYTHONPATH=engine python scripts/build_basis.py
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def build() -> dict:
     return {
         "basis": dict(basis),
         "source": "ONS national life tables, England, 2023 to 2025 (Open Government Licence v3.0)",
-        "engine": "https://github.com/DavidALADE/Claud_works/blob/main/insurer/agents/pricing.py",
+        "engine": "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/pricing.py",
         "qx_male": [table["M"][a] for a in ages],
         "qx_female": [table["F"][a] for a in ages],
         "min_monthly_premium": 5.00,

@@ -11,7 +11,7 @@
   "study": "insurer/agents/standard_lives.py (60,000 applicants shaped like FCA Financial Lives 2024 life-cover holders, seed 42)"
  },
  "source": "ONS national life tables, England, 2023 to 2025 (Open Government Licence v3.0)",
- "engine": "https://github.com/DavidALADE/Claud_works/blob/main/insurer/agents/pricing.py",
+ "engine": "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/pricing.py",
  "qx_male": [
   0.004685,
   0.000244,

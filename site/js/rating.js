@@ -1,6 +1,6 @@
 // Larkfield Life rating engine for the website.
 // A line-for-line port of insurer/agents/pricing.py in the simulation engine
-// (github.com/DavidALADE/Claud_works). tests/test_rating_matches_engine.py
+// (engine/ in this repository). tests/test_rating_matches_engine.py
 // checks the two agree to the penny across ages, terms and cover amounts.
 (function (root) {
   "use strict";
@@ -37,6 +37,12 @@
     return Math.max(Math.round(annual / 12 * 100) / 100, rb.min_monthly_premium);
   }
 
+  // Price for a case rated by underwriting: the same formula with the manual's multiplier.
+  function ratedMonthlyPremium(rb, ageNextBirthday, term, sumAssured, smoker, multiplier) {
+    var annual = annualPremium(rb, ageNextBirthday, term, sumAssured, multiplier, smoker);
+    return Math.max(Math.round(annual / 12 * 100) / 100, rb.min_monthly_premium);
+  }
+
   function ageLastBirthday(dob, today) {
     var age = today.getFullYear() - dob.getFullYear();
     var m = today.getMonth() - dob.getMonth();
@@ -60,6 +66,7 @@
   }
 
   var api = { mortality: mortality, annualPremium: annualPremium, monthlyPremium: monthlyPremium,
+              ratedMonthlyPremium: ratedMonthlyPremium,
               ageLastBirthday: ageLastBirthday, eligibility: eligibility };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LarkfieldRating = api;

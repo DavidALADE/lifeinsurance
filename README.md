@@ -4,15 +4,16 @@
 
 Live at https://lifeinsurance.davidalade.com
 
-Larkfield Life looks and behaves like any UK life insurer: you can read about its level term life cover and get a price. Behind it, the company is run by AI agents, with people in the loop only where we deliberately keep them. That operation, its rules and its open data live in the simulation engine, [DavidALADE/Claud_works](https://github.com/DavidALADE/Claud_works).
+Larkfield Life looks and behaves like any UK life insurer: you can read about its level term life cover and get a price. Behind it, the company is run by AI agents, with people in the loop only where we deliberately keep them. That operation, its rules and its open data live in the simulation engine in [`engine/`](engine/README.md).
 
 ## What's here
 
 | Path | What it is |
 | --- | --- |
 | `site/` | The customer website: plain HTML, CSS and JavaScript, no build step |
-| `site/data/rating-basis.json` | The signed rating basis, exported from the engine (ONS life tables, England, 2023 to 2025, priced for people who buy cover; see the engine's docs/pricing-study.md) |
+| `site/data/rating-basis.json` | The signed rating basis, exported from the engine (ONS life tables, England, 2023 to 2025, priced for people who buy cover; see [engine/docs/pricing-study.md](engine/docs/pricing-study.md)) |
 | `site/js/rating.js` | The price calculation, a direct port of the engine's Pricing agent |
+| `engine/` | The simulated company: thirteen AI agents, open data, the signed rating basis, the underwriting manual and the decision ledger. See [engine/README.md](engine/README.md) |
 | `scripts/build_basis.py` | Re-exports the rating basis from the engine |
 | `tests/` | Checks that every website price equals the engine's price to the penny |
 | `gateway/` | The live AI gateway: a Cloudflare Worker running open-weights models (Gemma 4 for staff, Qwen 3 for checkers) within the free allowance, with caps, recordings and a rules fallback. See [gateway/README.md](gateway/README.md) |
@@ -24,11 +25,11 @@ Larkfield Life looks and behaves like any UK life insurer: you can read about it
 python -m http.server -d site 8000      # then open http://localhost:8000
 ```
 
-To run the tests you need Python 3.11+, Node.js and a copy of the engine:
+To run the tests you need Python 3.11+ (standard library only) and Node.js:
 
 ```
-git clone https://github.com/DavidALADE/Claud_works engine
-PYTHONPATH=engine:. python -m pytest tests
+(cd engine && python -m pytest)          # the simulated company
+PYTHONPATH=engine:. python -m pytest tests   # website prices and underwriting equal the engine's
 ```
 
 ## Licence

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI life insurer sandbox</title>
+<style>
+  :root { --ink:#1d1d1b; --quiet:#6b6b66; --line:#d8d6cf; --accent:#2f6fde; --bg:#fbfaf7; }
+  body { font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 28px 0 8px; }
+  .note { background: #fff4d6; border: 1px solid #ecd48a; padding: 10px 14px; border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; }
+  label { display: block; font-size: 13px; color: var(--quiet); }
+  input, select { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  input[type=checkbox] { width: auto; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; margin: 8px 8px 0 0; }
+  button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-top: 12px; }
+  .status { font-weight: 600; } .who { font-weight: 600; } .quiet { color: var(--quiet); font-size: 13px; }
+  ol { padding-left: 20px; } code { font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI-run life insurer: public sandbox</h1>
+  <p>A simulated UK life insurance company where AI agents do the work: taking applications, underwriting, pricing, onboarding, claims, investments and reporting. Every step is written to a tamper-evident ledger that anyone can check.</p>
+  <p class="quiet">Some decisions must be signed off by a named person (for example a large sum assured, or turning someone down on health grounds). Here <b>you</b> play that person, or you let the <b>default simulated reviewer</b> sign as the agent proposed. Nobody else needs to be online. Simulated sign-offs are labelled as simulated in the ledger, never as a real person.</p>
+  <p class="note" id="disclaimer">Simulation only. Do not enter real health information.</p>
+  <p class="quiet" id="boot" hidden></p>
+
+  <h2>The company's AI staff</h2>
+  <p class="quiet">Thirteen AI agents run the company. Each one answers to a named senior role, as UK rules require for a real insurer. To watch them work: apply as a person in step 1 and see each agent's reasoning for your case, or run a whole year in step 3 and see what every agent decided.</p>
+  <div id="staff"></div>
+
+  <h2>1. Apply as a fictional person</h2>
+  <div class="grid">
+    <div><label>First name<input id="first_name" value="Alex"></label></div>
+    <div><label>Last name<input id="last_name" value="Example"></label></div>
+    <div><label>Date of birth<input id="date_of_birth" type="date" value="1990-05-17"></label></div>
+    <div><label>Occupation class<select id="occupation_class"><option value="1">1 Office</option><option value="2">2 Light manual</option><option value="3">3 Heavy manual</option><option value="4">4 Hazardous</option></select></label></div>
+    <div><label>Cover amount (£)<input id="sum_assured" type="number" value="250000"></label></div>
+    <div><label>Term (years)<input id="term_years" type="number" value="25"></label></div>
+    <div><label>Height (cm)<input id="height_cm" type="number" value="175"></label></div>
+    <div><label>Weight (kg)<input id="weight_kg" type="number" value="75"></label></div>
+    <div><label>Alcohol units a week<input id="units_alcohol_per_week" type="number" value="8"></label></div>
+    <div><label>Condition (optional)<select id="condition"><option value="">None</option></select></label></div>
+    <div><label>Years since diagnosis<input id="years" type="number" value="3"></label></div>
+    <div><label><input id="controlled" type="checkbox" checked> Condition controlled</label>
+         <label><input id="smoker" type="checkbox"> Smoker</label>
+         <label><input id="family" type="checkbox"> Family history of early heart disease</label></div>
+  </div>
+  <button id="apply">Get a decision</button>
+  <button class="secondary" id="random">Random synthetic applicant</button>
+  <div id="result"></div>
+
+  <h2>2. Play the human reviewer</h2>
+  <p class="quiet">Cases the agents may not decide alone wait here. Sign as the named role yourself, or let the default simulated reviewer sign as the agent proposed.</p>
+  <button class="secondary" id="refresh">Refresh queue</button>
+  <button class="secondary" id="simall">Simulated reviewer signs everything waiting</button>
+  <div id="reviews"></div>
+
+  <h2>3. Run the whole company</h2>
+  <p class="quiet">Trade month by month with synthetic customers, real Bank of England interest rates and ONS death rates: new business, premiums, complaints, deaths and claims, investments, solvency, regulatory returns and internal audit. At the end the run is marked against the project's phase gates. Simulated reviewers sign every gate. The same inputs always give the same figures, so anyone can re-run it and compare.</p>
+  <div class="grid">
+    <div><label>Years (1 to 3)<input id="co_years" type="number" value="1" min="1" max="3"></label></div>
+    <div><label>Applicants a month (1 to 50)<input id="co_per" type="number" value="30" min="1" max="50"></label></div>
+    <div><label>Seed (any whole number)<input id="co_seed" type="number" value="1"></label></div>
+    <div><label>Death-rate multiplier (to see claims)<input id="co_scale" type="number" value="1" step="0.5" min="0.1" max="100"></label></div>
+  </div>
+  <button id="co_run">Run the company</button>
+  <div id="company"></div>
+
+  <h2>4. Check the ledger</h2>
+  <p class="quiet">Download a ledger and check it yourself with <code>python -m insurer verify ledger.jsonl</code> from the <a id="srclink" href="https://github.com/DavidALADE/lifeinsurance/tree/main/engine">source code</a>.</p>
+  <button class="secondary" id="verify">Verify the hash chain</button>
+  <button class="secondary" id="download">Download this sandbox's ledger</button>
+  <div id="verified" class="card" hidden></div>
+  <p class="quiet" id="build"></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+async function api(method, path, body) {
+  if (window.insurerReady) {   // public website: the company runs inside this browser
+    await window.insurerReady;
+    const r = JSON.parse(await window.insurerBrowser(method, path, body ? JSON.stringify(body) : ""));
+    if (r.status >= 400) throw new Error(r.payload.error || `error ${r.status}`);
+    return r.payload;
+  }
+  const r = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+function showCase(c, target) {
+  const box = el("div", undefined, "card");
+  box.append(el("div", `Case ${c.case_id}: ${c.status.replace("_", " ")}`, "status"));
+  if (c.gate) box.append(el("p", `Waiting for: ${c.gate.signer_role}. ${c.gate.why}.`));
+  const ol = el("ol");
+  for (const s of c.explanation) {
+    const li = el("li"); li.append(el("span", s.who + ": ", "who"), el("span", s.said.join(" ")));
+    if (s.version) li.append(el("span", ` (v${s.version})`, "quiet"));
+    ol.append(li);
+  }
+  box.append(ol);
+  if (c.status === "quoted") {
+    const b = el("button", "Accept quote"); b.addEventListener("click", async () => { try { showCase(await api("POST", `/api/cases/${c.case_id}/accept`), target); } catch (e) { alert(e.message); } });
+    box.append(b);
+  }
+  const rp = el("button", "Replay this case", "secondary");
+  rp.addEventListener("click", async () => {
+    const r = await api("GET", `/api/cases/${c.case_id}/replay`);
+    box.append(el("p", r.match ? `Replay matched on all ${r.steps_compared} automated steps.` : `Replay differed: ${JSON.stringify(r.differences)}`, "quiet"));
+  });
+  box.append(rp);
+  target.replaceChildren(box);
+}
+function application() {
+  const cond = $("condition").value;
+  return {
+    applicant: { first_name: $("first_name").value, last_name: $("last_name").value, date_of_birth: $("date_of_birth").value, occupation_class: $("occupation_class").value },
+    cover: { sum_assured: $("sum_assured").value, term_years: $("term_years").value },
+    health: { height_cm: $("height_cm").value, weight_kg: $("weight_kg").value, smoker: $("smoker").checked,
+              units_alcohol_per_week: $("units_alcohol_per_week").value, family_history_early_heart_disease: $("family").checked,
+              conditions: cond ? [{ code: cond, years_since_diagnosis: $("years").value, controlled: $("controlled").checked }] : [] },
+  };
+}
+async function loadReviews() {
+  const list = await api("GET", "/api/reviews");
+  const wrap = $("reviews"); wrap.replaceChildren();
+  if (!list.length) wrap.append(el("p", "Nothing waiting.", "quiet"));
+  for (const r of list) {
+    const box = el("div", undefined, "card");
+    box.append(el("div", `Case ${r.case_id}: ${r.gate}`, "status"), el("p", `Needs: ${r.signer_role}. ${r.why}. Sum assured £${r.sum_assured.toLocaleString()}.`));
+    if (r.underwriting) box.append(el("p", `Agent proposed: ${r.underwriting.outcome}, rating x${r.underwriting.rating_multiplier}`, "quiet"));
+    const name = el("input"); name.placeholder = "Your name";
+    const role = el("input"); role.value = r.signer_role;
+    const mult = el("input"); mult.placeholder = "Rating multiplier if you accept (1.0 to 3.0)";
+    const note = el("input"); note.placeholder = "Note";
+    for (const i of [name, role, mult, note]) { const l = el("label"); l.append(i); box.append(l); }
+    for (const [label, approve] of [["Approve", true], ["Do not approve", false]]) {
+      const b = el("button", label, approve ? "" : "secondary");
+      b.addEventListener("click", async () => {
+        try { showCase(await api("POST", `/api/reviews/${r.case_id}`, { reviewer: name.value, role: role.value, approve, note: note.value, rating_multiplier: mult.value }), $("result")); loadReviews(); }
+        catch (e) { alert(e.message); }
+      });
+      box.append(b);
+    }
+    const sim = el("button", "Let the simulated reviewer decide", "secondary");
+    sim.addEventListener("click", async () => {
+      try { showCase(await api("POST", `/api/reviews/${r.case_id}/simulated`), $("result")); loadReviews(); }
+      catch (e) { alert(e.message); }
+    });
+    box.append(sim);
+    wrap.append(box);
+  }
+}
+$("apply").addEventListener("click", async () => { try { showCase(await api("POST", "/api/applications", application()), $("result")); loadReviews(); } catch (e) { alert(e.message); } });
+$("random").addEventListener("click", async () => { try { showCase(await api("POST", "/api/applications/random", {}), $("result")); loadReviews(); } catch (e) { alert(e.message); } });
+$("refresh").addEventListener("click", loadReviews);
+$("simall").addEventListener("click", async () => {
+  try { for (const r of await api("GET", "/api/reviews")) await api("POST", `/api/reviews/${r.case_id}/simulated`); loadReviews(); }
+  catch (e) { alert(e.message); }
+});
+const pause = () => new Promise((r) => setTimeout(r, 30));
+function download(name, text) {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/x-ndjson" })); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+}
+const gbp = (x) => "£" + Math.round(x).toLocaleString("en-GB");
+function table(rows, cols) {
+  const t = el("table"), h = el("tr");
+  for (const [label] of cols) h.append(el("th", label));
+  t.append(h);
+  for (const row of rows) { const tr = el("tr"); for (const [, f] of cols) tr.append(el("td", String(f(row)))); t.append(tr); }
+  return t;
+}
+$("co_run").addEventListener("click", async () => {
+  const out = $("company");
+  out.replaceChildren(el("p", "Running the company... this takes about 10 to 30 seconds a year in a browser.", "quiet"));
+  await pause();
+  try {
+    const r = await api("POST", "/api/company/run", { years: $("co_years").value, applicants_per_month: $("co_per").value,
+                                                     seed: $("co_seed").value, mortality_scale: $("co_scale").value });
+    const s = r.summary, box = el("div", undefined, "card");
+    box.append(el("div", `${s.months} months, ${s.applications.toLocaleString()} applications`, "status"));
+    const facts = [["Outcomes for applicants", s.new_business_outcomes], ["Policies", s.policies], ["Claims", s.claims],
+                   ["Complaints", s.complaints], ["Sign-offs (all by simulated reviewers)", s.human_sign_offs]];
+    for (const [label, d] of facts) if (d && Object.keys(d).length)
+      box.append(el("p", `${label}: ` + Object.entries(d).map(([k, v]) => `${k.replaceAll("_", " ")} ${typeof v === "number" ? v.toLocaleString() : JSON.stringify(v)}`).join(", ")));
+    for (const [name, g] of Object.entries(s.gates || {}))
+      box.append(el("p", `Phase gate ${name}: ${g.passed ? "passed" : "not passed"}` + (g.failures && g.failures.length ? ` (${g.failures.length} problems, e.g. ${JSON.stringify(g.failures[0])})` : "")));
+    box.append(el("p", "What each agent did last:", "status"));
+    box.append(table(r.latest_by_agent, [["Agent", (d) => pretty(d.agent)], ["On", (d) => d.subject],
+      ["Decision and reasons", (d) => d.reasons.map(pretty).join(", ")],
+      ["Decisions in this run", (d) => (s.decisions_by_agent[d.agent] || 0).toLocaleString()]]));
+    box.append(el("p", "Month by month:", "status"));
+    box.append(table(r.monthly, [["Month", (m) => m.month], ["Policies in force", (m) => m.in_force],
+      ["Solvency ratio (own funds ÷ requirement)", (m) => m.solvency_ratio == null ? "n/a" : Math.round(m.solvency_ratio * 100).toLocaleString("en-GB") + "%"], ["Own funds", (m) => gbp(m.own_funds_gbp)],
+      ["Net cash flow", (m) => gbp(m.net_cash_flow_gbp)], ["Alerts", (m) => m.alerts], ["Audit findings", (m) => m.audit_findings]]));
+    box.append(el("p", `Ledger: ${r.ledger.entries.toLocaleString()} entries, ${r.ledger.verified ? "hash chain verified" : "VERIFY FAILED"}. Final hash ${r.ledger.head.slice(0, 16)}...`, "quiet"));
+    box.append(el("p", "Re-run it yourself and you should get the same figures (the hashes differ, because every entry is time-stamped when it is written):", "quiet"), el("code", r.command));
+    const d = el("button", "Download this run's ledger", "secondary");
+    d.addEventListener("click", async () => download(`company-seed${r.inputs.seed}.jsonl`, (await api("GET", "/api/company/ledger.jsonl")).jsonl));
+    box.append(el("br"), d);
+    out.replaceChildren(box);
+  } catch (e) { out.replaceChildren(el("p", e.message, "quiet")); }
+});
+$("download").addEventListener("click", async () => download("sandbox-ledger.jsonl", (await api("GET", "/api/ledger.jsonl")).jsonl));
+$("verify").addEventListener("click", async () => {
+  const v = await api("GET", "/api/ledger/verify");
+  $("verified").hidden = false;
+  $("verified").textContent = v.ok ? `Ledger intact: ${v.entries} entries, every hash checks out.` : `Ledger problem: ${v.error}`;
+});
+const JOBS = {
+  sales: "Checks the cover asked for fits the product and explains what it does",
+  medical_intake: "Takes the health answers and locks them in the health vault",
+  underwriting: "Decides the risk: accept, load the price, postpone or decline",
+  pricing: "Works out the monthly premium",
+  onboarding: "Issues the policy after identity and sanctions checks",
+  customer_service: "Answers customers and handles complaints",
+  claims: "Assesses death claims and pays them",
+  investment: "Invests the company's money to match what it owes",
+  actuarial: "Values what the company owes and its capital requirement",
+  finance: "Keeps the books, reinsurance and cash",
+  risk_compliance: "Watches limits and raises alerts (checking agent, separate AI vendor)",
+  regulatory_reporting: "Prepares returns for the regulator",
+  internal_audit: "Re-runs a sample of decisions to check nothing was changed (checking agent)",
+};
+const pretty = (x) => String(x).replaceAll("_", " ").toLowerCase();
+api("GET", "/api/about").then((a) => {
+  $("staff").replaceChildren(table(a.agents, [["Agent", (g) => pretty(g.name)], ["Job", (g) => JOBS[g.name] || ""],
+    ["Accountable senior role", (g) => g.owner], ["Runs on", (g) => g.implementation === "rules" ? "published rules (no AI key needed)" : g.implementation]]));
+  $("disclaimer").textContent = a.disclaimer;
+  for (const c of a.conditions) $("condition").append(el("option", c));
+});
+loadReviews();
+</script>
+</body>
+</html>

@@ -17,13 +17,90 @@
 </div></header>
 <main>
 
-<div class="page-head"><div class="wrap"><h1>Apply for cover</h1></div></div>
-<section><div class="wrap"><div class="card" style="max-width:720px">
-<h2>Online applications open soon</h2>
-<p>We're finishing our online application, where you'll answer questions about your health and lifestyle and usually get a decision the same day.</p>
-<p id="saved-quote" class="note" hidden></p>
-<p><a class="btn secondary" href="quote.html">Back to your quote</a></p>
-</div></div></section>
+<div class="page-head"><div class="wrap"><h1>Apply for cover</h1><p class="muted" id="head-note">About 10 minutes. Please use made-up details: this is a demonstration.</p></div></div>
+<section><div class="wrap apply-layout">
+
+<div id="no-quote" class="card" hidden>
+<h2>Start with a quote</h2>
+<p>To apply, first get a price for the cover you need. It takes under a minute.</p>
+<p><a class="btn" href="quote.html">Get a quote</a></p>
+</div>
+
+<form id="apply-form" class="card" novalidate hidden>
+<ol class="steps" aria-label="Application steps">
+<li data-step="1">About you</li><li data-step="2">Your health</li><li data-step="3">Check your answers</li><li data-step="4">Declaration</li>
+</ol>
+<div class="errors" id="errors" role="alert" aria-live="assertive" tabindex="-1"></div>
+
+<fieldset data-step="1">
+<legend><h2>About you</h2></legend>
+<p class="note">Please use made-up details. We refuse anything that looks like a real NHS, National Insurance, bank or card number.</p>
+<div class="field"><label class="q" for="first-name">First name</label><input type="text" id="first-name" autocomplete="off" maxlength="40"></div>
+<div class="field"><label class="q" for="last-name">Last name</label><input type="text" id="last-name" autocomplete="off" maxlength="40"></div>
+<div class="field"><label class="q" for="email">Email address</label><p class="hint">A made-up one is fine, for example sam@example.com</p><input type="email" id="email" autocomplete="off" maxlength="80"></div>
+<div class="field"><label class="q" for="postcode">Postcode</label><input type="text" id="postcode" autocomplete="off" maxlength="8" class="short"></div>
+<div class="field"><label class="q" for="occupation">What kind of work do you do?</label>
+<select id="occupation">
+<option value="">Choose one</option>
+<option value="1">Office or professional work (for example teacher, accountant, software developer, manager)</option>
+<option value="1">Sales, customer service or administration</option>
+<option value="1">Student, retired or not working</option>
+<option value="2">Caring, leisure or personal service (for example care worker, hairdresser)</option>
+<option value="3">Skilled trade (for example electrician, plumber, mechanic, chef)</option>
+<option value="3">Driving, machine operating or manual work (for example delivery driver, warehouse worker, cleaner)</option>
+<option value="4">Hazardous work (for example offshore oil and gas, roofing or scaffolding, commercial diving, mining)</option>
+</select></div>
+<p class="actions"><button class="btn" type="button" data-next>Continue</button></p>
+</fieldset>
+
+<fieldset data-step="2" hidden>
+<legend><h2>Your health and lifestyle</h2></legend>
+<div class="field"><label class="q" id="hw-label">Your height and weight</label><p class="hint">In centimetres and kilograms. 5ft 10in is about 178cm; 12 stone is about 76kg.</p>
+<div class="pair" role="group" aria-labelledby="hw-label">
+<label>Height (cm)<input type="number" id="height" inputmode="decimal" min="120" max="230"></label>
+<label>Weight (kg)<input type="number" id="weight" inputmode="decimal" min="30" max="300"></label></div></div>
+<div class="field"><label class="q">Have you smoked or used nicotine products in the last 12 months?</label><p class="hint">This includes cigarettes, vapes, patches and gum.</p>
+<div class="choice"><label><input type="radio" name="smoker" value="no">No</label><label><input type="radio" name="smoker" value="yes">Yes</label></div>
+<p class="note" id="smoker-change" hidden></p></div>
+<div class="field"><label class="q" for="units">How many units of alcohol do you drink in a typical week?</label><p class="hint">A pint of beer is about 2 to 3 units; a glass of wine about 2; a single spirit 1.</p>
+<input type="number" id="units" inputmode="numeric" min="0" max="200" class="short"></div>
+<div id="reading" class="note" role="status" hidden></div>
+<div class="field"><label class="q" id="cond-label">Have you ever been diagnosed with any of these?</label><p class="hint">Tick all that apply. Leave them all unticked if none apply.</p>
+<div id="conditions" role="group" aria-labelledby="cond-label"></div></div>
+<div class="field"><label class="q" for="other-health">Is there anything else about your health we should know?</label>
+<p class="hint">Any other condition, illness or operation, in your own words. Leave blank if there's nothing.</p>
+<textarea id="other-health" rows="3" maxlength="600"></textarea></div>
+<div class="field"><label class="q">Did a parent, brother or sister have heart disease before the age of 60?</label>
+<div class="choice"><label><input type="radio" name="family" value="no">No</label><label><input type="radio" name="family" value="yes">Yes</label></div></div>
+<p class="actions"><button class="btn secondary" type="button" data-back>Back</button> <button class="btn" type="button" data-next>Continue</button></p>
+</fieldset>
+
+<fieldset data-step="3" hidden>
+<legend><h2>Check your answers</h2></legend>
+<dl class="review" id="review"></dl>
+<p class="actions"><button class="btn secondary" type="button" data-back>Change my answers</button> <button class="btn" type="button" data-next>These are correct</button></p>
+</fieldset>
+
+<fieldset data-step="4" hidden>
+<legend><h2>Declaration</h2></legend>
+<p>Before we make a decision, please confirm:</p>
+<label class="tick"><input type="checkbox" id="decl-true"> My answers are true and complete. I understand that if they aren't, a claim may not be paid in full, or at all.</label>
+<label class="tick"><input type="checkbox" id="decl-gp"> Larkfield Life may ask my GP for a report if it needs one. In this demonstration, any GP report is simulated.</label>
+<label class="tick"><input type="checkbox" id="decl-demo"> I understand this is a demonstration, I have used made-up details, and no real cover is offered.</label>
+<p class="hint">We use your health answers only to decide whether, and at what price, we can offer cover. If we can't offer cover at our standard price, an underwriter reviews the decision before we tell you.</p>
+<p class="actions"><button class="btn secondary" type="button" data-back>Back</button> <button class="btn" type="submit" id="submit">Submit my application</button></p>
+</fieldset>
+</form>
+
+<div id="outcome" class="card" hidden aria-live="polite"></div>
+
+<aside class="price-box" id="quote-box" hidden>
+<p class="muted" style="margin:0">Your quote</p>
+<p class="price" id="quote-price"></p>
+<ul class="summary-list" id="quote-summary"></ul>
+<p class="muted" style="font-size:.85rem">Quote reference <span id="quote-ref"></span></p>
+</aside>
+</div></section>
 
 </main>
 <footer class="site"><div class="wrap">
@@ -34,6 +111,6 @@
 </div>
 <p class="legal">Larkfield Life is a fictional company created for a public demonstration. It is not authorised by the Prudential Regulation Authority or regulated by the Financial Conduct Authority, it is not on the Financial Services Register, and it does not provide insurance. Prices shown are calculated from published UK death rates for demonstration purposes only and are not offers of cover.</p>
 </div></footer>
-<script src="js/basis.js"></script><script src="js/apply.js"></script>
+<script src="js/basis.js"></script><script src="js/rating.js"></script><script src="js/underwriting.js"></script><script src="js/health-reading.js"></script><script src="js/guard.js"></script><script src="js/gateway.js"></script><script src="js/apply.js"></script>
 </body>
 </html>

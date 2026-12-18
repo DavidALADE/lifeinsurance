@@ -1,6 +1,6 @@
 """The website's prices must equal the simulated company's Pricing agent to the penny.
 
-Needs the engine on PYTHONPATH (github.com/DavidALADE/Claud_works) and Node.js.
+Needs the engine on PYTHONPATH (engine/ in this repository) and Node.js.
 """
 
 import json
@@ -37,3 +37,18 @@ def test_website_prices_match_engine():
     assert len(web) == len(cases)
     for (age, term, sa, smoker), price in zip(cases, web):
         assert abs(price - engine_monthly(age, term, sa, smoker)) < 0.011, (age, term, sa, smoker)
+
+
+def test_rated_prices_match_engine():
+    cases = [[age, term, sa, smoker, m]
+             for age in (25, 41, 57) for term in (10, 25) for sa in (100_000, 750_000)
+             for smoker in (False, True) for m in (1.25, 1.75, 2.5, 3.0)]
+    script = ("const r=require(process.argv[1]);const rb=require(process.argv[2]);"
+              "const c=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "console.log(JSON.stringify(c.map(([a,t,s,sm,m])=>r.ratedMonthlyPremium(rb,a,t,s,sm,m))))")
+    out = subprocess.run(["node", "-e", script, str(ROOT / "site" / "js" / "rating.js"),
+                          str(ROOT / "site" / "data" / "rating-basis.json")],
+                         input=json.dumps(cases), capture_output=True, text=True, check=True).stdout
+    for (age, term, sa, smoker, m), price in zip(cases, json.loads(out)):
+        engine = max(round(annual_premium(age, term, sa, m, smoker, Orchestrator().basis) / 12, 2), 5.00)
+        assert abs(price - engine) < 0.011, (age, term, sa, smoker, m)
