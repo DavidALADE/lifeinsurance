@@ -1,72 +1,82 @@
 {
- "night": 1,
- "date": "2026-12-18",
+ "night": 2,
+ "date": "2026-12-19",
  "launch": "2026-12-18",
- "simulated_month": "M2027-01",
+ "simulated_month": "M2027-02",
  "book": {
-  "synthetic_policies": 34,
-  "visitor_policies": 0,
+  "synthetic_policies": 71,
+  "visitor_policies": 2,
   "visitor_policies_skipped": 1,
-  "visitor_status": {},
-  "in_force": 34
+  "visitor_status": {
+   "in_force": 2
+  },
+  "in_force": 73
  },
- "solvency_ratio": 6.008,
- "own_funds_gbp": 4975984.26,
+ "solvency_ratio": 6.092,
+ "own_funds_gbp": 5045300.36,
  "risk_appetite_min_solvency": 1.5,
  "investments_gbp": {
-  "cash": 248984.81,
-  "gilts_short": 0.0,
-  "gilts_medium": 1275074.57,
-  "gilts_long": 3455636.88
+  "cash": 252666.91,
+  "gilts_short": 89900.21,
+  "gilts_medium": 1366483.23,
+  "gilts_long": 3344287.9
  },
  "risk": {
-  "month": "M2027-01",
-  "alerts": [],
-  "summary": "0 rule-based alert(s)."
+  "month": "M2027-02",
+  "alerts": [
+   {
+    "severity": "medium",
+    "area": "fairness:sex",
+    "finding": "Adverse underwriting outcomes 8% for sex=M vs 2% for sex=F; investigate whether the manual explains it",
+    "source": "rules"
+   }
+  ],
+  "summary": "1 rule-based alert(s)."
  },
  "audit": {
-  "month": "M2027-01",
+  "month": "M2027-02",
   "cases_replayed": 5,
   "entries_checked": 20,
   "findings": [],
   "assessment": "No exceptions found in the sample."
  },
  "summary": {
-  "months": 1,
-  "applications": 50,
+  "months": 2,
+  "applications": 100,
   "new_business_outcomes": {
-   "policy_issued": 34,
-   "withdrawn": 15,
-   "postponed": 1
+   "policy_issued": 71,
+   "withdrawn": 25,
+   "postponed": 3,
+   "declined": 1
   },
   "policies": {
-   "in_force": 34
+   "in_force": 73
   },
   "claims": {},
   "complaints": {
-   "opened": 2,
-   "upheld": 2
+   "opened": 3,
+   "upheld": 3
   },
   "human_sign_offs": {
-   "large_sum_assured": 11,
+   "large_sum_assured": 20,
    "underwriting_referral": 2,
-   "health_based_adverse_decision": 1
+   "health_based_adverse_decision": 4
   },
   "decisions_by_agent": {
-   "sales": 50,
-   "medical_intake": 50,
-   "underwriting": 50,
-   "pricing": 49,
-   "onboarding": 34,
-   "customer_service": 2,
-   "finance": 1,
-   "investment": 1,
-   "actuarial": 1,
-   "risk_compliance": 1,
-   "internal_audit": 1
+   "sales": 100,
+   "medical_intake": 100,
+   "underwriting": 100,
+   "pricing": 96,
+   "onboarding": 71,
+   "customer_service": 3,
+   "finance": 2,
+   "investment": 2,
+   "actuarial": 2,
+   "risk_compliance": 2,
+   "internal_audit": 2
   },
   "decisions_by_implementation": {
-   "rules": 240
+   "rules": 480
   },
   "basis_changes": [],
   "returns": {
@@ -74,36 +84,36 @@
    "accepted_by_regulator": 0
   },
   "last_month": {
-   "month": "M2027-01",
-   "in_force": 33,
-   "solvency_ratio": 6.008,
-   "own_funds_gbp": 4975984.26,
-   "net_cash_flow_gbp": -21316.59,
-   "investment_income_gbp": 1012.86,
-   "scr_gbp": 828234.83,
+   "month": "M2027-02",
+   "in_force": 73,
+   "solvency_ratio": 6.092,
+   "own_funds_gbp": 5045300.36,
+   "net_cash_flow_gbp": -17995.91,
+   "investment_income_gbp": 8277.5,
+   "scr_gbp": 828227.91,
    "reserves_net_gbp": 0.0,
-   "gilt_10y": 0.01635,
-   "actual_to_expected_deaths": null,
+   "gilt_10y": 0.0141,
+   "actual_to_expected_deaths": 0.0,
    "basis": "ONS-2023-25-BUY",
-   "alerts": 0,
+   "alerts": 1,
    "audit_findings": 0
   },
   "ledger": {
-   "entries": 571,
+   "entries": 1133,
    "verified": true,
-   "head": "b4d9c4462a7470b046d4db90d2fe7afe992e1b0d81073a21783ae7c633a0cf7b"
+   "head": "7cd431ba9d571d4a825aa60b68ef4a8288d858b1c507a3ca75696bc9afb73cc8"
   },
   "rates": {
    "kind": "historical",
    "start": "2016-01",
-   "end": "historical:2016-01-31"
+   "end": "historical:2016-02-29"
   },
   "gates": {
    "A": {
     "gate": "A",
     "passed": true,
-    "quotes": 49,
-    "declines_and_postponements": 1,
+    "quotes": 96,
+    "declines_and_postponements": 4,
     "claims": 0,
     "failures": [],
     "failure_count": 0
@@ -112,12 +122,12 @@
     "gate": "B",
     "passed": false,
     "status": "not_yet_assessable",
-    "months": 1,
-    "min_solvency_ratio": 6.008,
+    "months": 2,
+    "min_solvency_ratio": 5.974,
     "returns_reviewed": 0,
     "returns_accepted": 0,
     "failures": [
-     "only 0.1 simulated years; gate B needs 3",
+     "only 0.2 simulated years; gate B needs 3",
      "no returns were filed and reviewed"
     ]
    }
@@ -126,32 +136,47 @@
  "monthly": [
   {
    "month": "M2027-01",
-   "in_force": 33,
-   "solvency_ratio": 6.008,
-   "own_funds_gbp": 4975984.26,
-   "net_cash_flow_gbp": -21316.59,
-   "investment_income_gbp": 1012.86,
-   "scr_gbp": 828234.83,
+   "in_force": 35,
+   "solvency_ratio": 5.974,
+   "own_funds_gbp": 4975554.93,
+   "net_cash_flow_gbp": -21551.02,
+   "investment_income_gbp": 1012.81,
+   "scr_gbp": 832864.03,
    "reserves_net_gbp": 0.0,
    "gilt_10y": 0.01635,
    "actual_to_expected_deaths": null,
    "basis": "ONS-2023-25-BUY",
    "alerts": 0,
    "audit_findings": 0
+  },
+  {
+   "month": "M2027-02",
+   "in_force": 73,
+   "solvency_ratio": 6.092,
+   "own_funds_gbp": 5045300.36,
+   "net_cash_flow_gbp": -17995.91,
+   "investment_income_gbp": 8277.5,
+   "scr_gbp": 828227.91,
+   "reserves_net_gbp": 0.0,
+   "gilt_10y": 0.0141,
+   "actual_to_expected_deaths": 0.0,
+   "basis": "ONS-2023-25-BUY",
+   "alerts": 1,
+   "audit_findings": 0
   }
  ],
  "intake": {
   "export_ok": true,
-  "added": 1,
+  "added": 2,
   "updated": 0,
-  "kept": 1
+  "kept": 3
  },
  "ledger": {
   "verified": true,
-  "entries": 571,
-  "head_hash": "b4d9c4462a7470b046d4db90d2fe7afe992e1b0d81073a21783ae7c633a0cf7b",
+  "entries": 1133,
+  "head_hash": "7cd431ba9d571d4a825aa60b68ef4a8288d858b1c507a3ca75696bc9afb73cc8",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
- "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-18 --applicants-per-month 50",
+ "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-19 --applicants-per-month 50",
  "ok": true
 }
