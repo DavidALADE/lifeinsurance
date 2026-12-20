@@ -7,7 +7,7 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 ## 1. Pricing
 * **£30.77 a month** for a 30-year-old non-smoker, £250,000 over 25 years. Market examples: £6.50 to £15.00. Source: [pricing study](https://github.com/DavidALADE/lifeinsurance/blob/main/engine/docs/pricing-study.md), [report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/pricing.md).
 * Built only from open data: ONS life tables, FCA Financial Lives 2024, NHANES, Bank of England gilt curves.
-* Over a simulated five years: A/E deaths **0.92** on the starting basis (across three seeds 0.5 to 0.92); lowest solvency **243%** against a 150% appetite (lowest of any run: 93%).
+* Over a simulated five years: A/E deaths **0.92** on the starting basis (across three seeds 0.5 to 0.92); lowest solvency **328%** against a 150% appetite (lowest of any run: 174%).
 * Limitation: no real claims experience; the gap to market is published, not fudged.
 
 ## 2. Underwriting
@@ -27,7 +27,7 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 * 0 of 1350 simulated complaints answered late.
 
 ## 5. Back office
-* Books reconcile **to within a penny**; solvency stays above 100% in every stress run (lowest 93%). [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/reserving.md).
+* Books reconcile **to within a penny**; solvency stays above 100% in every stress run (lowest 174%). [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/reserving.md).
 * Every night the company runs one more simulated month on its synthetic book plus visitors' anonymised policies, and publishes the results. [How it works](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/back-office.md).
 
 ## 5a. Collections and the money trail
@@ -51,6 +51,11 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 * **3 of 3** planted posting errors (wrong account, missed accrual, reversal posted twice) stopped the month-end close until the CFO signed.
 * Paying money out: suppliers' invoices checked against contract and budget, approval limits (£5,000 Finance manager, £25,000 CFO), a weekly payment run only to bank details on file. **80 of 80** planted supplier problems handled across three seeds (duplicates, over-contract, no contract, bank-detail fraud); nothing paid to a fraudster.
 * Limitation: simplified accounts (premiums when billed, reserves on the actuarial basis, reinsurance settled monthly, no tax yet).
+
+## 5d. Capital, cash and reinsurance
+* A capital ladder (150% plan, 130% slow sales and reinsure more, 110% recovery, 100% tell the regulator) acting on a 12-month projection, each move signed by the CFO and the board (simulated): the company acted before solvency fell below 110% in **12 of 12** stress runs across three seeds. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md#capital-cash-and-reinsurance-section-19).
+* With deaths 25% above the basis, solvency now stays at or above **174%** (it fell to 93% before). A yearly reinsurance review compares eight options on cost and capital; the Chief Actuary and the CFO sign the choice.
+* **3 of 3** planted shocks (five large claims at once, a gilt crash, a slow reinsurer) got the step the rules call for.
 
 ## 6. Controls
 * **12 of 12** planted errors caught by the automatic checks, second line and internal audit; no false alarm on a clean month. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/checkers.md).

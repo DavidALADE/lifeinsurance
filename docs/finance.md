@@ -155,6 +155,70 @@ reads the hidden list; validation compares it with what was done, and counts any
 **Checks added to the month-end close.** The amount owed to suppliers in the ledger agrees with the approved, unpaid
 invoices; the month's expenses agree with the invoices approved in the month.
 
+## Capital, cash and reinsurance (build plan section 19)
+
+The code is [`engine/insurer/capital.py`](../engine/insurer/capital.py), the Finance agent's capital rules
+[`engine/insurer/agents/capital_rules.py`](../engine/insurer/agents/capital_rules.py) and the reinsurance programme
+[`engine/insurer/reinsurance.py`](../engine/insurer/reinsurance.py). The tests are
+[`engine/tests/test_capital.py`](../engine/tests/test_capital.py).
+
+**Why.** Before this section, when deaths ran 25% above the basis, solvency fell to 93% for four months. The cause is
+the yearly mortality review: each January the basis catches up with experience, the reserves and the capital
+requirement (SCR) jump, and nothing had prepared for it. Term assurance priced with a margin carries almost no
+reserves, so a modest rise in the mortality assumption moves the SCR a lot.
+
+**The capital ladder** (own funds as a share of the SCR):
+
+| Step | Below | What happens (each step adds to the one above) | New business |
+| --- | --- | --- | --- |
+| Capital plan | 150% (appetite) | The Finance agent writes a capital plan | All |
+| Slow down | 130% | New business halved; the reinsurer takes 20 points more of every policy (up to 80%) | Half |
+| Recovery plan | 110% | New business stops; the owners are asked for capital, only what keeps the projection at 150% | None |
+| Regulator | 100% | The simulated regulator is told the same day | None |
+
+The step is the worse of where the ratio is today and where the projection says it will be within 12 months, so the
+company acts before a breach. While today's ratio is 130% or more, a projection alone takes it no further than
+"slow down". Each move is signed by the Chief Finance Officer and then the board (simulated, labelled); its actions
+happen only after the board signs. Telling the regulator is never held for a signature. The company steps back down
+after three calm months in a row: today's ratio and the whole base projection at least 20 points above the line of
+the step it is on.
+
+**The 12-month projection**, every month. Own funds move by their median monthly change over the last six ordinary
+months (months with a basis change, a treaty change, new capital or a shock are left out); the SCR grows at the
+book's median monthly growth; and at the next yearly mortality review (each January) the Actuarial agent's
+revaluation of the whole book on the band's deaths replaces today's reserves and SCR. Four bands:
+
+* **Base**: the deaths so far since the last review stand, and the rest of the year runs as the basis expects. The
+  revaluation uses the scale the review would then propose, with the credibility it will have.
+* **Deaths 25% above the basis**, fully recognised at the review.
+* **Deaths 20% below the basis**.
+* **Gilt shock**: the base band after yields jump 1.5 points (one and a half times the 1-point rate shock in the SCR).
+
+**Cash.** At least three months of expected net claims and supplier costs, plus claims agreed or waiting to be paid.
+The Investment agent (1.1.0) holds that plus 10% in cash; above the mandate's 20% (after a run of large claims) its
+proposal waits for the Chief Investment Officer.
+
+**Reinsurance.** The reinsurer's share of a policy with sum assured S, under quota share q and an optional surplus
+retention R, is 1 − (1 − q) × min(1, R / S): a policy at or below the retention is ceded at q; above it the company
+keeps only (1 − q) × R. Premiums and claims are ceded policy by policy; the reinsurer pays a 10% commission on the
+premiums it receives. Each December the Finance agent compares eight options (quota share 50%, 60%, 70%, 80%, each with
+and without a £500,000 surplus retention). The Actuarial agent values each on the whole book and under each band. The
+cost of an option is the premiums passed to the reinsurer less its commission and the claims it is expected to pay
+(at today's experience). The rule: the cheapest option whose base band stays at 150% or more and whose deaths +25% and
+gilt-shock bands stay at 110% or more for the next 12 months; the treaty in force is kept if it qualifies and costs
+within 10% of the cheapest. The Chief Actuary and then the CFO sign the choice, which covers the whole book from January.
+
+**Changing treaty.** The company pays the reinsurer its extra share of the reserves on the in-force policies, at the
+company's own valuation (or is paid back if the share falls): Dr 4120 Reinsurance: in-force transfer, Cr 1010. The
+reserves are floored at nil policy by policy, so for a young, well-priced book little or nothing moves.
+
+**Raising capital** (recovery plan only): the owners (simulated) pay in new shares: Dr 1010, Cr 3000 Share capital.
+
+**Planted shocks** (validation only): the five largest policies in force die in one month; gilt yields jump 2 points
+and stay up; the reinsurer pays three months' recoveries three months late (owed in account 1400 meanwhile, which
+counts for the company in own funds). Validation compares the step the published rules call for with what the Finance
+agent proposed, and whether cash still covered three months.
+
 ## Simplifications, stated
 
 * Premiums are recognised when billed. Unpaid premiums are carried as a receivable with a full allowance, because a
@@ -162,7 +226,9 @@ invoices; the month's expenses agree with the invoices approved in the month.
   deferred by a payment holiday are recognised when billed in instalments.
 * The technical provisions are the Actuarial agent's, net of reinsurance, on its pricing basis. They are not IFRS 17
   or Solvency UK figures; section 21 adds simplified versions of both.
-* The reinsurance treaty (illustrative 50% quota share) settles on cash each month, so no reinsurance balance is carried.
+* The reinsurance treaty (illustrative terms; 50% quota share to start, then whatever the ladder and the yearly review
+  choose) settles on cash each month, so no reinsurance balance is carried, except while a (planted) slow reinsurer owes.
+* The capital projection is a simple trend plus a revaluation at the next review, not a full model of each future month.
 * Cash is held in two places: the collections and payments account at the bank, and cash with the investment manager.
   The Investment agent manages the two together, and the simulation nets the transfers between them rather than
   making them, so either can show below nil (the bank account in the early months, while premiums are small; the

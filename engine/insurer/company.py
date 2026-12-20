@@ -80,6 +80,7 @@ class Company:
     queue: Any = None  # the team's work queue (section 15): set by the simulation, see insurer/queue.py
     books: Any = None  # the general ledger (section 17): set by the simulation, see insurer/books.py
     payables: Any = None  # suppliers and the payment run (section 18): set by the simulation, see insurer/payables.py
+    capital: Any = None  # capital ladder, cash and reinsurance (section 19): set by the simulation, see insurer/capital.py
 
     def __post_init__(self):
         self.orchestrator.today = self.start
@@ -125,6 +126,10 @@ class Company:
         """applications: [(applicant, cover, declared_health)]; accepts(case) -> bool decides
         whether the (simulated) customer takes the quote."""
         cases = []
+        if self.capital is not None and self.capital.new_business_share < 1:  # section 19: the capital ladder
+            keep = round(len(applications) * self.capital.new_business_share)
+            self.capital.turned_away += len(applications) - keep
+            applications = applications[:keep]
         for applicant, cover, health in applications:
             case = self.orchestrator.submit(applicant, cover, health)
             cases.append(case)
@@ -203,6 +208,9 @@ class Company:
                 amounts=None, lapses=None, supplier_payments=None) -> dict[str, Any]:
         """paid: True collected, False unpaid, None nothing due (a payment holiday). lapses: decided by credit
         control (section 14); without it the old two-missed-payments rule applies (no credit control run)."""
+        from .capital import ceded_shares
+        from .reinsurance import share
+        claims_paid = list(claims_paid)
         pols = self.in_force()
         cleared = set(cleared)
         # With the money trail, every policy in force at the collection is in `paid`; one restarted later in the
@@ -219,6 +227,9 @@ class Company:
             **({"arrears_cleared": sorted(cleared), "money": money} if money is not None else {}),
             **({"lapses": sorted(lapses)} if lapses is not None else {}),
             **({"supplier_payments_gbp": supplier_payments} if supplier_payments is not None else {}),
+            **({"treaty": self.capital.treaty, "ceded_shares": ceded_shares(self, pols)} if self.capital is not None else {}),
+            **({"claims_paid_shares": [share(sa, self.capital.treaty) for sa in self._paid_sa]}
+               if self.capital is not None and len(self._paid_sa) == len(claims_paid) else {}),
         })
         out = res.output
         for p in pols:
@@ -304,6 +315,8 @@ class Company:
                                 f"claim settled: £{amount:,.2f} paid, £{refund:,.2f} premiums refunded")
 
     _pending_payments: list = field(default_factory=list)
+    _pending_sa: list = field(default_factory=list)  # the sum assured behind each payment (section 19: reinsurer's share)
+    _paid_sa: list = field(default_factory=list)
 
     def _settle_or_second(self, r: Review, reviewer: str, claim_id: str, amount: float, refund: float) -> None:
         """Section 18: a claim payment over £250,000 also needs a second Claims person, when the company runs the
@@ -319,6 +332,7 @@ class Company:
     def _owe(self, amount: float, refund: float, ref: str) -> None:
         """A claim or premium refund agreed: paid in the month's payment run; owed in the ledger until then."""
         self._pending_payments.append((amount, refund))
+        self._pending_sa.append(self.claims[ref]["sum_assured"] if ref in self.claims else 0.0)
         if self.books is not None:
             self.books.post(self.today, f"Claim agreed: {ref}", [("5000", amount), ("2100", -amount)],
                             "claims", "claims", "claim", ref)
@@ -342,7 +356,8 @@ class Company:
     def invest(self, override_weights: dict[str, float] | None = None) -> dict[str, Any]:
         res = self.orchestrator.run_agent(self.month_id, "investment", inputs={
             "assets": dict(self.assets), "liability_profile": self.liability_profile(),
-            "override_weights": override_weights, "curve": self.curve})
+            "override_weights": override_weights, "curve": self.curve,
+            **({"min_cash_gbp": self.capital.liquidity_need_gbp} if self.capital is not None else {})})
         out = res.output
         before = dict(self.assets)
         for k, v in out["income_gbp"].items():
@@ -379,13 +394,15 @@ class Company:
         return change
 
     def value(self) -> dict[str, Any]:
+        from .capital import value_inputs as capital_value_inputs
         return self.orchestrator.run_agent(self.month_id, "actuarial", inputs={
             "policies": self.in_force(), "assets_gbp": sum(self.assets.values()), "assets": dict(self.assets),
             "curve": self.curve, "basis": self.orchestrator.basis,
             **({"other_liabilities_gbp": self.books.other_liabilities()} if self.books is not None else {}),
             "claims_outstanding_gbp": round(sum(c.get("amount_gbp", 0.0) for c in self.claims.values()
                                                 if c["status"] == "open"), 2),
-            "experience": {"actual_deaths": self.actual_deaths, "expected_deaths": self.expected_deaths}}).output
+            "experience": {"actual_deaths": self.actual_deaths, "expected_deaths": self.expected_deaths},
+            **(capital_value_inputs(self) if self.capital is not None else {})}).output
 
     def review_basis(self) -> dict[str, Any]:
         """Yearly: the Actuarial Agent proposes a basis from experience since the last change."""
@@ -493,6 +510,8 @@ class Company:
                 raise ReviewError("a deliberate or reckless finding needs a note giving the reasons")
         if r.gate == "large_claim_second_signature" and reviewer == p["first_signed_by"]:
             raise ReviewError("the second signature must come from a different person")
+        if r.gate == "reinsurance_choice_cfo" and reviewer == p.get("actuary_signed_by"):
+            raise ReviewError("the CFO's signature must come from a different person")
         r.status = "approved" if approve else "rejected"
         from .queue import review_closed
         review_closed(self, r, approve)
@@ -515,6 +534,12 @@ class Company:
         elif r.gate in ("invoice_exception", "invoice_over_5k", "invoice_over_25k"):
             from .payables import decide_invoice
             decide_invoice(self, r, reviewer, approve)
+        elif r.gate in ("capital_step", "capital_step_board"):
+            from .capital import decide_step
+            decide_step(self, r, reviewer, approve)
+        elif r.gate in ("reinsurance_choice", "reinsurance_choice_cfo"):
+            from .capital import decide_reinsurance
+            decide_reinsurance(self, r, reviewer, approve)
         elif r.gate == "supplier_bank_change":
             from .payables import decide_bank_change
             decide_bank_change(self, r, reviewer, approve)
@@ -545,6 +570,8 @@ class Company:
         elif r.gate == "basis_change" and approve:
             self.orchestrator.basis = dict(p["proposed_basis"])
             self.actual_deaths, self.expected_deaths = 0, 0.0  # experience restarts against the new basis
+            if self.capital is not None:
+                self.capital.flags.add("basis_change")
             self.ledger.append(case_id=r.subject_id, actor="orchestrator", actor_type="system", event="basis.changed",
                                payload={"basis": p["proposed_basis"], "signed_by": reviewer})
         elif r.gate == "regulatory_return" and approve:
@@ -577,4 +604,5 @@ class Company:
 
     def take_payments(self) -> list[tuple[float, float]]:
         out, self._pending_payments = self._pending_payments, []
+        self._paid_sa, self._pending_sa = self._pending_sa, []
         return out

@@ -76,6 +76,9 @@ CHART: dict[str, tuple[str, str, str, str]] = {
     "4030": ("Premiums not collected", "income", "Premiums",
              "Unpaid premiums taken off when a policy ends, or moved into a support plan to be billed again later."),
     "4100": ("Reinsurance premiums", "expense", "Reinsurance", "The reinsurer's share of premiums received."),
+    "4120": ("Reinsurance: in-force transfer", "expense", "Reinsurance",
+             "When the treaty changes, the reserves on the share of the in-force policies passed to (or taken back "
+             "from) the reinsurer (section 19)."),
     "4110": ("Reinsurance commission", "income", "Reinsurance",
              "What the reinsurer pays towards the company's costs (10% of the premiums ceded)."),
     "4200": ("Investment income", "income", "Investment return", "Interest earned on cash and gilts."),
@@ -215,7 +218,9 @@ class Books:
     def other_liabilities(self) -> float:
         """What the company owes besides its policies (claims and refunds agreed but unpaid, overpayments,
         suspense, suppliers, tax): the Actuarial agent takes these off its own funds."""
-        return gbp(-sum(self.balances[c] for c in ("2100", "2110", "2200", "2300", "2400", "2500")))
+        # Section 19: money the reinsurer owes (account 1400) counts for the company, as a negative amount owed.
+        return gbp(-sum(self.balances[c] for c in ("2100", "2110", "2200", "2300", "2400", "2500"))
+                   - self.balances["1400"])
 
     def own_funds(self) -> float:
         return gbp(sum(self.balances[c] for c in self.of_kind("asset"))

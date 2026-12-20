@@ -14,9 +14,12 @@ close also compares the general ledger (insurer/books.py) with every record it s
 from __future__ import annotations
 
 from .base import Agent, AgentContext
+from . import capital_rules
 
-TREATY = {"id": "ILLUSTRATIVE-QS-50", "type": "quota_share", "ceded_share": 0.50,
-          "reinsurance_commission": 0.10}
+from ..reinsurance import DEFAULT_TREATY
+
+TREATY = {"id": DEFAULT_TREATY["id"], "type": "quota_share", "ceded_share": DEFAULT_TREATY["quota_share"],
+          "reinsurance_commission": DEFAULT_TREATY["reinsurance_commission"]}  # the starting treaty (kept for old callers)
 EXPENSES = {"per_policy_month_gbp": 4.0, "acquisition_per_policy_gbp": 150.0, "fixed_month_gbp": 20_000.0}
 LAPSE_AFTER_MISSED = 2  # consecutive missed Direct Debits
 # Section 17: each check compares a general ledger figure with the record it summarises.
@@ -39,7 +42,7 @@ LEDGER_CHECKS = {
 
 class FinanceAgent(Agent):
     name = "finance"
-    version = "1.4.0"
+    version = "1.5.0"
     owner = "SMF2 Chief Finance Officer"
 
     def run(self, case, ctx: AgentContext):
@@ -50,6 +53,12 @@ class FinanceAgent(Agent):
             return self._close(ctx.inputs)
         if task == "payment_run":
             return self._payment_run(ctx.inputs)
+        if task == "capital":
+            out, reasons, gate = capital_rules.capital(ctx.inputs)
+            return self.result(out, reasons, needs_human=gate)
+        if task == "reinsurance_review":
+            out, reasons = capital_rules.reinsurance_review(ctx.inputs)
+            return self.result(out, reasons, needs_human="reinsurance_choice")
         return self._journal(ctx)
 
     def _journal(self, ctx: AgentContext):
@@ -69,10 +78,20 @@ class FinanceAgent(Agent):
                       and c["missed_before"] + 1 >= LAPSE_AFTER_MISSED]
         claims_paid = sum(inp.get("claims_paid_gbp", []))
         refunds = sum(inp.get("premium_refunds_gbp", []))
-        share = TREATY["ceded_share"]
-        ceded = premiums * share
-        commission = ceded * TREATY["reinsurance_commission"]
-        recoveries = claims_paid * share
+        treaty = inp.get("treaty") or DEFAULT_TREATY
+        shares = inp.get("ceded_shares")  # section 19: {policy_id: the reinsurer's share}, by the treaty in force
+        if shares is None:
+            ceded = premiums * treaty["quota_share"]
+            recoveries = claims_paid * treaty["quota_share"]
+        else:
+            paid_in = [(c.get("amount_gbp", c["premium_gbp"]), shares.get(c["policy_id"], treaty["quota_share"]))
+                       for c in collections if c["paid"] is True]
+            by_dd = sum(a for a, _ in paid_in)
+            avg = sum(a * s for a, s in paid_in) / by_dd if by_dd else treaty["quota_share"]
+            ceded = sum(a * s for a, s in paid_in) + (premiums - by_dd) * avg  # other premium money at the average
+            claim_shares = inp.get("claims_paid_shares") or [treaty["quota_share"]] * len(inp.get("claims_paid_gbp", []))
+            recoveries = sum(a * s for a, s in zip(inp.get("claims_paid_gbp", []), claim_shares))
+        commission = ceded * treaty["reinsurance_commission"]
         if "supplier_payments_gbp" in inp:  # section 18: what the weekly payment runs paid suppliers this month
             expenses = inp["supplier_payments_gbp"]
         else:
@@ -101,7 +120,7 @@ class FinanceAgent(Agent):
                "expenses_by_kind": {"running": EXPENSES["fixed_month_gbp"],
                                     "administration": EXPENSES["per_policy_month_gbp"] * len(collections),
                                     "acquisition": EXPENSES["acquisition_per_policy_gbp"] * inp.get("new_policies", 0)},
-               "missed_payments": missed, "lapses": lapses, "treaty": TREATY["id"],
+               "missed_payments": missed, "lapses": lapses, "treaty": treaty["id"],
                "ceded_gbp": round(ceded, 2), "premiums_basis_gbp": round(premiums, 2)}
         on_holiday = sum(c["paid"] is None for c in collections)
         reasons = [f"COLLECTED_{len(collections) - len(missed) - on_holiday}_OF_{len(collections) - on_holiday}",

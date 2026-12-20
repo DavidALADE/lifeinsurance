@@ -202,6 +202,19 @@ def cards(models: dict[str, str]) -> list[dict]:
          "human": "A Finance manager signs invoices over £5,000 and decides anything outside a contract; the CFO signs over £25,000. A Finance manager calls a supplier back on the number on file before any bank details change. A claim over £250,000 is signed by a second Claims person. All simulated and labelled.",
          "code": [REPO + "engine/insurer/agents/payables.py", REPO + "engine/insurer/payables.py", REPO + "engine/insurer/sim/suppliers.py", REPO + "docs/finance.md"],
          "tests": [REPO + "engine/tests/test_payables.py"]},
+        {"id": "capital", "name": "Capital, cash and reinsurance", "version": "finance " + AGENTS["finance"].version + ", actuarial " + AGENTS["actuarial"].version,
+         "served_by": rules, "agent": "finance",
+         "purpose": "Each month: where the company stands on the capital ladder, a 12-month solvency projection under four bands, whether cash covers three months of claims and costs, and each December a review of eight reinsurance options on cost and capital.",
+         "inputs": ["The month's valuation, revalued by the Actuarial agent on each band's deaths", "The recent trend in own funds and the growth of the capital requirement", "Every reinsurance option, valued on the whole book"],
+         "sources": ["boe", "ons_life"],
+         "assumptions": ["Ladder: 150% capital plan, 130% slow sales and reinsure more, 110% recovery plan, 100% regulator told the same day",
+                         "The projection follows the recent trend and revalues the reserves at the next yearly mortality review",
+                         "Reinsurance terms (quota share up to 80%, a £500,000 surplus retention, 10% commission) are illustrative"],
+         "limits": ["A simple projection, not a full month-by-month model of the book", "A change of treaty moves reserves at the company's own valuation; real in-force deals are negotiated",
+                    "Raising capital is a simulated payment by the owners"],
+         "human": "Every move on the ladder is signed by the Chief Finance Officer and then the board; the reinsurance choice by the Chief Actuary and then the CFO, two different people. Telling the regulator below 100% is never held for a signature. All simulated and labelled.",
+         "code": [REPO + "engine/insurer/agents/capital_rules.py", REPO + "engine/insurer/capital.py", REPO + "engine/insurer/reinsurance.py", REPO + "docs/finance.md"],
+         "tests": [REPO + "engine/tests/test_capital.py"]},
         {"id": "analytics", "name": "Company data and the monthly commentary", "version": models["staff"] + " writes, " + models["checker"] + " checks",
          "served_by": "Fixed rules build the figures; open-weights AI writes the commentary, with the rules' version as the fallback", "agent": "finance",
          "purpose": "Each night: one row of figures per simulated month, each with a published definition, checked against the books; then a short board commentary on the month.",
@@ -217,9 +230,10 @@ def cards(models: dict[str, str]) -> list[dict]:
          "purpose": "Each night, one simulated month on the whole book: reserves, the solvency ratio, investments matched to liabilities, quarterly returns and an audit sample.",
          "inputs": ["Every policy in force, synthetic and visitors' (anonymised)", "Gilt yield curves"],
          "sources": ["boe", "ons_life", "census"],
-         "assumptions": ["Risk appetite: solvency at or above 150%", "Assets held in gilts matched to the policies' cash flows"],
+         "assumptions": ["Risk appetite: solvency at or above 150%", "Assets held in gilts matched to the policies' cash flows",
+                         "Cash at least three months of claims and costs (section 19)"],
          "limits": ["Simplified capital model, not a full Solvency UK standard formula", "Fake money throughout"],
-         "human": "The Chief Actuary signs basis changes; the Chief Finance Officer signs returns; the Chief Investment Officer signs anything outside the mandate. All simulated and labelled.",
+         "human": "The Chief Actuary signs basis changes; the Chief Finance Officer signs returns; the Chief Investment Officer signs anything outside the mandate (including cash above 20% after a run of large claims). All simulated and labelled.",
          "code": [REPO + "engine/insurer/agents/actuarial.py", REPO + "engine/insurer/sim/nightly.py", REPO + "docs/back-office.md"],
          "tests": [REPO + "engine/tests/test_nightly.py", REPO + "engine/tests/test_full.py"]},
         {"id": "checkers", "name": "Independent checks", "version": models["checker"],
@@ -236,7 +250,7 @@ def cards(models: dict[str, str]) -> list[dict]:
 
 
 REPORT = {"pricing": "pricing", "underwriting": "underwriting", "health_reading": "live-ai", "onboarding": "operations",
-          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "finance": "finance", "payables": "finance", "credit_control": "credit-control", "analytics": "analytics", "back_office": "reserving",
+          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "finance": "finance", "payables": "finance", "capital": "finance", "credit_control": "credit-control", "analytics": "analytics", "back_office": "reserving",
           "checkers": "checkers"}
 
 

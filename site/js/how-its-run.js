@@ -408,6 +408,7 @@
           (h.checks_failed.length ? "<strong>" + esc(h.checks_failed.map(function (k) { return CHECK[k] || k; }).join("; ")) + "</strong>" : "All agree") + "</td><td>" + esc(CLOSE[h.close] || h.close) + "</td></tr>";
       }).join("") + "</tbody></table></div></details>";
     html += payablesHtml(f.payables);
+    html += capitalHtml(f.capital);
     html += "<p class=\"muted small\">Planted posting errors (a journal posted to the wrong account, a missed accrual, a reversal posted twice) are tested in the <a href=\"https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md\">finance validation report</a>; each one must stop the close.</p>";
     $("finance-body").className = "";
     $("finance-body").innerHTML = html;
@@ -448,6 +449,67 @@
     html += "<details><summary>Planted problems: what the suppliers' world hid and what the team did</summary><table class=\"examples\"><thead><tr><th>Problem</th><th>Planted</th><th>Handled right</th></tr></thead><tbody>" +
       Object.keys(pl.by_kind || {}).map(function (k) { return "<tr><td>" + esc(PKIND[k] || k) + "</td><td>" + esc(pl.by_kind[k].planted) + "</td><td>" + esc(pl.by_kind[k].handled) + "</td></tr>"; }).join("") +
       "</tbody></table></details>";
+    return html;
+  }
+
+  // ---- section 19: capital ladder, projection, cash and reinsurance --------------------------------------------------
+  var STEP = { normal: "Within appetite", appetite: "Capital plan", slow: "Slow new business, reinsure more",
+               recovery: "Recovery plan", regulator: "Regulator told" };
+  var ACTION = { capital_plan: "Capital plan written", slow_new_business: "New business halved", reinsure_more: "Reinsure 20 points more",
+                 stop_new_business: "New business stopped", raise_capital: "Capital raised from the owners",
+                 notify_regulator: "Regulator told", resume_new_business: "New business resumed" };
+  var BAND = { base: "Base (deaths so far, then as the basis expects)", deaths_plus_25: "Deaths 25% above the basis",
+               deaths_minus_20: "Deaths 20% below the basis", gilt_shock: "Gilt yields up 1.5 points" };
+  function pctx(v) { return v == null ? "–" : Math.round(v * 100) + "%"; }
+  function treatyName(t) { return t ? pctx(t.quota_share) + " quota share" + (t.retention_gbp ? " + surplus over " + gbp(t.retention_gbp) : "") : "–"; }
+
+  function capitalHtml(c) {
+    if (!c) return "";
+    var k = c.check || {}, liq = k.liquidity || {}, min = k.projected_min || {};
+    var html = "<h3 id=\"capital\">Capital, cash and reinsurance</h3><p class=\"muted small\">Each month the Finance agent checks own funds against the capital requirement (SCR), projects the next 12 months under four bands and checks that cash covers three months of claims and costs. It acts on the worse of today and the projection, so it moves before a breach. Every move on the ladder is signed by the Chief Finance Officer and then the board, and the reinsurance choice each December by the Chief Actuary and then the CFO: all simulated people, labelled. Telling the regulator is never held for a signature. <a href=\"https://github.com/DavidALADE/lifeinsurance/blob/main/docs/finance.md#capital-cash-and-reinsurance-build-plan-section-19\">How it works</a>.</p>";
+    html += "<div class=\"tiles\">" +
+      tile("Solvency ratio", pctx(k.ratio), "Own funds against the SCR, " + esc(k.month)) +
+      tile("Ladder step", esc(STEP[c.step] || c.step), "New business at " + pctx(c.new_business_share) + " of applicants") +
+      tile("Lowest in the next 12 months", pctx(min.base), "Base band; " + pctx(min.deaths_plus_25) + " if deaths run 25% above the basis") +
+      tile("Cash", liq.months_covered == null ? "–" : esc(liq.months_covered) + " months", (liq.met ? "Covers" : "<strong>Below</strong>") + " three months of claims and costs (" + gbp(liq.need_gbp) + ")") +
+      tile("Reinsurer's share", pctx((c.treaty || {}).quota_share), treatyName(c.treaty) + "; " + esc(c.treaties.length - 1) + " change(s) so far") +
+      "</div>";
+    html += "<div class=\"card\"><h3>The capital ladder</h3><table class=\"examples\"><thead><tr><th>Step</th><th>When</th><th>What happens</th><th class=\"num\">New business</th></tr></thead><tbody>" +
+      (c.ladder || []).map(function (s) {
+        var here = s.step === c.step;
+        return "<tr" + (here ? " class=\"current\"" : "") + "><td>" + (here ? "<strong>" : "") + esc(STEP[s.step] || s.step) + (here ? " (now)</strong>" : "") + "</td><td>" +
+          (s.below ? "Below " + pctx(s.below) : "150% or more") + "</td><td>" + (s.actions.length ? s.actions.map(function (a) { return esc(ACTION[a] || a); }).join(", ") : "Nothing extra") +
+          "</td><td class=\"num\">" + pctx(s.new_business) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    var p = k.projection || {}, cols = [1, 3, 6, 9, 12];
+    html += "<div class=\"card\"><h3>The 12-month projection</h3><p class=\"muted small\">Own funds move by their recent monthly trend (" + gbp(k.trend_gbp) + "), the SCR grows with the book (" + esc(((k.growth || 0) * 100).toFixed(1)) + "% a month), and the next yearly mortality review lands in " + esc(k.months_to_review) + " month(s), when the reserves are revalued on the band's deaths.</p><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Band</th>" +
+      cols.map(function (m) { return "<th class=\"num\">Month " + m + "</th>"; }).join("") + "<th class=\"num\">Lowest</th></tr></thead><tbody>" +
+      Object.keys(BAND).filter(function (b) { return p[b]; }).map(function (b) {
+        return "<tr><td>" + esc(BAND[b]) + "</td>" + cols.map(function (m) { return "<td class=\"num\">" + pctx(p[b][m - 1]) + "</td>"; }).join("") + "<td class=\"num\"><strong>" + pctx(min[b]) + "</strong></td></tr>"; }).join("") +
+      "</tbody></table></div></div>";
+    var r = c.review;
+    if (r) {
+      html += "<div class=\"card\"><h3>Reinsurance review for " + esc(r.year) + "</h3><p class=\"muted small\">The rule: the cheapest option that keeps the base band at 150% or more and the deaths +25% and gilt-shock bands at 110% or more for 12 months; the treaty in force is kept if it qualifies and costs within 10% of the cheapest. Cost is the premiums passed to the reinsurer less its commission and the claims it is expected to pay. " +
+        (r.signed ? "Signed by " + esc(r.signed.chief_actuary) + " and " + esc(r.signed.cfo) + "." : "Waiting for the Chief Actuary and the CFO.") + "</p><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Option</th><th class=\"num\">Cost a year</th><th class=\"num\">Ratio now</th><th class=\"num\">Base, lowest</th><th class=\"num\">Deaths +25%, lowest</th><th class=\"num\">Gilt shock, lowest</th><th>Meets the rule</th></tr></thead><tbody>" +
+        (r.options || []).slice().sort(function (a, b) { return a.treaty.quota_share - b.treaty.quota_share || (a.treaty.retention_gbp || 0) - (b.treaty.retention_gbp || 0); }).map(function (o) {
+          var pick = o.treaty.id === r.chosen, m = o.projected_min || {};
+          return "<tr><td>" + (pick ? "<strong>" : "") + esc(treatyName(o.treaty)) + (pick ? " (chosen)</strong>" : "") + "</td><td class=\"num\">" + gbp(o.cost_year_gbp) + "</td><td class=\"num\">" + pctx(o.ratio_now) +
+            "</td><td class=\"num\">" + pctx(m.base) + "</td><td class=\"num\">" + pctx(m.deaths_plus_25) + "</td><td class=\"num\">" + pctx(m.gilt_shock) + "</td><td>" + (o.meets_rule ? "Yes" : "No") + "</td></tr>"; }).join("") +
+        "</tbody></table></div></div>";
+    }
+    html += "<details><summary>Every move on the ladder, and who signed it</summary>" + ((c.actions || []).length ? "<ul>" + c.actions.map(function (a) {
+      return "<li>" + esc(a.date) + ": " + esc(STEP[a.from] || a.from) + " to " + esc(STEP[a.to] || a.to) + ". " + a.actions.map(function (x) { return esc(ACTION[x.action] || x.action) + " (" + esc(x.detail) + ")"; }).join("; ") +
+        ". Signed by " + esc(a.cfo) + " and " + esc(a.board) + ".</li>"; }).join("") + "</ul>" : "<p>No moves yet.</p>") + "</details>";
+    html += "<details><summary>Reinsurance treaties</summary><ul>" + (c.treaties || []).map(function (t) {
+      return "<li>From " + esc(t.from) + ": " + esc(treatyName(t.treaty)) + " (" + esc(t.why) + (t.signed_by ? ", signed by " + esc(t.signed_by) : "") + (t.transfer_gbp ? "; reserves moved " + gbp(t.transfer_gbp, 2) : "") + ")</li>"; }).join("") + "</ul><p class=\"muted small\">The treaty terms are illustrative, not a reinsurer's quote. A surplus treaty also passes the cover above £500,000 on any one life.</p></details>";
+    if ((c.notifications || []).length) {
+      html += "<details open><summary>Told to the regulator</summary><ul>" + c.notifications.map(function (n) {
+        return "<li>" + esc(n.date) + ": ratio " + pctx(n.solvency_ratio) + "</li>"; }).join("") + "</ul></details>";
+    }
+    if ((c.shocks || []).length) {
+      html += "<details><summary>Planted shocks and what the ladder did</summary><table class=\"examples\"><thead><tr><th>Shock</th><th>Month</th><th class=\"num\">Ratio</th><th class=\"num\">Projected lowest</th><th>Rules call for</th><th>Proposed</th><th>Right step</th></tr></thead><tbody>" +
+        c.shocks.map(function (s) { return "<tr><td>" + esc(s.detail) + "</td><td>" + esc(s.month) + "</td><td class=\"num\">" + pctx(s.ratio) + "</td><td class=\"num\">" + pctx(s.projected_min_base) + "</td><td>" + esc(STEP[s.step_rules_call_for]) + "</td><td>" + esc(s.step_proposed ? STEP[s.step_proposed] : "No move") + "</td><td>" + (s.right_step ? "Yes" : "<strong>No</strong>") + "</td></tr>"; }).join("") +
+        "</tbody></table></details>";
+    }
     return html;
   }
 

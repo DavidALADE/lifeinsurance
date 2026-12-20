@@ -373,6 +373,118 @@ def payables_figures(c) -> dict:
             "planted": {k: v for k, v in sc.items() if k != "misses"}, "misses": sc["misses"][:5]}
 
 
+def capital_figures(c) -> dict:
+    """Section 19: the capital ladder, the projection's warnings, the reinsurance programme and the cash rule in one run."""
+    d = c.capital
+    ratios = [(ch["month"], ch["ratio"]) for ch in d.checks]
+    moves = [{"date": a["date"], "from": a["from"], "to": a["to"], "actions": [x["action"] for x in a["actions"]]} for a in d.actions]
+    up = [a for a in d.actions if a["to"] in ("slow", "recovery", "regulator")]
+    below_110 = [m for m, r in ratios if r is not None and r < 1.10]
+    acted = all(any(a["proposed"][1:] < m for a in up) for m in below_110)
+    first_warning = next((ch["month"] for ch in d.checks if (ch["projected_min"]["base"] or 9) < 1.30), None)
+    return {"min_solvency": min(r for _, r in ratios if r is not None), "months": len(ratios),
+            "months_below": {str(t): sum(1 for _, r in ratios if r is not None and r < t) for t in (1.5, 1.3, 1.1, 1.0)},
+            "below_110": below_110, "acted_before_110": acted, "first_projected_below_130": first_warning,
+            "moves": moves, "treaties": [{"from": t["from"], "treaty": t["treaty"]["id"], "why": t["why"],
+                                          "transfer_gbp": t["transfer_gbp"]} for t in d.treaties],
+            "reviews": [{"year": r["year"], "chosen": r["chosen"], "changed": r["changed"],
+                         "cost_year_gbp": next(o["cost_year_gbp"] for o in r["options"] if o["treaty"]["id"] == r["chosen"]),
+                         "options": len(r["options"]), "signed": r["signed"]} for r in d.reviews],
+            "capital_raised_gbp": sum(e["payload"]["amount_gbp"] for e in c.ledger if e["event"] == "capital.raised"),
+            "told_regulator": len(d.notifications), "turned_away": d.turned_away,
+            "cash_met_months": sum(1 for ch in d.checks if ch["liquidity"]["met"]),
+            "gate_b": None}
+
+
+def _capital_run(kw: dict) -> dict:
+    """One extra stress run for the capital report (in a separate process; returns figures only)."""
+    r = company_run(kw.pop("years"), kw.pop("apps"), **kw)
+    f = capital_figures(r["company"])
+    f["gate_b"] = r["summary"]["gates"]["B"]["status"]
+    return f
+
+
+CAPITAL_SHOCKS = {"2028-05": "reinsurer_slow", "2028-06": "large_claims", "2029-09": "gilt_crash"}
+
+
+def capital(runs, quick: bool) -> dict:
+    """Section 19: in every stress run under three seeds the company acts before solvency falls below 110% (or the
+    report shows why it couldn't); the reinsurance choice with its numbers; the planted shocks."""
+    from concurrent.futures import ProcessPoolExecutor
+    from insurer.capital import score_shocks
+    years, apps = (1, 20) if quick else (5, 100)
+    out = {}
+    for k, r in runs.items():
+        out[k] = capital_figures(r["company"])
+        out[k]["gate_b"] = r["summary"]["gates"]["B"]["status"]
+    stress = {}
+    if not quick:
+        jobs = {f"{name}_seed_{seed}": {"years": years, "apps": apps, "seed": seed, **kw}
+                for seed in (7, 42) for name, kw in (("deaths_plus_25", {"mortality_scale": 1.25}),
+                                                    ("deaths_minus_20", {"mortality_scale": 0.8}),
+                                                    ("rates_2021", {"rates_start": "2021-01"}))}
+        with ProcessPoolExecutor(max_workers=3) as ex:
+            stress = dict(zip(jobs, ex.map(_capital_run, jobs.values())))
+    shocked = company_run(years, apps, plant_shocks=CAPITAL_SHOCKS if not quick else {"2027-06": "large_claims"})
+    return {"runs": out, "extra_stress": stress, "shocks": score_shocks(shocked["company"]),
+            "shock_run": capital_figures(shocked["company"])}
+
+
+def capital_md(CA: dict, names: dict) -> str:
+    """The section 19 part of the finance report."""
+    STEP = {"normal": "within appetite", "appetite": "capital plan", "slow": "slow new business, reinsure more",
+            "recovery": "recovery plan", "regulator": "regulator told"}
+    rows = {**{k: v for k, v in CA["runs"].items()}, **CA["extra_stress"]}
+    nm = lambda k: names.get(k, k.replace("_seed_", ", seed ").replace("deaths_plus_25", "Deaths +25%")  # noqa: E731
+                             .replace("deaths_minus_20", "Deaths −20%").replace("rates_2021", "Gilt curves from Jan 2021"))
+    stress_keys = [k for k in rows if k.startswith(("base", "seed_", "deaths", "rates"))]
+    ok = sum(1 for k in stress_keys if rows[k]["acted_before_110"])
+    p25 = [rows[k]["min_solvency"] for k in rows if k.startswith("deaths_plus_25")]
+    base = CA["runs"].get("base", {})
+
+    def moves(v):
+        return "; ".join(f"{m['date'][:7]} to {STEP[m['to']]}" for m in v["moves"]) or "none"
+
+    shock_kind = {"large_claims": "Five largest policies die", "gilt_crash": "Gilt yields up 2 points",
+                  "reinsurer_slow": "Reinsurer pays 3 months late"}
+    md = f"""
+## Capital, cash and reinsurance (section 19)
+Each month the Finance agent projects the solvency ratio 12 months ahead under four bands and acts on the worse of
+today and the projection: a capital plan below 150%, slower sales and more reinsurance below 130%, the recovery plan
+below 110%, and the regulator told the same day below 100%. Each move is signed by the CFO and then the board
+(simulated). How it works: [docs/finance.md](../finance.md#capital-cash-and-reinsurance-build-plan-section-19).
+
+**Done when: in every stress run under three seeds the company acts before solvency falls below 110%, or the report
+shows why it couldn't.** {ok} of {len(stress_keys)} runs: {'met' if ok == len(stress_keys) else 'NOT met (see the table)'}.
+The "deaths 25% higher" runs: lowest solvency {', '.join(pct(x) for x in p25)} (target: above 100%; it fell to 93% before this section).
+
+{table(['Run', 'Lowest solvency', 'Months below 150%', 'Below 110%', 'First warned (projection below 130%)', 'Moves on the ladder', 'Capital raised', 'Regulator told', 'Gate B'],
+       [[nm(k), pct(v['min_solvency']), v['months_below']['1.5'], v['months_below']['1.1'], v['first_projected_below_130'] or 'never',
+         moves(v), f"£{v['capital_raised_gbp']:,.0f}", v['told_regulator'], v['gate_b']] for k, v in rows.items() if k in stress_keys])}
+
+The yearly reinsurance review, base run (the cheapest of {base.get('reviews', [{}])[0].get('options', 8) if base.get('reviews') else 8} options whose base band stays at
+150% or more and whose deaths +25% and gilt-shock bands stay at 110% or more for 12 months; the treaty in force is
+kept if it qualifies within 10% of the cheapest; signed by the Chief Actuary and then the CFO). Each year's full option
+table, with cost and capital effect, is on How it's run.
+
+{table(['Year', 'Chosen', 'Changed', 'Cost a year'], [[r['year'], r['chosen'], 'Yes' if r['changed'] else 'No', f"£{r['cost_year_gbp']:,.0f}"] for r in base.get('reviews', [])])}
+
+Cash: three months of expected net claims and costs, plus claims owed, held in cash every month in {base.get('cash_met_months', 0)} of {base.get('months', 0)} months (base run).
+
+Planted shocks (base run with shocks planted, seed 1): the step the published rules call for, given the ratio and
+the projection that month, against what the Finance agent proposed.
+
+{table(['Shock', 'Month', 'Ratio', 'Projected lowest', 'Rules call for', 'Proposed', 'Right step', 'Cash covers 3 months'],
+       [[shock_kind.get(x['kind'], x['kind']), x['month'], pct(x['ratio']), pct(x['projected_min_base']), STEP.get(x['step_rules_call_for']),
+         STEP.get(x['step_proposed']) if x['step_proposed'] else 'no move', 'Yes' if x['right_step'] else 'NO', 'Yes' if x['cash_met'] else 'No (topped up next month)'] for x in CA['shocks']])}
+
+Simplifications: the projection uses the recent trend in own funds and growth in the SCR, not a full model of each
+future month; the treaty terms are illustrative; a change of treaty moves reserves at the company's own valuation
+(reserves are floored at nil per policy, so often nothing moves); raising capital is a simulated payment by the owners.
+"""
+    return md
+
+
 def finance(runs, quick: bool) -> dict:
     """Section 17: the general ledger agrees with every record every month in every run, own funds equal the
     Actuarial agent's to the penny, and every planted posting error stops the close."""
@@ -905,6 +1017,8 @@ Differences come from a disputed invoice whose corrected copy arrives in the nex
 Claims over £250,000 signed twice (Claims manager, then a Senior claims handler), base run:
 {FI['runs']['base']['payables']['signed'].get('large_claim_second_signature', 0)}. A test checks the two signers are different people.
 """
+        if "capital" in R:
+            fi_md += capital_md(R["capital"], names)
         reports.append(("finance", fi_md))
     for name, md in reports + [("operations", op_md), ("pricing", pricing_md), ("underwriting", uw_md), ("claims", cl_md), ("customer-service", cs_md),
                      ("reserving", rs_md), ("checkers", ck_md), ("live-ai", ai_md)]:
@@ -930,7 +1044,9 @@ Claims over £250,000 signed twice (Claims manager, then a Senior claims handler
         fb, fp = R["finance"]["runs"]["base"], R["finance"]["planted"]
         coll_row += (f"| [General ledger and monthly accounts](finance.md) | {fb['all_checks_agree']}/{fb['months']} months every ledger check agrees; "
                      f"own funds equal the Actuarial agent's in {fb['own_funds_equal']}/{fb['months']}; {fp['stopped']}/{fp['planted']} planted posting errors stopped the close; "
-                     f"{fb['payables']['planted']['handled']}/{fb['payables']['planted']['planted']} supplier problems handled, £0 to fraudsters |\n")
+                     f"{fb['payables']['planted']['handled']}/{fb['payables']['planted']['planted']} supplier problems handled, £0 to fraudsters"
+                     + (f"; acted before 110% in {sum(1 for x in {**R['capital']['runs'], **R['capital']['extra_stress']}.values() if x['acted_before_110'])}/"
+                        f"{len(R['capital']['runs']) + len(R['capital']['extra_stress'])} runs" if "capital" in R else "") + " |\n")
     index = f"""# Validation reports
 
 One report per model, regenerated by `python scripts/validate.py` (about 15 minutes; fixed seeds).
@@ -1003,6 +1119,15 @@ def write_pack(path: Path, R: dict) -> None:
                       f"* **{FI['planted']['stopped']} of {FI['planted']['planted']}** planted posting errors (wrong account, missed accrual, reversal posted twice) stopped the month-end close until the CFO signed.\n"
                       f"* Paying money out: suppliers' invoices checked against contract and budget, approval limits (£5,000 Finance manager, £25,000 CFO), a weekly payment run only to bank details on file. **{sum(v['payables']['planted']['handled'] for k, v in runs_.items() if k in ('base', 'seed_7', 'seed_42'))} of {sum(v['payables']['planted']['planted'] for k, v in runs_.items() if k in ('base', 'seed_7', 'seed_42'))}** planted supplier problems handled across three seeds (duplicates, over-contract, no contract, bank-detail fraud); nothing paid to a fraudster.\n"
                       f"* Limitation: simplified accounts (premiums when billed, reserves on the actuarial basis, reinsurance settled monthly, no tax yet).\n\n")
+    if "capital" in R:
+        CA = R["capital"]
+        rows = {**CA["runs"], **CA["extra_stress"]}
+        keys = [k for k in rows if k.startswith(("base", "seed_", "deaths", "rates"))]
+        p25 = min((rows[k]["min_solvency"] for k in keys if k.startswith("deaths_plus_25")), default=None)
+        coll_pack += (f"## 5d. Capital, cash and reinsurance\n"
+                      f"* A capital ladder (150% plan, 130% slow sales and reinsure more, 110% recovery, 100% tell the regulator) acting on a 12-month projection, each move signed by the CFO and the board (simulated): the company acted before solvency fell below 110% in **{sum(1 for k in keys if rows[k]['acted_before_110'])} of {len(keys)}** stress runs across three seeds. [Report]({REPO}{v}finance.md#capital-cash-and-reinsurance-section-19).\n"
+                      f"* With deaths 25% above the basis, solvency now stays at or above **{pct(p25)}** (it fell to 93% before). A yearly reinsurance review compares eight options on cost and capital; the Chief Actuary and the CFO sign the choice.\n"
+                      f"* **{sum(1 for x in CA['shocks'] if x['right_step'])} of {len(CA['shocks'])}** planted shocks (five large claims at once, a gilt crash, a slow reinsurer) got the step the rules call for.\n\n")
     md = f"""# Evidence pack: an AI-run life insurer
 
 Larkfield Life is a fictional UK life insurer run by AI agents, with people in the loop only where we chose to keep
@@ -1085,7 +1210,7 @@ def main(argv=None) -> int:
          "customer_service": customer_service(runs["base"]), "reserving": reserving(stress),
          "checkers": checkers(runs["base"]), "live_ai": live_ai(args.gateway, gw), "operations": operations(gw),
          "collections": collections(runs, args.quick), "credit_control": credit_control(runs), "team": team(runs), "analytics": analytics(runs),
-         "finance": finance(runs, args.quick),
+         "finance": finance(runs, args.quick), "capital": capital(runs, args.quick),
          "settings": {"years": years, "applicants_per_month": apps, "quick": args.quick}}
     if args.quick:
         import tempfile

@@ -106,6 +106,7 @@ def finance_desk(company) -> dict[str, Any] | None:
             "months_checked": len(b.months),
             "months_all_agree": sum(all(v["agrees"] for v in m["checks"].values()) and m["bridge_agrees"] for m in b.months),
             "payables": payables_desk(company),
+            "capital": capital_desk(company),
             "method": "docs/finance.md"}
 
 
@@ -133,6 +134,27 @@ def payables_desk(company) -> dict[str, Any] | None:
                           "status": r["status"], "decided_by": r.get("decided_by")} for r in list(d.requests.values())[-10:]],
             "budget_year": {"year": year, "budget_gbp": d.budget.get(year, {}), "approved_gbp": d.approved.get(year, {})},
             "owed_gbp": d.outstanding(), "planted": score_planted(company), "history": d.months[-12:]}
+
+
+def capital_desk(company) -> dict[str, Any] | None:
+    """Section 19: where the company stands on the capital ladder, the 12-month projection with its stress bands,
+    the cash rule, the reinsurance programme and its yearly review, and every action taken with who signed it."""
+    from ..agents import capital_rules as rules
+    from ..capital import score_shocks
+    d = company.capital
+    if d is None or not d.checks:
+        return None
+    last = d.checks[-1]
+    review = d.reviews[-1] if d.reviews else None
+    return {"month": last["month"], "step": d.step, "step_text": rules.STEP_TEXT[d.step],
+            "ladder": [{"step": k, "below": rules.THRESHOLDS.get(k), "text": rules.STEP_TEXT[k],
+                        "actions": rules.STEP_ACTIONS[k], "new_business": rules.NEW_BUSINESS_SHARE[k]} for k in rules.STEPS],
+            "check": last, "treaty": d.treaty, "treaties": d.treaties[-6:], "actions": d.actions[-12:],
+            "review": review, "notifications": d.notifications[-6:], "new_business_share": d.new_business_share,
+            "turned_away": d.turned_away, "scales": d.scales,
+            "history": [{k: c[k] for k in ("month", "ratio", "step_now", "proposed_step", "projected_min", "treaty")}
+                        for c in d.checks[-24:]],
+            "shocks": score_shocks(company) if d.shocks else []}
 
 
 def collections_desk(company) -> dict[str, Any]:

@@ -62,8 +62,9 @@ def test_nothing_from_the_health_vault_or_a_real_identity_is_published(tmp_path)
     for word in ("health_answers", "declaration", "date_of_birth", "postcode", "email", "phone"):
         assert word not in text
     # Every case is a synthetic id, a month, quarter or basis review, or a visitor's public V- id.
-    # Section 18: fictional suppliers' invoices, payment runs and bank detail requests.
-    ok = re.compile(r"^(P-)?(C\d{6}|V-[0-9a-f]{16})$|^(M\d{4}-\d{2}|Q\d{4}-\d|BASIS-\d{4}-\d{2})$"
+    # Section 18: fictional suppliers' invoices, payment runs and bank detail requests. Section 19: capital checks,
+        # treaty changes and reinsurance reviews.
+    ok = re.compile(r"^(P-)?(C\d{6}|V-[0-9a-f]{16})$|^(M\d{4}-\d{2}|Q\d{4}-\d|BASIS-\d{4}-\d{2}|CAPITAL-\d{4}-\d{2}|TREATY-\d{4}-\d{2}|REINSURANCE-\d{4})$"
                     r"|^((INV\d{2}-\d{5}(-C)?|QX-\d{4})#\d+|RUN-\d{4}-\d{2}-\d{2}|BCR-\d{6}-\d{3})$")
     cases = {r["case"] for ag in agent_activity(entries)["agents"].values() for r in ag["recent"] + ag["recent_sign_offs"]}
     assert cases and all(ok.match(c) for c in cases), sorted(c for c in cases if not ok.match(c))

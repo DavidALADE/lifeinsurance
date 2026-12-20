@@ -269,10 +269,10 @@ def _policy_of(company, ref: str) -> str | None:
 
 
 # The month's payments and receipts with the reinsurer, claimants and suppliers: (journal key, ledger account, memo).
-PAYMENTS = (("reinsurance_premium_ceded", "4100", "Reinsurance premium paid (50% of premiums received)"),
+PAYMENTS = (("reinsurance_premium_ceded", "4100", "Reinsurance premium paid (the treaty's share of premiums received)"),
             ("reinsurance_commission", "4110", "Reinsurance commission received"),
             ("claims_paid", "2100", "Claims paid"),
-            ("reinsurance_recoveries", "5010", "Reinsurance recoveries received (50% of claims paid)"),
+            ("reinsurance_recoveries", "5010", "Reinsurance recoveries received (the treaty's share of claims paid)"),
             ("premium_refunds", "2110", "Premium refunds paid"))
 EXPENSE_ACCOUNTS = {"running": "5200", "administration": "5210", "acquisition": "5220"}
 
@@ -286,18 +286,36 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
     end = month_end(today)
     j = fin["journal"]
     tag = month.replace("-", "")
+    # Section 19 (planted only): a slow reinsurer owes this month's recoveries instead of paying them.
+    held = late = 0.0
+    if company.capital is not None:
+        from .capital import hold_recoveries, recoveries_due
+        held = hold_recoveries(company, j.get("reinsurance_recoveries", 0.0))
+        company.assets["cash"] = round(company.assets["cash"] - held, 2)
+        for r in recoveries_due(company):
+            ref = f"LATE-RECOVERIES-{r['month'].replace('-', '')}"
+            mt.book(end, "receipt", r["amount_gbp"], ref)
+            mt.bank.receive(end, r["amount_gbp"], ref, "receipt")
+            gl(company, end, f"Reinsurance recoveries for {r['month']} received late", [("1000", r["amount_gbp"]),
+               ("1400", -r["amount_gbp"])], "finance.payment", "late_recoveries", ref)
+            company.assets["cash"] = round(company.assets["cash"] + r["amount_gbp"], 2)
+            r["paid"] = end
+            late += r["amount_gbp"]
     for key, kind in (("reinsurance_premium_ceded", "out"), ("reinsurance_commission", "in"), ("claims_paid", "out"),
                       ("reinsurance_recoveries", "in"), ("premium_refunds", "out"), ("expenses", "out")):
         amt, ref = j.get(key, 0.0), f"{key.upper()}-{tag}"
         if not amt or (key == "expenses" and fin.get("suppliers_paid_by_run")):  # section 18: paid in the weekly runs
+            continue
+        if key == "reinsurance_recoveries" and held:  # owed by the reinsurer, not paid (section 19)
             continue
         mt.book(end, "payment_out" if kind == "out" else "receipt", amt, ref)
         (mt.bank.pay_out if kind == "out" else mt.bank.receive)(end, abs(amt), ref,
                                                                  "payment_out" if kind == "out" else "receipt")
     for key, account, memo in PAYMENTS:
         amt = j.get(key, 0.0)
-        gl(company, end, f"{memo} {month}", [("1000", amt), (account, -amt)], "finance.payment", key,
-           f"{key.upper()}-{tag}")
+        cash = "1400" if key == "reinsurance_recoveries" and held else "1000"
+        gl(company, end, f"{memo} {month}" + (" (owed by the reinsurer)" if cash == "1400" else ""),
+           [(cash, amt), (account, -amt)], "finance.payment", key, f"{key.upper()}-{tag}")
     by = fin.get("expenses_by_kind") or {"running": -j.get("expenses", 0.0)}
     if not fin.get("suppliers_paid_by_run"):
         gl(company, end, f"Expenses paid {month}", [(EXPENSE_ACCOUNTS[k], v) for k, v in by.items()]
@@ -341,7 +359,7 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
              "arrears_control_gbp": mt.arrears_control, "suspense_items": sum(s["decision"] is None for s in mt.suspense),
              "suspense_over_30_days_undecided": sum(1 for s in old if s.get("review_id") is None),
              "ceded_gbp": -j["reinsurance_premium_ceded"], "ceded_expected_gbp": fin["ceded_gbp"],
-             "journal_total_gbp": fin["net_cash_flow_gbp"], "cash_movement_gbp": bank_movement,
+             "journal_total_gbp": round(fin["net_cash_flow_gbp"] - held + late, 2), "cash_movement_gbp": bank_movement,
              **({"ledger": ledger} if ledger is not None else {})}
     res = company.orchestrator.run_agent(company.month_id, "finance", inputs={
         "task": "close", "month": company.month_id, "facts": facts})
