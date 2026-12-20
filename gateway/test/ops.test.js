@@ -53,3 +53,25 @@ test("with live AI off, the rules still run and the checker says why it didn't",
   assert.deepEqual(r.checker, { ran: false, reason: "live AI switched off" });
   assert.equal(e.AI.calls.length, 0);
 });
+
+const collections = (over = {}) => ({
+  month: { month: "M2027-03", items: 120, collected_first_time_rate: 0.99, unpaid: 1, unpaid_by_reason: { "Refer to payer": 1 },
+    arrears: { policies: 1, gbp: 30.77 }, lapses: 0, suspense: { items: 0, gbp: 0 },
+    reconciliation: { bank_lines: 6, explained: [{ line: 4, action: "post_expense" }], unexplained: [] },
+    close: { status: "closed", failed: [] } },
+  close_pack: { status: "closed", failed: [] }, balances: { bank_gbp: 100.5, books_gbp: 100.5 },
+  statement_this_month: [{ line: 3, reference: "LKFV-00ab-202703" }],
+  planted_problems: { planted: 3, handled_right: 3, parked_safely: 0, wrong: 0 }, ...over,
+});
+
+test("section 13: the books must close and equal the bank; the checker gets totals only", async () => {
+  const e = env({ checker: { agrees: true, concerns: [], summary: "Books closed." } });
+  const ok = await checkNight(e, at("2026-12-19"), served(report("2026-12-19", { collections: collections() })));
+  assert.equal(ok.ok, true);
+  assert.deepEqual(ok.rules.slice(-2).map((c) => [c.check, c.passed]), [["books_closed", true], ["bank_equals_books", true]]);
+  const sent = JSON.stringify(e.AI.calls[0].body);
+  assert.ok(sent.includes("collected_first_time_rate") && !sent.includes("LKFV-"));
+  const off = await checkNight(e, at("2026-12-20"), served(report("2026-12-20", { collections: collections({
+    close_pack: { status: "needs_sign_off", failed: ["bank_reconciled"] }, balances: { bank_gbp: 100.5, books_gbp: 131.67 } }) })));
+  assert.deepEqual(off.rules.filter((c) => !c.passed).map((c) => c.check), ["books_closed", "bank_equals_books"]);
+});

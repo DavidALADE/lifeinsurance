@@ -5,6 +5,10 @@
 // reminder and stays covered until the next collection: that month is the grace period. Cancelling later ends cover
 // with no refund, because the policy has no cash value. At the end date cover ends and nothing is paid.
 //
+// Section 13: each collection is kept in the policy's payment history, and an unpaid one carries the reason the bank
+// gave, using the Bacs codes the engine's simulated bank uses (engine/insurer/sim/bank.py). After "instruction
+// cancelled" or "account closed", nothing more can be collected until there's a new Direct Debit, as in the engine.
+//
 // A demonstration control moves one policy forward in time, so visitors can see a lapse or the end of a term.
 // It only ever moves that policy's own demonstration date; the real date is never changed.
 (function (root, factory) {
@@ -13,8 +17,11 @@
 })(typeof self !== "undefined" ? self : this, function (O) {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var LAPSE_AFTER_MISSED = 2;
+  var REASON_CODES = { "0": "Refer to payer", "1": "Instruction cancelled", "B": "Account closed" };
+  var MANDATE_AFTER = { "1": "cancelled", "B": "closed" };
+  var MANDATE_CODE = { cancelled: "1", closed: "B" };
   var REASONS = { not_needed: "I don't need the cover any more", cheaper: "I've found cheaper cover", afford: "I can't afford it",
     other: "Another reason", none: "I'd rather not say" };
 
@@ -27,7 +34,8 @@
   }
 
   function payments(r) {
-    return r.payments || { paid_count: 0, paid_gbp: 0, missed_in_row: 0, demo_date: null };
+    var p = r.payments || { paid_count: 0, paid_gbp: 0, missed_in_row: 0, demo_date: null };
+    return Object.assign({ history: [], mandate: "active" }, p);
   }
   function nextDue(r) { return r.direct_debit.next_collection || r.direct_debit.first_collection; }
   // The policy's date: the real date, or later if the visitor has moved this policy forward.
@@ -39,27 +47,34 @@
     r.closure = Object.assign({ type: type, date: date, version: VERSION }, extra || {});
   }
 
-  // Collections from the next due date up to toDate. plan: { miss_next, stop_paying }. Returns the events, in order.
+  // Collections from the next due date up to toDate. plan: { miss_next, stop_paying, fail_reason } where fail_reason
+  // is the Bacs code the visitor picks for a missed payment ("0" by default). Returns the events, in order.
   function runTo(r, toDate, plan) {
     plan = plan || {};
+    var reason = REASON_CODES[plan.fail_reason] ? plan.fail_reason : "0";
     var pay = payments(r), events = [], due = nextDue(r), first = true;
-    pay = { paid_count: pay.paid_count, paid_gbp: pay.paid_gbp, missed_in_row: pay.missed_in_row, demo_date: pay.demo_date };
+    pay = { paid_count: pay.paid_count, paid_gbp: pay.paid_gbp, missed_in_row: pay.missed_in_row, demo_date: pay.demo_date,
+      history: pay.history.slice(), mandate: pay.mandate };
     while (r.status === "in_force" && due <= toDate && due < r.end_date) {
-      var missed = plan.stop_paying || (plan.miss_next && first);
+      var code = MANDATE_CODE[pay.mandate] || ((plan.stop_paying || (plan.miss_next && first)) ? reason : null);
       first = false;
-      if (!missed) {
+      if (!code) {
         pay.paid_count++; pay.paid_gbp = round2(pay.paid_gbp + r.monthly_premium); pay.missed_in_row = 0;
+        pay.history.push({ date: due, amount: r.monthly_premium, paid: true });
         events.push({ date: due, type: "collected", amount: r.monthly_premium });
       } else {
         pay.missed_in_row++;
-        if (pay.missed_in_row < LAPSE_AFTER_MISSED) events.push({ date: due, type: "missed", amount: r.monthly_premium });
+        if (MANDATE_AFTER[code]) pay.mandate = MANDATE_AFTER[code];
+        pay.history.push({ date: due, amount: r.monthly_premium, paid: false, code: code, reason: REASON_CODES[code] });
+        if (pay.missed_in_row < LAPSE_AFTER_MISSED) events.push({ date: due, type: "missed", amount: r.monthly_premium, code: code });
         else {
           close(r, "lapsed", due, { premiums_paid_gbp: pay.paid_gbp, refund_gbp: 0 });
           notice(r, { type: "lapsed", date: due });
           events.push({ date: due, type: "lapsed" });
           break;
         }
-        notice(r, { type: "missed_payment", date: due, amount: r.monthly_premium, grace_until: nextMonth(due, r.direct_debit.payment_day) });
+        notice(r, { type: "missed_payment", date: due, amount: r.monthly_premium, grace_until: nextMonth(due, r.direct_debit.payment_day),
+          code: code });
       }
       due = nextMonth(due, r.direct_debit.payment_day);
     }
@@ -105,6 +120,6 @@
   var PLAIN = { cancelled_cooling_off: "Cancelled within 30 days, with a full refund", cancelled: "Cancelled: no refund",
     lapsed: "Ended after two missed payments", expired: "Ended at the end of the term" };
 
-  return { VERSION: VERSION, LAPSE_AFTER_MISSED: LAPSE_AFTER_MISSED, REASONS: REASONS, PLAIN: PLAIN, payments: payments, nextDue: nextDue,
+  return { VERSION: VERSION, LAPSE_AFTER_MISSED: LAPSE_AFTER_MISSED, REASONS: REASONS, REASON_CODES: REASON_CODES, PLAIN: PLAIN, payments: payments, nextDue: nextDue,
     policyDate: policyDate, runTo: runTo, cancelProblem: cancelProblem, cancelPreview: cancelPreview, cancel: cancel, demoTarget: demoTarget };
 });

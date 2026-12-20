@@ -60,7 +60,9 @@ export async function demoTime(db, now, body) {
   if (record.status !== "in_force") return [400, { error: "This policy has ended." }];
   if (!["month", "year", "end"].includes(body.step)) return [400, { error: "choose month, year or end" }];
   const to = CL.demoTarget(record, today, body.step);
-  const events = CL.runTo(record, to, { miss_next: body.miss_next === true, stop_paying: body.stop_paying === true });
+  if (body.fail_reason !== undefined && !CL.REASON_CODES[body.fail_reason]) return [400, { error: "choose a reason the bank gives: 0, 1 or B" }];
+  const events = CL.runTo(record, to, { miss_next: body.miss_next === true, stop_paying: body.stop_paying === true,
+    fail_reason: body.fail_reason });
   await saveRecord(db, auth.row.policy_number, record);
   if (record.status !== "in_force") {
     await recordClosure(db, now, record, record.closure.type, record.closure.date, { demonstration: true });

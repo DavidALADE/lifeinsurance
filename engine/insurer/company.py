@@ -5,7 +5,8 @@ New business goes through the Orchestrator exactly as in Phase 0. This module
 adds everything after a policy is issued. Each month:
 
     1. new business       sales, medical intake, underwriting, pricing, onboarding
-    2. collections        Finance collects premiums; two missed in a row lapse the policy
+    2. collections        Collections runs the Direct Debits through the simulated bank; money is matched,
+                          the bank reconciled and the books closed (section 13); two missed in a row lapse
     3. customer contacts  Customer Service triages messages and handles complaints
     4. claims             Claims assesses deaths reported by the simulated world
     5. investment         Investment rebalances assets to the liabilities, inside the mandate
@@ -33,6 +34,11 @@ from .orchestrator import Orchestrator, ReviewError
 from .schema import Case, CaseStatus
 
 INITIAL_CAPITAL_GBP = 5_000_000.0  # fake money; well above the PRA minimum for a life insurer
+
+
+def NEW_MONEY_FIELDS() -> dict[str, Any]:
+    """Section 13: each policy's Direct Debit instruction and what it owes."""
+    return {"mandate": "active", "arrears_gbp": 0.0, "last_amount": None, "unpaid_refs": []}
 
 
 def add_months(d: date, n: int) -> date:
@@ -66,6 +72,7 @@ class Company:
     filings: list[dict[str, Any]] = field(default_factory=list)
     actual_deaths: int = 0
     expected_deaths: float = 0.0
+    money: Any = None  # the money trail (section 13): set by the simulation, see insurer/money.py
 
     def __post_init__(self):
         self.orchestrator.today = self.start
@@ -136,6 +143,7 @@ class Company:
                 "rating_multiplier": uw["rating_multiplier"], "smoker": uw["smoker"],
                 "occupation_class": case.applicant.occupation_class,
                 "months_in_force": 0, "missed": 0, "premiums_paid_gbp": 0.0, "issued_month": self.month_index,
+                **NEW_MONEY_FIELDS(),
                 "basis": self.orchestrator._basis_at_submit.get(case.case_id, self.orchestrator.basis),
             }
         return case
@@ -152,6 +160,7 @@ class Company:
             "age_next_birthday": v["age_next_birthday"], "rating_multiplier": v.get("rating_multiplier") or 1.0,
             "smoker": v["smoker"], "occupation_class": v.get("occupation_class", 1),
             "months_in_force": 0, "missed": 0, "premiums_paid_gbp": 0.0, "issued_month": self.month_index,
+            **NEW_MONEY_FIELDS(),
             "basis": self.orchestrator.basis,
         }
         self.ledger.append(case_id=v["id"], actor="orchestrator", actor_type="system", event="policy.adopted",
@@ -180,18 +189,20 @@ class Company:
         self._set_policy_status(v["id"], self.VISITOR_STATUS.get(c["type"], "cancelled"), f"website: {c['type']}")
 
     # ---- 2. collections ------------------------------------------------------
-    def collect(self, paid: dict[str, bool], claims_paid=(), refunds=()) -> dict[str, Any]:
+    def collect(self, paid: dict[str, bool], claims_paid=(), refunds=(), cleared=(), money=None) -> dict[str, Any]:
         pols = self.in_force()
+        cleared = set(cleared)
         res = self.orchestrator.run_agent(self.month_id, "finance", inputs={
             "month": self.month_id,
             "collections": [{"policy_id": p["policy_id"], "premium_gbp": p["monthly_premium_gbp"],
                              "paid": paid.get(p["policy_id"], True), "missed_before": p["missed"]} for p in pols],
             "claims_paid_gbp": list(claims_paid), "premium_refunds_gbp": list(refunds),
             "new_policies": sum(1 for p in pols if p["issued_month"] == self.month_index),
+            **({"arrears_cleared": sorted(cleared), "money": money} if money is not None else {}),
         })
         out = res.output
         for p in pols:
-            if paid.get(p["policy_id"], True):
+            if paid.get(p["policy_id"], True) or p["policy_id"] in cleared:
                 p["missed"] = 0
                 p["premiums_paid_gbp"] = round(p["premiums_paid_gbp"] + p["monthly_premium_gbp"], 2)
             else:
@@ -438,6 +449,12 @@ class Company:
                 self._close_complaint(p["complaint_id"], upheld=True)
             else:  # support plan agreed; the rejection itself still needs a Complaints handler
                 self._open_review("complaint_rejection", r.subject_id, "customer_service", p)
+        elif r.gate == "month_end_close":
+            from .money import sign_close
+            sign_close(self, r, reviewer, approve, note)
+        elif r.gate == "suspense_decision":
+            from .money import decide_suspense
+            decide_suspense(self, r, reviewer, approve)
         elif r.gate == "investment_outside_mandate" and approve:
             self._apply_trades(p["trades_gbp"])
         elif r.gate == "basis_change" and approve:

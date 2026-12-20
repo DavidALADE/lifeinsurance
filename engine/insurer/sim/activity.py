@@ -19,9 +19,10 @@ GATE_AGENT = {
     "large_sum_assured": "underwriting", "underwriting_referral": "underwriting",
     "health_based_adverse_decision": "underwriting", "vulnerable_customer": "customer_service",
     "complaint_rejection": "customer_service", "claim_decision": "claims", "regulatory_return": "regulatory_reporting",
-    "basis_change": "actuarial",
+    "basis_change": "actuarial", "month_end_close": "finance", "suspense_decision": "finance",
 }
 MAX_TEXT = 400
+OWN_SUBJECT = {"suspense_decision"}
 
 
 def _trim(v: Any) -> Any:
@@ -70,9 +71,13 @@ def agent_activity(entries: Iterable[dict[str, Any]], recent: int = 20, signed: 
                    "ledger_seq": e["seq"]}
             a["_recent"].append(rec)
             last[(e["case_id"], e["actor"])] = rec
+            last[(None, e["actor"])] = rec
         elif ev == "gate.opened":
             owner = GATE_AGENT.get(p.get("gate"))
-            rec = last.get((e["case_id"], owner))
+            # A gate on its own subject (an old suspense item) belongs to the agent's latest decision.
+            rec = last.get((e["case_id"], owner)) or (last.get((None, owner)) if p.get("gate") in OWN_SUBJECT else None)
+            if rec is not None and p.get("gate") in OWN_SUBJECT:
+                last[(e["case_id"], owner)] = rec
             if rec is not None:
                 rec["sign_offs"].append({"gate": p.get("gate"), "role": p.get("signer_role"), "signed_by": None,
                                          "approved": None, "note": None})

@@ -3,6 +3,11 @@
 Collects premiums, records missed payments, pays expenses, settles claims and
 the reinsurance treaty, and produces management accounts. The treaty and
 expense figures are ILLUSTRATIVE assumptions, not quotes from a reinsurer.
+
+Since build plan section 13 it also reconciles the bank account to the cash book
+(task "reconcile") and closes the books each month (task "close"), both by
+published rules. A close that doesn't pass every check goes to the Chief Finance
+Officer; it never closes itself with a difference left unexplained.
 """
 
 from __future__ import annotations
@@ -17,16 +22,27 @@ LAPSE_AFTER_MISSED = 2  # consecutive missed Direct Debits
 
 class FinanceAgent(Agent):
     name = "finance"
-    version = "1.0.0"
+    version = "1.1.0"
     owner = "SMF2 Chief Finance Officer"
 
     def run(self, case, ctx: AgentContext):
+        task = ctx.inputs.get("task", "journal")
+        if task == "reconcile":
+            return self._reconcile(ctx.inputs)
+        if task == "close":
+            return self._close(ctx.inputs)
+        return self._journal(ctx)
+
+    def _journal(self, ctx: AgentContext):
         inp = ctx.inputs
         collections = inp["collections"]  # [{policy_id, premium_gbp, paid, missed_before}]
-        premiums = sum(c["premium_gbp"] for c in collections if c["paid"])
-        missed = [c["policy_id"] for c in collections if not c["paid"]]
-        lapses = [c["policy_id"] for c in collections
-                  if not c["paid"] and c["missed_before"] + 1 >= LAPSE_AFTER_MISSED]
+        cured = set(inp.get("arrears_cleared", []))  # paid what they owed by bank transfer this month (section 13)
+        money = inp.get("money", {})  # section 13: other money through the bank this month
+        premiums = (sum(c["premium_gbp"] for c in collections if c["paid"]) + money.get("arrears_received_gbp", 0.0)
+                    - money.get("premium_reversals_gbp", 0.0))
+        missed = [c["policy_id"] for c in collections if not c["paid"] and c["policy_id"] not in cured]
+        lapses = [c["policy_id"] for c in collections if not c["paid"] and c["policy_id"] not in cured
+                  and c["missed_before"] + 1 >= LAPSE_AFTER_MISSED]
         claims_paid = sum(inp.get("claims_paid_gbp", []))
         refunds = sum(inp.get("premium_refunds_gbp", []))
         share = TREATY["ceded_share"]
@@ -44,9 +60,76 @@ class FinanceAgent(Agent):
             "premium_refunds": round(-refunds, 2),
             "expenses": round(-expenses, 2),
         }
+        if money:
+            journal.update({
+                "bank_charges": round(-money.get("bank_charges_gbp", 0.0), 2),
+                "overpayments_received": round(money.get("overpayments_gbp", 0.0), 2),
+                "overpayments_refunded": round(-money.get("overpayments_gbp", 0.0), 2),
+                "suspense_received": round(money.get("suspense_received_gbp", 0.0), 2),
+                "suspense_refunded": round(-money.get("suspense_refunded_gbp", 0.0), 2),
+            })
         net_cash_flow = round(sum(journal.values()), 2)
         out = {"month": inp["month"], "journal": journal, "net_cash_flow_gbp": net_cash_flow,
-               "missed_payments": missed, "lapses": lapses, "treaty": TREATY["id"]}
+               "missed_payments": missed, "lapses": lapses, "treaty": TREATY["id"],
+               "ceded_gbp": round(ceded, 2), "premiums_basis_gbp": round(premiums, 2)}
         reasons = [f"COLLECTED_{len(collections) - len(missed)}_OF_{len(collections)}",
                    f"LAPSED_{len(lapses)}", "BORDEREAU_PREPARED"]
         return self.result(out, reasons)
+
+    # ---- bank reconciliation (section 13) ------------------------------------------------------------------------
+    # What each kind of unexplained bank line means, and what the books need. Anything not listed is unexplained.
+    EXPLAIN = {"direct_credit": "allocate", "dd_indemnity": "reverse_premium", "bank_charge": "post_expense"}
+
+    @staticmethod
+    def _key(e):
+        return (e["type"], e["reference"], round(e["amount"], 2))
+
+    def _reconcile(self, inp):
+        """Match the month's bank statement lines with the cash book, one for one by type, reference and amount."""
+        book = {}
+        for e in inp["cash_book"]:
+            if e.get("reversed"):  # an entry and its correction cancel out (a CFO-signed correction)
+                continue
+            book.setdefault(self._key(e), []).append(e)
+        matched, to_explain, unexplained = 0, [], []
+        for ln in inp["statement"]:
+            hits = book.get(self._key(ln))
+            if hits:
+                hits.pop()
+                matched += 1
+            elif ln["type"] in self.EXPLAIN:
+                to_explain.append({**ln, "action": self.EXPLAIN[ln["type"]]})
+            else:
+                unexplained.append({**ln, "side": "bank", "why": "on the bank statement but not in the cash book"})
+        for es in book.values():
+            unexplained += [{**e, "side": "books", "why": "in the cash book but not on the bank statement"} for e in es]
+        out = {"month": inp["month"], "lines": len(inp["statement"]), "matched": matched, "to_explain": to_explain,
+               "unexplained": unexplained}
+        reasons = [f"MATCHED_{matched}_OF_{len(inp['statement'])}"] + \
+            [f"EXPLAINED_{a.upper()}" for a in sorted({t["action"] for t in to_explain})] + \
+            ([f"UNEXPLAINED_{len(unexplained)}"] if unexplained else ["NOTHING_UNEXPLAINED"])
+        return self.result(out, reasons)
+
+    # ---- month-end close (section 13) ----------------------------------------------------------------------------
+    def _close(self, inp):
+        f = inp["facts"]
+        checks = [
+            ("collections_posted", f["results_posted"] == f["items_sent"],
+             f"{f['results_posted']} of {f['items_sent']} collection results posted"),
+            ("bank_reconciled", f["unexplained"] == 0 and abs(f["bank_balance"] - f["book_balance"]) < 0.005,
+             f"bank £{f['bank_balance']:,.2f}, books £{f['book_balance']:,.2f}, {f['unexplained']} unexplained"),
+            ("arrears_agree", abs(f["arrears_policies_gbp"] - f["arrears_control_gbp"]) < 0.005,
+             f"policies £{f['arrears_policies_gbp']:,.2f}, control account £{f['arrears_control_gbp']:,.2f}"),
+            ("suspense_reviewed", f["suspense_over_30_days_undecided"] == 0,
+             f"{f['suspense_items']} item(s) in suspense, {f['suspense_over_30_days_undecided']} over 30 days without a decision"),
+            ("reinsurance_on_cash", abs(f["ceded_gbp"] - f["ceded_expected_gbp"]) < 0.005,
+             f"ceded £{f['ceded_gbp']:,.2f} on premiums received"),
+            ("journal_balances", abs(f["journal_total_gbp"] - f["cash_movement_gbp"]) < 0.005,
+             f"journal £{f['journal_total_gbp']:,.2f}, cash movement £{f['cash_movement_gbp']:,.2f}"),
+        ]
+        checklist = [{"check": c, "passed": bool(ok), "detail": d} for c, ok, d in checks]
+        failed = [c["check"] for c in checklist if not c["passed"]]
+        out = {"month": inp["month"], "status": "closed" if not failed else "needs_sign_off", "checklist": checklist,
+               "failed": failed}
+        reasons = ["CLOSE_ALL_CHECKS_PASSED"] if not failed else [f"CLOSE_FAILED_{c.upper()}" for c in failed]
+        return self.result(out, reasons, needs_human="month_end_close" if failed else None)
