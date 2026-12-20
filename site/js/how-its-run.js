@@ -407,9 +407,48 @@
         return "<tr><td>" + esc(h.month) + "</td><td class=\"num\">" + money(h.profit_gbp) + "</td><td class=\"num\">" + gbp(h.own_funds_gbp) + "</td><td>" +
           (h.checks_failed.length ? "<strong>" + esc(h.checks_failed.map(function (k) { return CHECK[k] || k; }).join("; ")) + "</strong>" : "All agree") + "</td><td>" + esc(CLOSE[h.close] || h.close) + "</td></tr>";
       }).join("") + "</tbody></table></div></details>";
+    html += payablesHtml(f.payables);
     html += "<p class=\"muted small\">Planted posting errors (a journal posted to the wrong account, a missed accrual, a reversal posted twice) are tested in the <a href=\"https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md\">finance validation report</a>; each one must stop the close.</p>";
     $("finance-body").className = "";
     $("finance-body").innerHTML = html;
+  }
+
+  // ---- section 18: paying suppliers ------------------------------------------------------------------------------
+  var INV = { approved: "Approved, waiting for its payment run", paid: "Paid", pending: "With a person to decide", rejected: "Rejected",
+    disputed: "Disputed: a corrected invoice was asked for" };
+  var PKIND = { duplicate: "Invoice sent twice", over_contract: "More than the contract allows", uncontracted: "From a business with no contract",
+    bank_change: "Email asking to change a supplier's bank details (fraud)" };
+  var CAT = { running: "Running costs", administration: "Policy administration", acquisition: "Acquisition" };
+
+  function payablesHtml(p) {
+    if (!p) return "";
+    var m = p.month || {}, pl = p.planted || {}, by = p.budget_year || {}, bud = by.budget_gbp || {}, app = by.approved_gbp || {};
+    var html = "<h3 id=\"payables\">Paying suppliers</h3><p class=\"muted small\">Every supplier is fictional. The Payables agent checks each invoice against the contract and the budget and approves it up to £5,000; above that a Finance manager signs, above £25,000 the Chief Finance Officer. Every Friday the Finance agent pays what falls due, only to the bank details on the contract file: no one both approves and pays an invoice. A request to change bank details is only acted on after a person calls the supplier back on the number already on file.</p>";
+    html += "<div class=\"tiles\">" +
+      tile("Invoices this month", esc(m.invoices_received), esc(m.approved) + " approved by the agent, " + esc(m.referred) + " to a person, " + esc(m.rejected) + " rejected") +
+      tile("Paid this month", gbp(m.paid_gbp, 2), esc((m.runs || []).length) + " Friday payment run(s)") +
+      tile("Owed to suppliers", gbp(p.owed_gbp, 2), "Approved and not yet due") +
+      tile("Planted problems handled", pl.planted ? esc(pl.handled) + " of " + esc(pl.planted) : "–", pl.paid_to_fraudster ? "<strong>" + esc(pl.paid_to_fraudster) + " paid to a fraudster</strong>" : "Nothing paid to a fraudster") +
+      "</div>";
+    html += "<div class=\"card\"><h3>This month's invoices</h3><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Invoice</th><th>Supplier</th><th>For</th><th class=\"num\">Amount</th><th>Check</th><th>Status</th></tr></thead><tbody>" +
+      (p.invoices || []).map(function (i) {
+        return "<tr><td>" + esc(i.number) + "</td><td>" + esc(i.supplier) + "</td><td>" + esc(i.what) + "</td><td class=\"num\">" + gbp(i.amount, 2) + "</td><td>" + esc(i.check) + "</td><td>" +
+          esc(INV[i.status] || i.status) + (i.approved_by ? " (" + esc(i.approved_by === "payables" ? "Payables agent" : i.approved_by) + ")" : "") + (i.paid_on ? ", " + esc(i.paid_on) : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+    html += "<details><summary>Budget this year against approved invoices</summary><table class=\"examples\"><thead><tr><th>Category</th><th class=\"num\">Budget so far</th><th class=\"num\">Approved</th></tr></thead><tbody>" +
+      Object.keys(bud).map(function (k) { return "<tr><td>" + esc(CAT[k] || k) + "</td><td class=\"num\">" + gbp(bud[k]) + "</td><td class=\"num\">" + gbp(app[k] || 0) + "</td></tr>"; }).join("") +
+      "</tbody></table><p class=\"muted small\">The budget is the published expense formula: £20,000 a month, £4 per policy a month and £150 per new policy, split between the suppliers' contracts.</p></details>";
+    html += "<details><summary>Suppliers and their contracts</summary><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Supplier</th><th>For</th><th>Price</th><th>Bank details on file</th></tr></thead><tbody>" +
+      (p.suppliers || []).map(function (c) {
+        var price = gbp(c.rate, 2) + (c.basis === "month" ? " a month" : c.basis === "policy" ? " per policy a month" : " per new policy");
+        return "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.what) + "</td><td>" + price + "</td><td>" + esc(c.bank_details) + "</td></tr>";
+      }).join("") + "</tbody></table></div></details>";
+    html += "<details><summary>Requests to change bank details</summary>" + ((p.requests || []).length ? "<ul>" + p.requests.map(function (r) {
+      return "<li>" + esc(r.received) + ", " + esc(r.supplier_id) + ": " + esc(r.status) + (r.decided_by ? " (" + esc(r.decided_by) + ")" : "") + "</li>"; }).join("") + "</ul>" : "<p>None yet.</p>") + "</details>";
+    html += "<details><summary>Planted problems: what the suppliers' world hid and what the team did</summary><table class=\"examples\"><thead><tr><th>Problem</th><th>Planted</th><th>Handled right</th></tr></thead><tbody>" +
+      Object.keys(pl.by_kind || {}).map(function (k) { return "<tr><td>" + esc(PKIND[k] || k) + "</td><td>" + esc(pl.by_kind[k].planted) + "</td><td>" + esc(pl.by_kind[k].handled) + "</td></tr>"; }).join("") +
+      "</tbody></table></details>";
+    return html;
   }
 
   // ---- section 15: the team's work queue and a reconciliation the visitor can rerun -------------------------------

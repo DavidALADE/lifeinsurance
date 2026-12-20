@@ -13,6 +13,8 @@ SIMPLIFIED, for the simulation only:
       operational   3% of reserves
   Mortality and catastrophe partly diversify (square root of sum of squares);
   the others are added.
+* Claims notified but not yet settled are reserved at the amount proposed, net of reinsurance (section 18: a
+  claim over £250,000 waits for a second signature).
 * Own funds: assets less reserves, risk margin and what else the company owes (claims agreed but unpaid,
   suspense, overpayments: from the general ledger, section 17).
 * Risk margin: 4% cost of capital on the non-market SCR, held for an average
@@ -111,7 +113,7 @@ def expected_deaths_per_month(policies, basis=None) -> float:
 
 class ActuarialAgent(Agent):
     name = "actuarial"
-    version = "2.2.0"
+    version = "2.3.0"
     owner = "SMF20 Chief Actuary"
 
     def run(self, case, ctx: AgentContext):
@@ -151,13 +153,15 @@ class ActuarialAgent(Agent):
             v = _Valuer(curve, basis=basis, **kw)
             return sum(v.reserve(p) for p in policies) * net
 
-        reserves = total()
-        scr_mort = total(shock=MORTALITY_SHOCK) - reserves
+        # Claims notified but not yet settled (waiting for a signature), at the amount proposed, net of reinsurance.
+        outstanding = ctx.inputs.get("claims_outstanding_gbp", 0.0) * net
+        reserves = total() + outstanding
+        scr_mort = total(shock=MORTALITY_SHOCK) + outstanding - reserves
         scr_cat = CAT_SHOCK * sum(p["sum_assured"] for p in policies) * net
         rate_moves = []
         for s in (RATE_SHIFT, -RATE_SHIFT):
             d_assets = -sum(v * ASSET_DURATION.get(k, 0) * s for k, v in assets_by.items())
-            d_reserves = total(shift=s) - reserves
+            d_reserves = total(shift=s) + outstanding - reserves
             rate_moves.append(max(0.0, -(d_assets - d_reserves)))
         scr_rate = max(rate_moves)
         scr_op = OP_RISK * reserves
@@ -172,6 +176,7 @@ class ActuarialAgent(Agent):
         out = {
             "policies": len(policies),
             "reserves_net_gbp": round(reserves, 2),
+            "claims_outstanding_net_gbp": round(outstanding, 2),
             "risk_margin_gbp": round(risk_margin, 2),
             "scr_gbp": round(scr, 2),
             "scr_components_gbp": {"mortality": round(scr_mort, 2), "catastrophe": round(scr_cat, 2),

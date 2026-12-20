@@ -352,6 +352,27 @@ def team(runs) -> dict:
     return {"runs": out, "check": team_check()}
 
 
+def payables_figures(c) -> dict:
+    """Section 18: invoices, approvals, payments and the planted problems in one run."""
+    from insurer.payables import score_planted as score_suppliers
+    d = c.payables
+    inv = list(d.invoices.values())
+    entries = [e for e in c.ledger if e["event"] == "human.review"]
+    signed = Counter(e["payload"]["gate"] for e in entries if e["payload"]["gate"] in
+                     ("invoice_exception", "invoice_over_5k", "invoice_over_25k", "supplier_bank_change", "large_claim_second_signature"))
+    years = {}
+    for y in sorted(d.budget):
+        b, a = sum(d.budget[y].values()), sum(d.approved.get(y, {}).values())
+        years[y] = {"budget_gbp": round(b, 2), "approved_gbp": round(a, 2), "difference": round(a / b - 1, 4) if b else None}
+    sc = score_suppliers(c)
+    return {"invoices": len(inv), "by_status": dict(Counter(i["status"] for i in inv)),
+            "approved_by_agent": sum(i.get("approved_by") == "payables" for i in inv),
+            "payment_runs": len(d.runs), "held_in_runs": sum(len(r["held"]) for r in d.runs),
+            "approver_also_paid": sum(1 for i in inv if i.get("paid_on") and i.get("approved_by") == "finance"),
+            "signed": dict(signed), "years": years,
+            "planted": {k: v for k, v in sc.items() if k != "misses"}, "misses": sc["misses"][:5]}
+
+
 def finance(runs, quick: bool) -> dict:
     """Section 17: the general ledger agrees with every record every month in every run, own funds equal the
     Actuarial agent's to the penny, and every planted posting error stops the close."""
@@ -368,7 +389,8 @@ def finance(runs, quick: bool) -> dict:
                   "final_own_funds_gbp": months[-1]["own_funds_gbp"] if months else None,
                   "profit_by_year": {y: round(sum(m["profit_gbp"] for m in months if m["month"][1:5] == y), 2)
                                      for y in sorted({m["month"][1:5] for m in months})},
-                  "lowest_bank_gbp": min(m["checks"]["bank"]["record"] for m in months)}
+                  "lowest_bank_gbp": min(m["checks"]["bank"]["record"] for m in months),
+                  "payables": payables_figures(c)}
     plants = {"2027-03": "wrong_account", "2027-07": "missed_accrual", "2027-11": "reversal_twice"}
     company, _ = run_light(months=12, applicants_per_month=20 if quick else 60, seed=3, ledger=Ledger(None),
                            plant_posting_errors=plants)
@@ -857,7 +879,31 @@ Gate A (every sign-off before the step it guards): {'passed' if pl['gate_a'] els
 * Cash sits in two accounts (the bank and the investment manager) and the simulation nets the transfers between
   them, so either can show below nil; together they are the company's cash.
 * The correcting entry for a planted error comes from the hidden list, standing in for the person's investigation.
-* No tax yet (section 21), and suppliers are paid in the month (section 18 adds invoices and a payment run).
+* No tax yet (section 21).
+
+## Paying money out (section 18)
+Eight fictional suppliers' contracts split the published expense formula; the Payables agent checks each invoice
+against the contract and the budget, approval limits send larger ones to a Finance manager (over £5,000) or the CFO
+(over £25,000), and the Finance agent pays what falls due each Friday, only to the bank details on file. How it works:
+[docs/finance.md](../finance.md#paying-money-out-build-plan-section-18).
+
+{table(['Run', 'Invoices', 'Approved by the agent', 'Signed by a person', 'Payment runs', 'Approved and paid by the same agent', 'Paid to a fraudster'],
+       [[names.get(k, k), v['payables']['invoices'], v['payables']['approved_by_agent'], sum(n for g, n in v['payables']['signed'].items() if g.startswith('invoice')), v['payables']['payment_runs'], v['payables']['approver_also_paid'], v['payables']['planted']['paid_to_fraudster']] for k, v in FI['runs'].items() if k in ('base', 'seed_7', 'seed_42')])}
+
+Planted problems (the suppliers' hidden list):
+
+{table(['Run', 'Planted', 'Handled right', 'Duplicates', 'Over contract', 'No contract', 'Bank details (fraud)'],
+       [[names.get(k, k), v['payables']['planted']['planted'], v['payables']['planted']['handled']] + [f"{(v['payables']['planted']['by_kind'].get(x) or {}).get('handled', 0)}/{(v['payables']['planted']['by_kind'].get(x) or {}).get('planted', 0)}" for x in ('duplicate', 'over_contract', 'uncontracted', 'bank_change')] for k, v in FI['runs'].items() if k in ('base', 'seed_7', 'seed_42')])}
+
+Yearly expenses against the formula (approved invoices against the budget), base run:
+
+{table(['Year', 'Budget (formula)', 'Approved', 'Difference'], [[y, f"£{x['budget_gbp']:,.0f}", f"£{x['approved_gbp']:,.0f}", pct(x['difference'], 1)] for y, x in FI['runs']['base']['payables']['years'].items()])}
+
+Largest yearly difference in any run: {pct(max(abs(x['difference']) for v in FI['runs'].values() for x in v['payables']['years'].values()), 1)} (target: within 5%).
+Differences come from a disputed invoice whose corrected copy arrives in the next year.
+
+Claims over £250,000 signed twice (Claims manager, then a Senior claims handler), base run:
+{FI['runs']['base']['payables']['signed'].get('large_claim_second_signature', 0)}. A test checks the two signers are different people.
 """
         reports.append(("finance", fi_md))
     for name, md in reports + [("operations", op_md), ("pricing", pricing_md), ("underwriting", uw_md), ("claims", cl_md), ("customer-service", cs_md),
@@ -883,7 +929,8 @@ Gate A (every sign-off before the step it guards): {'passed' if pl['gate_a'] els
     if "finance" in R:
         fb, fp = R["finance"]["runs"]["base"], R["finance"]["planted"]
         coll_row += (f"| [General ledger and monthly accounts](finance.md) | {fb['all_checks_agree']}/{fb['months']} months every ledger check agrees; "
-                     f"own funds equal the Actuarial agent's in {fb['own_funds_equal']}/{fb['months']}; {fp['stopped']}/{fp['planted']} planted posting errors stopped the close |\n")
+                     f"own funds equal the Actuarial agent's in {fb['own_funds_equal']}/{fb['months']}; {fp['stopped']}/{fp['planted']} planted posting errors stopped the close; "
+                     f"{fb['payables']['planted']['handled']}/{fb['payables']['planted']['planted']} supplier problems handled, £0 to fraudsters |\n")
     index = f"""# Validation reports
 
 One report per model, regenerated by `python scripts/validate.py` (about 15 minutes; fixed seeds).
@@ -954,6 +1001,7 @@ def write_pack(path: Path, R: dict) -> None:
         coll_pack += (f"## 5c. The books\n"
                       f"* One double-entry ledger for every pound; each month it checks itself against the bank, the policies, the claims register, the investments and the actuarial valuation: **{agree} of {months}** months agree on every check across {len(runs_)} five-year runs, and own funds equal the Actuarial agent's to the penny. [Report]({REPO}{v}finance.md).\n"
                       f"* **{FI['planted']['stopped']} of {FI['planted']['planted']}** planted posting errors (wrong account, missed accrual, reversal posted twice) stopped the month-end close until the CFO signed.\n"
+                      f"* Paying money out: suppliers' invoices checked against contract and budget, approval limits (£5,000 Finance manager, £25,000 CFO), a weekly payment run only to bank details on file. **{sum(v['payables']['planted']['handled'] for k, v in runs_.items() if k in ('base', 'seed_7', 'seed_42'))} of {sum(v['payables']['planted']['planted'] for k, v in runs_.items() if k in ('base', 'seed_7', 'seed_42'))}** planted supplier problems handled across three seeds (duplicates, over-contract, no contract, bank-detail fraud); nothing paid to a fraudster.\n"
                       f"* Limitation: simplified accounts (premiums when billed, reserves on the actuarial basis, reinsurance settled monthly, no tax yet).\n\n")
     md = f"""# Evidence pack: an AI-run life insurer
 

@@ -31,6 +31,7 @@ LEDGER_CHECKS = {
     "suspense": ("Suspense agrees with the suspense list", "suspense list"),
     "reinsurance": ("Reinsurance agrees with the bordereau", "bordereau"),
     "expenses": ("Expenses agree with the expense schedule", "expense schedule"),
+    "suppliers": ("Money owed to suppliers agrees with the approved, unpaid invoices", "invoice register"),
     "technical_provisions": ("Technical provisions agree with the actuarial valuation", "actuarial valuation"),
     "own_funds": ("Own funds agree with the Actuarial agent's", "Actuarial agent"),
 }
@@ -38,7 +39,7 @@ LEDGER_CHECKS = {
 
 class FinanceAgent(Agent):
     name = "finance"
-    version = "1.3.0"
+    version = "1.4.0"
     owner = "SMF2 Chief Finance Officer"
 
     def run(self, case, ctx: AgentContext):
@@ -47,6 +48,8 @@ class FinanceAgent(Agent):
             return self._reconcile(ctx.inputs)
         if task == "close":
             return self._close(ctx.inputs)
+        if task == "payment_run":
+            return self._payment_run(ctx.inputs)
         return self._journal(ctx)
 
     def _journal(self, ctx: AgentContext):
@@ -70,8 +73,11 @@ class FinanceAgent(Agent):
         ceded = premiums * share
         commission = ceded * TREATY["reinsurance_commission"]
         recoveries = claims_paid * share
-        expenses = (EXPENSES["fixed_month_gbp"] + EXPENSES["per_policy_month_gbp"] * len(collections)
-                    + EXPENSES["acquisition_per_policy_gbp"] * inp.get("new_policies", 0))
+        if "supplier_payments_gbp" in inp:  # section 18: what the weekly payment runs paid suppliers this month
+            expenses = inp["supplier_payments_gbp"]
+        else:
+            expenses = (EXPENSES["fixed_month_gbp"] + EXPENSES["per_policy_month_gbp"] * len(collections)
+                        + EXPENSES["acquisition_per_policy_gbp"] * inp.get("new_policies", 0))
         journal = {
             "premiums_received": round(premiums, 2),
             "reinsurance_premium_ceded": round(-ceded, 2),
@@ -91,6 +97,7 @@ class FinanceAgent(Agent):
             })
         net_cash_flow = round(sum(journal.values()), 2)
         out = {"month": inp["month"], "journal": journal, "net_cash_flow_gbp": net_cash_flow,
+               "suppliers_paid_by_run": "supplier_payments_gbp" in inp,
                "expenses_by_kind": {"running": EXPENSES["fixed_month_gbp"],
                                     "administration": EXPENSES["per_policy_month_gbp"] * len(collections),
                                     "acquisition": EXPENSES["acquisition_per_policy_gbp"] * inp.get("new_policies", 0)},
@@ -99,6 +106,29 @@ class FinanceAgent(Agent):
         on_holiday = sum(c["paid"] is None for c in collections)
         reasons = [f"COLLECTED_{len(collections) - len(missed) - on_holiday}_OF_{len(collections) - on_holiday}",
                    f"LAPSED_{len(lapses)}", "BORDEREAU_PREPARED"] + ([f"PAYMENT_HOLIDAY_{on_holiday}"] if on_holiday else [])
+        return self.result(out, reasons)
+
+    # ---- the weekly supplier payment run (section 18) ---------------------------------------------------------------
+    def _payment_run(self, inp):
+        """Pay each approved invoice that falls due by the next run, only to the bank details on the contract file.
+        Segregation of duties: the Finance agent releases payments; it never approved the invoice it pays."""
+        paid, held = [], []
+        for ln in inp["lines"]:
+            why = None
+            if ln["status"] != "approved":
+                why = "not approved"
+            elif ln.get("paid_on"):
+                why = "already paid"
+            elif ln["approved_by"] == self.name:
+                why = "approved by the agent releasing the payment"
+            elif not ln.get("pay_to") or ln["pay_to"] != ln["details_on_file"]:
+                why = "not the bank details on the contract file"
+            (held if why else paid).append({**ln, **({"why": why} if why else {})})
+        total = round(sum(ln["amount"] for ln in paid), 2)
+        out = {"run_date": inp["run_date"], "paid": [{"number": ln["number"], "supplier_id": ln["supplier_id"],
+                                                    "amount": ln["amount"], "pay_to": ln["pay_to"]} for ln in paid],
+               "held": [{"number": ln["number"], "why": ln["why"]} for ln in held], "total_gbp": total}
+        reasons = [f"PAID_{len(paid)}_INVOICES"] + ([f"HELD_{len(held)}"] if held else []) + ["PAID_TO_DETAILS_ON_FILE"]
         return self.result(out, reasons)
 
     # ---- bank reconciliation (section 13) ------------------------------------------------------------------------

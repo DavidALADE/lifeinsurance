@@ -21,6 +21,8 @@ GATE_AGENT = {
     "complaint_rejection": "customer_service", "claim_decision": "claims", "regulatory_return": "regulatory_reporting",
     "basis_change": "actuarial", "month_end_close": "finance", "suspense_decision": "finance",
     "lapse_flagged_customer": "credit_control", "credit_control_exception": "credit_control",
+    "invoice_over_5k": "payables", "invoice_over_25k": "payables", "invoice_exception": "payables",
+    "supplier_bank_change": "payables", "large_claim_second_signature": "claims",
 }
 MAX_TEXT = 400
 OWN_SUBJECT = {"suspense_decision"}

@@ -105,7 +105,7 @@ BS_ORDER = ("Cash", "Investments", "Premiums receivable", "Reinsurance balances"
 
 PLANT_KINDS = ("wrong_account", "missed_accrual", "reversal_twice")
 # which journal each planted error spoils, and the ledger check it should trip
-PLANT_TARGET = {"wrong_account": ("expenses",), "missed_accrual": ("reserve_movement", "risk_margin_movement"),
+PLANT_TARGET = {"wrong_account": ("expenses", "invoice_approved"), "missed_accrual": ("reserve_movement", "risk_margin_movement"),
                 "reversal_twice": ("dd_unpaid",)}
 
 
@@ -151,6 +151,8 @@ class Books:
             return None
         planted = self.plant.get(self.month) if kind and kind in PLANT_TARGET.get(self.plant.get(self.month, ""), ()) \
             and not any(t["month"] == self.month for t in self.truth) else None
+        if planted == "wrong_account" and "5200" not in pence:  # only a journal with running costs in it
+            planted = None
         if planted:
             return self._planted(planted, date, memo, pence, source, actor, kind, ref)
         return self._write(date, memo, pence, source, actor, kind, ref)
@@ -169,7 +171,7 @@ class Books:
 
     def _planted(self, k, date, memo, pence, source, actor, kind, ref) -> dict[str, Any]:
         """Validation only: post the journal wrongly, and remember (hidden) how to put it right."""
-        if k == "wrong_account":  # the month's running costs posted to claims payable instead of running costs
+        if k == "wrong_account":  # running costs posted to claims payable instead of running costs
             wrong = dict(pence)
             moved = wrong.pop("5200", 0)
             wrong["2100"] = wrong.get("2100", 0) + moved
@@ -282,7 +284,8 @@ class Books:
                             round(fin["ceded_gbp"] - fin["journal"]["reinsurance_commission"]
                                   - fin["journal"]["reinsurance_recoveries"], 2)],
             "expenses": [this_month("5200", "5210", "5220"),
-                         -fin["journal"]["expenses"]],
+                         company.payables.approved_this_month if company.payables is not None else -fin["journal"]["expenses"]],
+            **({"suppliers": [-self.balance("2400"), company.payables.outstanding()]} if company.payables is not None else {}),
             "technical_provisions": [-self.balance("2000", "2010"),
                                      round(act["reserves_net_gbp"] + act["risk_margin_gbp"], 2)],
             "own_funds": [self.own_funds(), act["own_funds_gbp"]],
@@ -310,6 +313,11 @@ class Books:
              "journals": len(new), "journal_range": [new[0]["id"], new[-1]["id"]] if new else None,
              "planted": [t["kind"] for t in self.truth if t["month"] == company.today[:7]]}
         self.months.append(m)
+        pay = company.payables
+        if pay is not None:  # section 18: the month's approvals start again
+            if pay.months:
+                pay.months[-1].update(approved_gbp=pay.approved_this_month, owed_at_month_end_gbp=pay.outstanding())
+            pay.approved_this_month = 0.0
         self._mark = len(self.journals)
         self.month_moves, self.corrections = {}, {}
         if company.today[5:7] == "12":
