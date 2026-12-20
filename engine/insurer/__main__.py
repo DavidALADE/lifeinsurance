@@ -66,6 +66,7 @@ def main(argv=None) -> int:
     n.add_argument("--ledger", default="nightly-ledger.jsonl")
     n.add_argument("--out", help="write the night's report (JSON) here")
     n.add_argument("--agents", help="write what each agent did (JSON) here, as published in ops-data/agents.json")
+    sub.add_parser("team-check", help="check the Collections and Credit control team: scripted cases, planted errors, reruns")
     v = sub.add_parser("verify", help="check a ledger file's hash chain")
     v.add_argument("ledger")
 
@@ -134,6 +135,9 @@ def main(argv=None) -> int:
                           "book": report["book"], "solvency_ratio": report["solvency_ratio"],
                           "gate_a": g["A"]["passed"], "gate_b": g["B"]["status"]}, indent=2))
         return 0 if g["A"]["passed"] and g["B"]["status"] != "failed" else 1
+    elif args.cmd == "team-check":
+        from .team_check import main as team_check
+        return team_check()
     elif args.cmd == "verify":
         r = verify_file(args.ledger)
         print(f"{'OK' if r.ok else 'FAILED'}: {r.entries} entries" + (f" ({r.error})" if r.error else ""))

@@ -77,6 +77,7 @@ class Company:
     expected_deaths: float = 0.0
     money: Any = None  # the money trail (section 13): set by the simulation, see insurer/money.py
     credit: Any = None  # credit control (section 14): set by the simulation, see insurer/credit.py
+    queue: Any = None  # the team's work queue (section 15): set by the simulation, see insurer/queue.py
 
     def __post_init__(self):
         self.orchestrator.today = self.start
@@ -106,6 +107,8 @@ class Company:
         self.ledger.append(case_id=subject_id, actor="orchestrator", actor_type="system", event="gate.opened",
                            payload={"gate": gate, "signer_role": GATES[gate].signer_role, "review_id": r.review_id,
                                     "agent": agent})
+        from .queue import review_opened
+        review_opened(self, r)
         return r
 
     def pending_reviews(self) -> list[dict[str, Any]]:
@@ -453,6 +456,8 @@ class Company:
             if not note.strip():
                 raise ReviewError("a deliberate or reckless finding needs a note giving the reasons")
         r.status = "approved" if approve else "rejected"
+        from .queue import review_closed
+        review_closed(self, r, approve)
         self.ledger.append(case_id=r.subject_id, actor=reviewer, actor_type=actor_type, event="human.review",
                            payload={"gate": r.gate, "role": role, "approve": approve, "note": note,
                                     "review_id": review_id, **({"finding": finding} if finding else {})})
@@ -517,6 +522,7 @@ class Company:
             p["months_in_force"] += 1
             if add_months(date.fromisoformat(p["start_date"]), p["months_in_force"]).isoformat() > p["end_date"]:
                 self._set_policy_status(p["policy_id"], "expired", "term ended")
+        self.in_force_at_month_end = len(self.in_force())  # sign-offs after the last month-end can change the book
         self.month_index += 1
         self.orchestrator.today = add_months(date.fromisoformat(self.start), self.month_index).isoformat()
 

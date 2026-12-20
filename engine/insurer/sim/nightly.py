@@ -103,5 +103,51 @@ def collections_desk(company) -> dict[str, Any]:
         "planted_this_month": [t for t in mt.bank.truth if month and any(
             ln["line"] == t["line"] and ln["date"].startswith(month) for ln in lines)],
         "balances": {"bank_gbp": mt.bank.balance, "books_gbp": mt.book_balance},
+        "reconciliation_inputs": _rec_inputs(mt, last),
+        "queue": queue_desk(company),
         "method": "docs/collections.md",
     }
+
+
+def _rec_inputs(mt, last) -> dict[str, Any] | None:
+    """Section 15: the month's bank statement and cash book exactly as the month-end reconciliation read them, so a
+    visitor can rerun it in the browser with problems of their own planted (site/js/reconcile.js)."""
+    if not last or "marks" not in last:
+        return None
+    (a, b), (c, d) = last["marks"]["bank"], last["marks"]["book"]
+    keep = ("line", "date", "type", "reference", "amount")
+    return {"month": last["month"], "statement": [{k: ln.get(k) for k in keep} for ln in mt.bank.statement[a:b]],
+            "cash_book": [as_read(e, last["month"]) for e in mt.cash_book[c:d]]}
+
+
+def as_read(e: dict, month: str) -> dict[str, Any]:
+    """A cash book entry as the month's close read it: a correction the CFO signed later doesn't count yet."""
+    rev = bool(e.get("reversed")) and (e.get("reversed_at") or "")[:7] <= month[1:]
+    return {"date": e["date"], "type": e["type"], "reference": e["reference"], "amount": e["amount"], "reversed": rev}
+
+
+def queue_desk(company) -> dict[str, Any] | None:
+    """Section 15: the team's work queue. Open tickets, everything opened or closed in the last 30 simulated days,
+    and each round's measures. Tickets carry only ids and amounts."""
+    q = getattr(company, "queue", None)
+    if q is None or not q.rounds:
+        return None
+    from datetime import date, timedelta
+    from ..money import month_end
+    today = month_end(q.rounds[-1])
+    since = (date.fromisoformat(today) - timedelta(days=30)).isoformat()
+    views = [q.view(t, today) for t in q.tickets.values()]
+    recent = [v for v in views if v["opened"] >= since or (v["closed"] or "") >= since or v["closed"] is None]
+    by_owner: dict[str, dict[str, int]] = {}
+    for v in views:
+        o = by_owner.setdefault(v["owner"], {"tickets": 0, "open": 0, "on_time": 0, "late": 0, "owner_type": v["owner_type"]})
+        o["tickets"] += 1
+        o["open"] += v["closed"] is None
+        o["on_time"] += v["on_time"] is True
+        o["late"] += v["on_time"] is False
+    rounds = [{"round": i, "date": d, **q.round_measures(i)} for i, d in enumerate(q.rounds, start=1)]
+    open_t = sorted((v for v in views if v["closed"] is None), key=lambda v: v["opened"])
+    return {"as_of": today, "open": open_t, "oldest_open": open_t[0] if open_t else None,
+            "last_30_days": sorted(recent, key=lambda v: (v["opened"], v["id"]))[-300:],
+            "by_owner": by_owner, "rounds": rounds[-24:], "total_tickets": len(views),
+            "method": "docs/back-office-pattern.md"}

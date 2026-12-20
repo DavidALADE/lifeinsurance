@@ -63,6 +63,8 @@ def _event(company, pid: str, event: str, case: dict | None, **payload) -> None:
 
 def _close(company, case: dict, outcome: str) -> None:
     desk: CreditDesk = company.credit
+    if getattr(company, "queue", None) is not None:
+        company.queue.close(case["case_id"], company.today, outcome)
     case.update(status="closed", outcome=outcome, closed=company.today)
     desk.cases.pop(case["policy_id"], None)
     desk.closed.append(case)
@@ -190,6 +192,8 @@ def _lapse(company, case: dict, signed_by: str | None = None) -> bool:
     if not chk["agrees"]:
         company.credit._tally["lapse_check_disagreed"] += 1
         case["grace_ends"] = add_days(company.today, 30)  # put right what's missing first
+        if company.queue is not None:
+            company.queue.move_due(case["case_id"], case["grace_ends"])
         return False
     p = company.policies[pid]
     owed = round(p["arrears_gbp"] + p["deferred_gbp"], 2)
@@ -214,6 +218,8 @@ def sign_lapse(company, review, reviewer: str, approve: bool) -> None:
                                                        "(credit control, signed by the Customer care lead)")
     else:  # keep helping: another month of grace and letters
         case["grace_ends"] = add_days(company.today, 30)
+        if company.queue is not None:
+            company.queue.move_due(case["case_id"], case["grace_ends"])
         case["contacts"] = []
         case["reopened"] = case.get("reopened", 0) + 1
 
@@ -312,6 +318,8 @@ def credit_month(company, col: dict[str, Any], rec: dict[str, Any], profile=None
         else:  # something is missing from the record: send what's missing, give another grace period
             desk._tally["lapse_held"] += 1
             case["grace_ends"] = add_days(today, 30)
+            if company.queue is not None:
+                company.queue.move_due(case["case_id"], case["grace_ends"])
             if not any(m.startswith("letters") for m in out["missing"]):
                 continue
             plan = company.orchestrator.run_agent(pid, "credit_control", inputs={"task": "plan", "case": {
@@ -340,6 +348,9 @@ def credit_month(company, col: dict[str, Any], rec: dict[str, Any], profile=None
         case.update(route=plan["route"], grace_ends=plan["grace_ends"], offers=plan["offers"])
         desk.cases[pid] = case
         desk._tally["opened"] += 1
+        if company.queue is not None:
+            company.queue.open("arrears_case", case["case_id"], "credit_control", "agent", due, plan["grace_ends"],
+                               subject=pid, amount=r["amount"])
         desk._tally[f"opened_reason_{r['code'] or 'none'}"] += 1
         _event(company, pid, "credit.opened", case, code=r["code"], amount=r["amount"], grace_ends=plan["grace_ends"])
         if plan["route"] == "claims":

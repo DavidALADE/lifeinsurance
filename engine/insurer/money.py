@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
+from .queue import CLOSE_WORKING_DAYS, working_days_after
 from .sim.bank import SimulatedBank, reference
 
 SUSPENSE_DECISION_DAYS = 30
@@ -200,6 +201,10 @@ def reconcile_and_explain(company, results: list[dict]) -> dict[str, Any]:
             mt.book(a["date"], "direct_credit", a["amount"], a["reference"], suspense=True)
             mt.suspense.append({"line": a["line"], "date": a["date"], "amount": a["amount"],
                                 "reference": a["reference"], "opened": today, "decision": None})
+            if company.queue is not None:
+                company.queue.open("unmatched_receipt", f"BANK-{a['line']}", "collections", "agent", a["date"],
+                                   (date.fromisoformat(a["date"]) + timedelta(days=SUSPENSE_DECISION_DAYS)).isoformat(),
+                                   amount=a["amount"])
         found.append({"line": a["line"], "action": a["action"], "policy_id": a.get("policy_id"),
                       "matched_by": a.get("matched_by")})
     for t in first["to_explain"]:
@@ -269,6 +274,8 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
             r = company._open_review("suspense_decision", f"SUSPENSE-{s['line']}", "finance",
                                      {"suspense": dict(s), "proposal": "refund to the sender"})
             s["review_id"] = r.review_id
+            if company.queue is not None:
+                company.queue.close(f"BANK-{s['line']}", today, "passed to the Finance manager")
     facts = {"items_sent": len(col["run"]["items"]), "results_posted": len(col["results"]),
              "unexplained": len(final["unexplained"]), "bank_balance": mt.bank.balance, "book_balance": mt.book_balance,
              "arrears_policies_gbp": round(sum(p["arrears_gbp"] for p in company.policies.values()), 2),
@@ -280,6 +287,14 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         "task": "close", "month": company.month_id, "facts": facts})
     close = {**res.output, "facts": facts, "unexplained": final["unexplained"], "signed_by": None}
     mt.closes[company.month_id] = close
+    q = company.queue
+    if q is not None:  # the close runs on the first working day after month-end
+        ran = working_days_after(end, 1)
+        q.open("month_end_close", company.month_id, "finance", "agent", end, working_days_after(end, CLOSE_WORKING_DAYS))
+        for i, u in enumerate(final["unexplained"]):
+            q.open("reconciliation_difference", f"{company.month_id}-DIFF-{i + 1}", "finance", "agent", ran, ran,
+                   subject=company.month_id, amount=u["amount"])
+        q.close(company.month_id, ran, "closed" if not res.needs_human else "sent to the Chief Finance Officer")
     if res.needs_human:
         r = company._open_review("month_end_close", company.month_id, "finance", close)
         close["review_id"] = r.review_id
@@ -289,6 +304,19 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
     results = col["results"]
     synth = [r for r in results if not r.get("visitor")]
     first_line = rec["first"]
+    # Section 15: how old the arrears are (each policy's arrears by its oldest unpaid premium), and how this month's
+    # planted problems were handled.
+    by_age = {"0_30": 0.0, "31_60": 0.0, "61_90": 0.0, "over_90": 0.0}
+    for p in company.in_force():
+        if p["arrears_gbp"] <= 0 or not p["unpaid_refs"]:
+            continue
+        ym = min(r.rsplit("-", 1)[1] for r in p["unpaid_refs"])
+        days = (date.fromisoformat(end) - date(int(ym[:4]), int(ym[4:6]), 1)).days
+        k = "0_30" if days <= 30 else "31_60" if days <= 60 else "61_90" if days <= 90 else "over_90"
+        by_age[k] = round(by_age[k] + p["arrears_gbp"], 2)
+    ids = {ln["line"] for ln in mt.bank.statement[mt._bank_mark:]}
+    found = {f["line"]: f for f in rec["found"]}
+    planted = [_judge(t, found.get(t["line"])) for t in mt.bank.truth if t["line"] in ids]
     mt.months.append({
         "month": company.month_id, "collection_date": collection_date(today),
         "items": len(results), "collected_gbp": round(sum(r["amount"] for r in results if r["paid"]), 2),
@@ -299,15 +327,18 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         "advance_notices": len(col["run"]["advance_notices"]),
         "arrears": {"policies": sum(1 for p in company.in_force() if p["arrears_gbp"] > 0),
                     "gbp": mt.arrears_control, "cleared_this_month": len(rec["cleared"]),
-                    "written_off_on_lapse_gbp": round(written_off, 2),
+                    "written_off_on_lapse_gbp": round(written_off, 2), "by_age_gbp": by_age,
                     "instalment_plans_ended_gbp": round(deferred_off, 2)},
         "reconciliation": {"bank_lines": first_line["lines"], "matched_first_time": first_line["matched"],
                            "explained": rec["found"], "unexplained": final["unexplained"]},
         "suspense": {"items": facts["suspense_items"], "gbp": round(sum(s["amount"] for s in mt.suspense
                                                                          if s["decision"] is None), 2)},
         "money": rec["money"], "lapses": len(fin["lapses"]),
+        "planted": {"planted": len(planted), "handled": sum(j != "wrong" for j in planted)},
         "close": {"status": close["status"], "failed": close["failed"], "review_id": close.get("review_id")},
         "balances": {"bank": mt.bank.balance, "books": mt.book_balance},
+        # where this month's reconciliation inputs sit, so the desk can publish them (section 15 replay)
+        "marks": {"bank": [mt._bank_mark, len(mt.bank.statement)], "book": [mt._book_mark, len(mt.cash_book)]},
     })
     mt._bank_mark, mt._book_mark, mt._bank_open = len(mt.bank.statement), len(mt.cash_book), mt.bank.balance
     return close
@@ -327,11 +358,16 @@ def sign_close(company, review, reviewer: str, approve: bool, note: str) -> None
             for e in mt.cash_book:
                 if (not e.get("reversed") and e["type"] == u["type"] and e["reference"] == u["reference"]
                         and abs(e["amount"] - u["amount"]) < 0.005):
-                    e["reversed"] = True
-                    mt.book(company.today, e["type"], -e["amount"], f"CORRECTION-{e['reference']}", reversed=True)
+                    e["reversed"], e["reversed_at"] = True, company.today
+                    mt.book(company.today, e["type"], -e["amount"], f"CORRECTION-{e['reference']}", reversed=True,
+                            reversed_at=company.today)
                     break
         company.ledger.append(case_id=review.subject_id, actor="orchestrator", actor_type="system", event="books.closed",
                               payload={"month": p["month"], "signed_by": reviewer, "failed": p["failed"]})
+        if company.queue is not None:
+            for t in company.queue.open_tickets():
+                if t["kind"] == "reconciliation_difference" and t["subject"] == p["month"]:
+                    company.queue.close(t["ref"], company.today, "corrected, signed by the Chief Finance Officer")
         for m in company.money.months:
             if m["month"] == p["month"]:
                 m["close"]["status"] = "closed_with_sign_off"
@@ -363,6 +399,16 @@ EXPECTED_ACTION = {"arrears_no_reference": "clear_arrears", "arrears_transfer": 
                    "bank_charge": "post_expense", "unknown_sender": "suspense"}
 
 
+def _judge(t: dict, f: dict | None) -> str:
+    """right, parked (held safely in suspense) or wrong: what the company did with one planted problem."""
+    if (f is not None and f["action"] == EXPECTED_ACTION[t["kind"]]
+            and (t.get("policy_id") is None or f.get("policy_id") == t["policy_id"])):
+        return "right"
+    if f is not None and f["action"] == "suspense" and t["kind"] == "arrears_no_reference":
+        return "parked"
+    return "wrong"
+
+
 def score_planted(company) -> dict[str, Any]:
     """Compare what the company found with the bank's hidden list of planted problems (validation only)."""
     found = {}
@@ -375,11 +421,10 @@ def score_planted(company) -> dict[str, Any]:
         k = by_kind.setdefault(t["kind"], {"planted": 0, "handled_right": 0, "parked_safely": 0})
         k["planted"] += 1
         f = found.get(t["line"])
-        ok = (f is not None and f["action"] == EXPECTED_ACTION[t["kind"]]
-              and (t.get("policy_id") is None or f.get("policy_id") == t["policy_id"]))
-        if ok:
+        j = _judge(t, f)
+        if j == "right":
             k["handled_right"] += 1
-        elif f is not None and f["action"] == "suspense" and t["kind"] == "arrears_no_reference":
+        elif j == "parked":
             k["parked_safely"] += 1  # two policies owed the same amount: rules can't tell, so it waits in suspense
         else:
             misses.append({**t, "found": f})

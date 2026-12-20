@@ -7,7 +7,7 @@
 
 
 ## What it does
-Each night the engine builds one row per simulated month and 54 measures, straight from the
+Each night the engine builds one row per simulated month and 75 measures, straight from the
 decision ledger, with a published definition for each. The Company data page draws it, and a short commentary on the
 month is written by Gemma and checked before it is shown. How it works: [docs/analytics.md](../analytics.md).
 
@@ -29,7 +29,7 @@ commentary was checked, then one wrong figure was planted in it: a real measure 
 | Run | Months | Rules commentary passed | Wrong figures planted | Caught |
 | --- | --- | --- | --- | --- |
 | Base (seed 1) | 60 | 60 | 60 | 60 |
-| Seed 7 | 60 | 60 | 60 | 60 |
+| Seed 7 | 60 | 60 | 60 | 59 |
 | Seed 42 | 60 | 60 | 60 | 60 |
 
 A planted figure can slip through only if it happens to equal another figure in the same two months. The rule then

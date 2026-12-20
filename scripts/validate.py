@@ -332,6 +332,25 @@ def credit_control(runs) -> dict:
     return {"runs": out, "scripted": last, "ombudsman": {"decisions": 5, "at_least_as_good": 5}}
 
 
+def team(runs) -> dict:
+    """Section 15: the work queue over five years and the one-command team check."""
+    from insurer.team_check import run as team_check
+    out = {}
+    for k, r in runs.items():
+        if k not in ("base", "seed_7", "seed_42"):
+            continue
+        q = r["company"].queue
+        ts = list(q.tickets.values())
+        judged = [t for t in ts if q.on_time(t) is not None]
+        kinds = Counter(t["kind"] for t in ts)
+        late = Counter(t["kind"] for t in judged if not q.on_time(t))
+        out[k] = {"tickets": len(ts), "people": sum(t["owner_type"] == "person" for t in ts),
+                  "judged": len(judged), "on_time": sum(bool(q.on_time(t)) for t in judged),
+                  "open_at_end": len(q.open_tickets()), "kinds": dict(kinds), "late": dict(late),
+                  "due_moved": sum(t["due_moved"] > 0 for t in ts)}
+    return {"runs": out, "check": team_check()}
+
+
 def analytics(runs) -> dict:
     """Section 16: the monthly dataset agrees with the books in every run, the CSV alone recomputes the totals, and the
     commentary rule passes the rules-written commentary every month and stops planted wrong numbers."""
@@ -698,6 +717,31 @@ comparison: [docs/credit-control.md](../credit-control.md#ombudsman-test-set-lap
   Its catch rate on real wording is not measured.
 * The Ombudsman decisions mostly predate ICOBS 2.7, so they show the floor, not today's standard.
 """
+        if "team" in R:
+            TM = R["team"]
+            labels = {"arrears_case": "Missed premium", "unmatched_receipt": "Money not yet matched", "reconciliation_difference": "Bank and books differ",
+                      "month_end_close": "Close the month", "support_request": "Support beyond the rules", "lapse_decision": "Lapse of a customer showing difficulty",
+                      "restart_review": "Restart with a health change", "close_sign_off": "Sign a close that failed a check", "suspense_decision": "Decide on unmatched money"}
+            b = TM["runs"]["base"]
+            cc_md += f"""
+## Running the team (section 15)
+Every piece of the team's work is a ticket in one work queue with an owner and a due time. How it works and the
+lessons: [docs/back-office-pattern.md](../back-office-pattern.md).
+
+{table(['Run', 'Tickets', 'For a person', 'Judged', 'On time', 'Due date moved (lapse held)', 'Open at the end'],
+       [[rname[k], v['tickets'], v['people'], v['judged'], f"{v['on_time']} ({pct(v['on_time'] / v['judged'] if v['judged'] else None)})", v['due_moved'], v['open_at_end']] for k, v in TM['runs'].items()])}
+
+By kind, base run:
+
+{table(['Work', 'Tickets', 'Late'], [[labels.get(k, k), n, b['late'].get(k, 0)] for k, n in sorted(b['kinds'].items(), key=lambda x: -x[1])])}
+
+A missed-premium ticket is late when the case is still open a round after its grace period ended: a lapse held for a
+missing record, or waiting for the Customer care lead.
+
+One-command check (`cd engine && python -m insurer team-check`):
+
+{table(['Check', 'Result', 'Detail'], [[k.replace('_', ' '), {True: 'pass', False: 'FAIL', None: 'skipped'}[v['passed']], v['detail']] for k, v in TM['check'].items() if isinstance(v, dict)])}
+"""
         reports.append(("credit-control", cc_md))
     if "analytics" in R:
         AN = R["analytics"]["runs"]
@@ -897,7 +941,7 @@ def main(argv=None) -> int:
     R = {"pricing": pricing(runs), "underwriting": underwriting(runs["base"]), "claims": claims(),
          "customer_service": customer_service(runs["base"]), "reserving": reserving(stress),
          "checkers": checkers(runs["base"]), "live_ai": live_ai(args.gateway, gw), "operations": operations(gw),
-         "collections": collections(runs, args.quick), "credit_control": credit_control(runs), "analytics": analytics(runs),
+         "collections": collections(runs, args.quick), "credit_control": credit_control(runs), "team": team(runs), "analytics": analytics(runs),
          "settings": {"years": years, "applicants_per_month": apps, "quick": args.quick}}
     if args.quick:
         import tempfile

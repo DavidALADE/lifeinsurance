@@ -1346,11 +1346,98 @@
    "at_least_as_good": 5
   }
  },
+ "team": {
+  "runs": {
+   "base": {
+    "tickets": 1125,
+    "people": 131,
+    "judged": 1114,
+    "on_time": 1113,
+    "open_at_end": 11,
+    "kinds": {
+     "month_end_close": 60,
+     "arrears_case": 807,
+     "support_request": 7,
+     "unmatched_receipt": 127,
+     "suspense_decision": 123,
+     "lapse_decision": 1
+    },
+    "late": {
+     "arrears_case": 1
+    },
+    "due_moved": 0
+   },
+   "seed_7": {
+    "tickets": 1069,
+    "people": 109,
+    "judged": 1059,
+    "on_time": 1059,
+    "open_at_end": 10,
+    "kinds": {
+     "month_end_close": 60,
+     "arrears_case": 796,
+     "unmatched_receipt": 104,
+     "suspense_decision": 102,
+     "support_request": 6,
+     "restart_review": 1
+    },
+    "late": {},
+    "due_moved": 0
+   },
+   "seed_42": {
+    "tickets": 1072,
+    "people": 125,
+    "judged": 1046,
+    "on_time": 1045,
+    "open_at_end": 26,
+    "kinds": {
+     "month_end_close": 60,
+     "unmatched_receipt": 130,
+     "arrears_case": 757,
+     "suspense_decision": 119,
+     "support_request": 3,
+     "restart_review": 2,
+     "lapse_decision": 1
+    },
+    "late": {
+     "arrears_case": 1
+    },
+    "due_moved": 0
+   }
+  },
+  "check": {
+   "scripted_cases": {
+    "passed": true,
+    "detail": "22 passed"
+   },
+   "book_errors": {
+    "passed": true,
+    "detail": "3 of 3 planted book errors stopped the close; other months closed on their own: yes"
+   },
+   "bank_problems": {
+    "passed": true,
+    "detail": "20 of 20 problems planted by the bank handled as intended (0 held safely in suspense)"
+   },
+   "gate_a": {
+    "passed": true,
+    "detail": "every sign-off before the step it guards"
+   },
+   "work_queue": {
+    "passed": true,
+    "detail": "37 tickets, 0 open at the end"
+   },
+   "reruns_the_same": {
+    "passed": true,
+    "detail": "every team measure and every ticket identical on a second run"
+   },
+   "ok": true
+  }
+ },
  "analytics": {
   "runs": {
    "base": {
     "months": 60,
-    "measures": 54,
+    "measures": 75,
     "reconciliation": [],
     "checks": 7,
     "recompute_differences": [],
@@ -1373,13 +1460,13 @@
    },
    "seed_7": {
     "months": 60,
-    "measures": 54,
+    "measures": 75,
     "reconciliation": [],
     "checks": 7,
     "recompute_differences": [],
     "rules_commentary_passes": 60,
     "planted_numbers": 60,
-    "planted_caught": 60,
+    "planted_caught": 59,
     "totals": {
      "months": 60,
      "applications": 6000,
@@ -1396,7 +1483,7 @@
    },
    "seed_42": {
     "months": 60,
-    "measures": 54,
+    "measures": 75,
     "reconciliation": [],
     "checks": 7,
     "recompute_differences": [],
@@ -1418,7 +1505,7 @@
     }
    }
   },
-  "measures": 54
+  "measures": 75
  },
  "settings": {
   "years": 5,

@@ -12,6 +12,7 @@ import csv
 import io
 import re
 from collections import Counter
+from datetime import date
 from typing import Any
 
 # Bacs reason codes as the bank's statement names them (sim/bank.py), shortened for column names.
@@ -20,6 +21,9 @@ REASONS = {"Refer to payer": "0", "Instruction cancelled": "1", "Payer deceased"
 LEDGER = "the month's ledger entries"
 MONTHLY = "the month's published figures (company.monthly)"
 MONEY = "the Collections desk's month (money trail, section 13)"
+QUEUE = "the team's work queue (section 15, insurer/queue.py)"
+UNIT_GBP = 0.011 / 1000 * 0.79  # Workers AI list price per unit, in £ at the rate used in docs/cost-per-decision.md
+TEAM_AGENTS = ("collections", "credit_control", "finance")
 
 
 def _m(id, group, label, unit, definition, source, headline=False):
@@ -102,6 +106,41 @@ MEASURES: list[dict[str, Any]] = [
     _m("credit_lapses", "credit", "Lapses after the full process", "count",
        "Policies credit control lapsed after letters, an offer of support and the second line's check (credit.lapsed).", LEDGER),
     _m("reinstatements", "credit", "Policies restarted", "count", "Lapsed policies restarted within 6 months (credit.reinstated).", LEDGER),
+    # Running the team (section 15): the Collections and Credit control team's work queue and measures
+    _m("collected_on_retry_share", "team", "Collected on the second try", "share",
+       "Of premiums collected again on day 10 (Bacs reason 0), the share the bank paid (credit.represented).", LEDGER),
+    _m("arrears_0_30_gbp", "team", "Arrears up to 30 days old", "gbp",
+       "Arrears at month end on policies whose oldest unpaid premium is up to 30 days old.", MONEY),
+    _m("arrears_31_60_gbp", "team", "Arrears 31 to 60 days old", "gbp", "As above, 31 to 60 days old.", MONEY),
+    _m("arrears_61_90_gbp", "team", "Arrears over 60 days old", "gbp", "As above, over 60 days old.", MONEY),
+    _m("lapse_rate_annual", "team", "Yearly lapse rate", "share",
+       "Lapses in the month times 12, divided by policies in force at month end.", LEDGER),
+    _m("recon_auto_cleared_share", "team", "Bank lines cleared automatically", "share",
+       "Bank lines matched to the books or explained by the rules, as a share of all the month's bank lines.", MONEY),
+    _m("recon_days_to_clear", "team", "Days to clear a difference", "days",
+       "Average days from opening to closing for unmatched money and reconciliation differences closed in the month (work queue).", QUEUE),
+    _m("close_working_day", "team", "Working day the books closed", "days",
+       "Working days after month end on which the month-end close finished (by the rules or with the CFO's signature).", QUEUE),
+    _m("close_items_open", "team", "Close checks failed", "count", "Month-end checklist items that did not pass.", MONEY),
+    _m("saved_rate_difficulty", "team", "Kept cover: customers showing difficulty", "share",
+       "Of arrears cases closed in the month saved or lapsed, where the customer showed signs of difficulty: the share saved (Consumer Duty).", LEDGER),
+    _m("saved_rate_others", "team", "Kept cover: other customers", "share", "The same for customers who showed no sign of difficulty.", LEDGER),
+    _m("team_decisions", "team", "Team decisions", "count",
+       "Decisions by the team's agents: collections, credit control, finance and the second line's lapse checks.", LEDGER),
+    _m("team_ai_units", "team", "Team AI allowance used", "count",
+       "Cloudflare Workers AI units the team's decisions used. The nightly run uses the rules only, so this is 0 there.", LEDGER),
+    _m("team_cost_per_decision_gbp", "team", "Team cost per decision", "gbp",
+       "AI units times the Workers AI list price ($0.011 per 1,000 units, at £0.79 per $), divided by team decisions.", LEDGER),
+    _m("team_people_share", "team", "Team work sent to a person", "share",
+       "Work-queue tickets for a person opened in the month, divided by team decisions.", QUEUE),
+    _m("planted_caught_share", "team", "Planted problems handled", "share",
+       "Problems the simulated bank planted in the month that the team handled as intended (or held safely in suspense).", MONEY),
+    _m("queue_opened", "team", "Work opened", "count", "Work-queue tickets opened in the month.", QUEUE),
+    _m("queue_closed", "team", "Work closed", "count", "Work-queue tickets closed in the month.", QUEUE),
+    _m("queue_open", "team", "Work open at month end", "count", "Tickets still open at month end.", QUEUE),
+    _m("queue_oldest_days", "team", "Oldest open item", "days", "Age at month end of the oldest open ticket.", QUEUE),
+    _m("queue_due_met_share", "team", "Work done on time", "share",
+       "Of tickets falling due in the month, the share closed by then. A person's ticket is due in the next monthly round.", QUEUE),
 ]
 
 IDS = [m["id"] for m in MEASURES]
@@ -121,6 +160,7 @@ def monthly_dataset(company) -> list[dict[str, Any]]:
     """One row per simulated month. Every value is a number (or None where it can't exist yet)."""
     rows = []
     money_months = {m["month"]: m for m in (company.money.months if company.money else [])}
+    company._flagged_cases = {e["payload"].get("arrears_case") for e in company.ledger if e["event"] == "credit.flag"}
     for month, entries in zip(company.monthly, _slices(company)):
         ev = Counter(e["event"] for e in entries)
         dec = [e for e in entries if e["event"] == "agent.decision"]
@@ -175,9 +215,58 @@ def monthly_dataset(company) -> list[dict[str, Any]]:
             "arrears_saved": sum(1 for e in entries if e["event"] == "credit.closed"
                                  and e["payload"].get("outcome") in ("paid_up", "arrangement", "represented")),
             "credit_lapses": ev["credit.lapsed"], "reinstatements": ev["credit.reinstated"],
+            **_team(company, len(rows) + 1, month, entries, dec, mm),
         }
         rows.append(row)
     return rows
+
+
+def _team(company, round_no: int, month: dict, entries: list, dec: list, mm: dict) -> dict[str, Any]:
+    """Section 15's measures for one month."""
+    from .queue import working_days_between
+    rep = [e["payload"].get("paid") for e in entries if e["event"] == "credit.represented"]
+    ages = (mm.get("arrears") or {}).get("by_age_gbp") or {}
+    rc = mm.get("reconciliation") or {}
+    lines = rc.get("bank_lines") or 0
+    team = [e for e in dec if e["actor"] in TEAM_AGENTS
+            or (e["actor"] == "risk_compliance" and (e["payload"].get("output") or {}).get("case"))]
+    units = sum((e["payload"].get("model") or {}).get("units") or 0 for e in team)
+    ended = [e["payload"] for e in entries if e["event"] == "credit.closed"
+             and e["payload"].get("outcome") in ("paid_up", "arrangement", "represented", "lapsed")]
+    flagged = company._flagged_cases if ended else set()
+    def saved(group):
+        return _r(sum(x["outcome"] != "lapsed" for x in group) / len(group), 4) if group else None
+    q = getattr(company, "queue", None)
+    qm = q.round_measures(round_no) if q is not None and round_no <= len(q.rounds) else None
+    closed = [t for t in q.tickets.values() if t["closed_round"] == round_no] if qm else []
+    clear = [(date.fromisoformat(t["closed"]) - date.fromisoformat(t["opened"])).days for t in closed
+             if t["kind"] in ("unmatched_receipt", "reconciliation_difference", "suspense_decision")]
+    close_t = [t for t in (q.tickets.values() if qm else []) if t["kind"] in ("month_end_close", "close_sign_off")
+               and t["subject" if t["kind"] == "close_sign_off" else "ref"] == month["month"] and t["closed"]]
+    from .money import month_end
+    close_day = (max(working_days_between(month_end(month["month"][1:] + "-01"), t["closed"]) for t in close_t)
+                 if close_t else None)
+    planted = mm.get("planted") or {}
+    return {
+        "collected_on_retry_share": _r(sum(bool(x) for x in rep) / len(rep), 4) if rep else None,
+        "arrears_0_30_gbp": ages.get("0_30") if mm else None, "arrears_31_60_gbp": ages.get("31_60") if mm else None,
+        "arrears_61_90_gbp": (_r(ages.get("61_90", 0) + ages.get("over_90", 0)) if ages else (None if not mm else 0.0)),
+        "lapse_rate_annual": _r(sum(1 for e in entries if e["event"] == "policy.status" and e["payload"].get("status") == "lapsed")
+                                * 12 / month["in_force"], 4) if month["in_force"] else None,
+        "recon_auto_cleared_share": _r((rc.get("matched_first_time", 0) + len(rc.get("explained", []))) / lines, 4) if lines else None,
+        "recon_days_to_clear": _r(sum(clear) / len(clear), 1) if clear else None,
+        "close_working_day": close_day,
+        "close_items_open": len((mm.get("close") or {}).get("failed", [])) if mm else None,
+        "saved_rate_difficulty": saved([x for x in ended if x.get("arrears_case") in flagged]),
+        "saved_rate_others": saved([x for x in ended if x.get("arrears_case") not in flagged]),
+        "team_decisions": len(team), "team_ai_units": units,
+        "team_cost_per_decision_gbp": _r(units * UNIT_GBP / len(team), 6) if team else None,
+        "team_people_share": _r(qm["people_opened"] / len(team), 4) if qm and team else None,
+        "planted_caught_share": _r(planted["handled"] / planted["planted"], 4) if planted.get("planted") else None,
+        "queue_opened": qm["opened"] if qm else None, "queue_closed": qm["closed"] if qm else None,
+        "queue_open": qm["open"] if qm else None, "queue_oldest_days": qm["oldest_days"] if qm else None,
+        "queue_due_met_share": _r(qm["due_met"] / qm["due"], 4) if qm and qm["due"] else None,
+    }
 
 
 def totals(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -200,13 +289,15 @@ def reconcile(company, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     journals = [e["payload"]["output"]["journal"] for e in entries
                 if e["event"] == "agent.decision" and e["actor"] == "finance" and "journal" in e["payload"]["output"]]
     paid_claims = sum(c.get("paid_gbp") or 0 for c in company.claims.values() if c.get("status") == "settled")
+    book_end = getattr(company, "in_force_at_month_end", len(company.in_force()))
     checks = [
         ("every_month_has_a_row", len(rows) == len(company.monthly), f"{len(rows)} rows, {len(company.monthly)} months"),
         ("applications_match_cases", t["applications"] == len(o.cases), f"{t['applications']} against {len(o.cases)} cases"),
         ("premiums_match_journals", abs(t["premiums_collected_gbp"] - sum(j.get("premiums_received", 0) for j in journals)) < 0.01,
          f"£{t['premiums_collected_gbp']:,.2f}"),
         ("claims_match_claims_register", abs(t["claims_paid_gbp"] - paid_claims) < 0.01, f"£{t['claims_paid_gbp']:,.2f} against £{paid_claims:,.2f}"),
-        ("in_force_matches_book", t["in_force_at_end"] == len(company.in_force()), f"{t['in_force_at_end']} against {len(company.in_force())}"),
+        ("in_force_matches_book", t["in_force_at_end"] == book_end,
+         f"{t['in_force_at_end']} against {book_end} at the last month-end ({len(company.in_force())} now)"),
         ("decisions_match_ledger", t["decisions"] == sum(1 for e in entries if e["event"] == "agent.decision"),
          f"{t['decisions']} decisions"),
         ("sign_offs_match_ledger", t["sign_offs"] == sum(1 for e in entries if e["event"] == "human.review"), f"{t['sign_offs']} sign-offs"),

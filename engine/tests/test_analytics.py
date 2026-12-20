@@ -22,7 +22,7 @@ def test_one_row_per_month_with_every_measure_and_a_definition():
     assert [r["month"] for r in rows] == [m["month"] for m in company.monthly]
     assert all(set(r) == {"month", *A.IDS} for r in rows)
     assert len(set(A.IDS)) == len(A.IDS)
-    assert all(m["definition"] and m["unit"] in {"count", "gbp", "share", "ratio", "rate", "flag"} for m in A.MEASURES)
+    assert all(m["definition"] and m["unit"] in {"count", "gbp", "share", "ratio", "rate", "flag", "days"} for m in A.MEASURES)
 
 
 def test_dataset_agrees_with_the_books_and_is_reproducible():

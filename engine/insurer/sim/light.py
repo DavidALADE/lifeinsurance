@@ -25,6 +25,7 @@ from ..limits import GATES
 from ..models.config import ModelConfig
 from ..agents.underwriting import simulated_referral
 from ..orchestrator import Orchestrator
+from ..queue import WorkQueue
 from ..credit import CreditDesk, credit_month
 from ..money import MoneyTrail, collection_run, pay_and_close, reconcile_and_explain
 from .bank import SimulatedBank
@@ -76,6 +77,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
     world = World(seed=seed, start=start, mortality_scale=mortality_scale, applicant_mix=applicants)
     company.money = MoneyTrail(SimulatedBank(seed=seed), plant_book_error=set(plant_book_errors))
     company.credit = CreditDesk(behaviour=PayerBehaviour(seed=seed))
+    company.queue = WorkQueue()
 
     def payer(pid):  # what the bank's simulation knows about the payer; None for a visitor's policy
         p = company.policies[pid]
@@ -88,6 +90,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
     synthetic = lambda: [p for p in company.in_force() if not p.get("visitor")]  # noqa: E731
     for m in range(months):
         company.month_marks.append(len(o.ledger))
+        company.queue.start_round(company.today)
         if rates is not None:
             company.mark_to_market(rates.curve if m == 0 else rates.step())
         if visitors is not None:
