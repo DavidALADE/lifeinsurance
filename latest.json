@@ -79,7 +79,7 @@
    "onboarding": 108,
    "customer_service": 5,
    "collections": 4,
-   "finance": 15,
+   "finance": 18,
    "payables": 25,
    "investment": 3,
    "actuarial": 3,
@@ -89,7 +89,7 @@
    "regulatory_reporting": 1
   },
   "decisions_by_implementation": {
-   "rules": 773
+   "rules": 776
   },
   "basis_changes": [],
   "returns": {
@@ -108,6 +108,9 @@
    "gilt_10y": 0.01504,
    "actual_to_expected_deaths": 0.0,
    "basis": "ONS-2023-25-BUY",
+   "treaty": "ILLUSTRATIVE-QS-50",
+   "capital_step": "normal",
+   "projected_min": 6.24,
    "alerts": 2,
    "audit_findings": 0,
    "collections": {
@@ -123,9 +126,9 @@
    }
   },
   "ledger": {
-   "entries": 1850,
+   "entries": 1853,
    "verified": true,
-   "head": "86619acb465b43f67119f1d68ba1f347e608b82cfd5e0e8531193a3c59549003"
+   "head": "c06f99708b89040a170e1d3f8b9a9cd525a671b869e38b1ef8e1c412ed2ac7de"
   },
   "rates": {
    "kind": "historical",
@@ -169,6 +172,9 @@
    "gilt_10y": 0.01635,
    "actual_to_expected_deaths": null,
    "basis": "ONS-2023-25-BUY",
+   "treaty": "ILLUSTRATIVE-QS-50",
+   "capital_step": "normal",
+   "projected_min": 5.968,
    "alerts": 0,
    "audit_findings": 0,
    "collections": {
@@ -195,6 +201,9 @@
    "gilt_10y": 0.0141,
    "actual_to_expected_deaths": 0.0,
    "basis": "ONS-2023-25-BUY",
+   "treaty": "ILLUSTRATIVE-QS-50",
+   "capital_step": "normal",
+   "projected_min": 6.193,
    "alerts": 1,
    "audit_findings": 0,
    "collections": {
@@ -221,6 +230,9 @@
    "gilt_10y": 0.01504,
    "actual_to_expected_deaths": 0.0,
    "basis": "ONS-2023-25-BUY",
+   "treaty": "ILLUSTRATIVE-QS-50",
+   "capital_step": "normal",
+   "projected_min": 6.24,
    "alerts": 2,
    "audit_findings": 0,
    "collections": {
@@ -1778,6 +1790,13 @@
     "definition": "The reinsurer's share of premiums received."
    },
    {
+    "account": "4120",
+    "name": "Reinsurance: in-force transfer",
+    "kind": "expense",
+    "line": "Reinsurance",
+    "definition": "When the treaty changes, the reserves on the share of the in-force policies passed to (or taken back from) the reinsurer (section 19)."
+   },
+   {
     "account": "4110",
     "name": "Reinsurance commission",
     "kind": "income",
@@ -2230,7 +2249,7 @@
    {
     "id": "J000055",
     "date": "2027-03-31",
-    "memo": "Reinsurance premium paid (50% of premiums received) 2027-03",
+    "memo": "Reinsurance premium paid (the treaty's share of premiums received) 2027-03",
     "source": "finance.payment",
     "actor": "finance",
     "kind": "reinsurance_premium_ceded",
@@ -2737,6 +2756,222 @@
     }
    ]
   },
+  "capital": {
+   "month": "2027-03",
+   "step": "normal",
+   "step_text": "Within appetite (150% or more)",
+   "ladder": [
+    {
+     "step": "normal",
+     "below": null,
+     "text": "Within appetite (150% or more)",
+     "actions": [],
+     "new_business": 1.0
+    },
+    {
+     "step": "appetite",
+     "below": 1.5,
+     "text": "Below appetite: capital plan",
+     "actions": [
+      "capital_plan"
+     ],
+     "new_business": 1.0
+    },
+    {
+     "step": "slow",
+     "below": 1.3,
+     "text": "Below 130%: slow new business, reinsure more",
+     "actions": [
+      "capital_plan",
+      "slow_new_business",
+      "reinsure_more"
+     ],
+     "new_business": 0.5
+    },
+    {
+     "step": "recovery",
+     "below": 1.1,
+     "text": "Below 110%: recovery plan (stop new business, raise capital)",
+     "actions": [
+      "capital_plan",
+      "stop_new_business",
+      "reinsure_more",
+      "raise_capital"
+     ],
+     "new_business": 0.0
+    },
+    {
+     "step": "regulator",
+     "below": 1.0,
+     "text": "Below 100%: regulator told the same day",
+     "actions": [
+      "capital_plan",
+      "stop_new_business",
+      "reinsure_more",
+      "raise_capital",
+      "notify_regulator"
+     ],
+     "new_business": 0.0
+    }
+   ],
+   "check": {
+    "month": "2027-03",
+    "ratio": 6.24,
+    "step_now": "normal",
+    "step_by_ratio": "normal",
+    "step_by_projection": "normal",
+    "proposed_step": null,
+    "actions": [],
+    "raise_capital_gbp": 0.0,
+    "projected_min": {
+     "base": 6.24,
+     "deaths_plus_25": 5.378,
+     "deaths_minus_20": 6.241,
+     "gilt_shock": 4.796
+    },
+    "liquidity": {
+     "cash_gbp": 251663.65,
+     "need_gbp": 89139.32,
+     "met": true,
+     "months_covered": 8.5
+    },
+    "months_to_review": 10,
+    "trend_gbp": 0.0,
+    "growth": 0.0,
+    "projection": {
+     "base": [
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24,
+      6.24
+     ],
+     "deaths_plus_25": [
+      6.239,
+      6.238,
+      6.236,
+      6.235,
+      6.234,
+      6.232,
+      6.231,
+      6.23,
+      6.228,
+      5.38,
+      5.379,
+      5.378
+     ],
+     "deaths_minus_20": [
+      6.241,
+      6.242,
+      6.243,
+      6.244,
+      6.245,
+      6.246,
+      6.247,
+      6.248,
+      6.249,
+      6.25,
+      6.251,
+      6.252
+     ],
+     "gilt_shock": [
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796,
+      4.796
+     ]
+    },
+    "treaty": "ILLUSTRATIVE-QS-50",
+    "review_id": null
+   },
+   "treaty": {
+    "id": "ILLUSTRATIVE-QS-50",
+    "quota_share": 0.5,
+    "retention_gbp": null,
+    "reinsurance_commission": 0.1
+   },
+   "treaties": [
+    {
+     "from": "2027-01-01",
+     "treaty": {
+      "id": "ILLUSTRATIVE-QS-50",
+      "quota_share": 0.5,
+      "retention_gbp": null,
+      "reinsurance_commission": 0.1
+     },
+     "why": "starting treaty",
+     "signed_by": null,
+     "transfer_gbp": 0.0
+    }
+   ],
+   "actions": [],
+   "review": null,
+   "notifications": [],
+   "new_business_share": 1.0,
+   "turned_away": 0,
+   "scales": {
+    "experience": 0.995,
+    "deaths_plus_25": 1.25,
+    "deaths_minus_20": 0.8
+   },
+   "history": [
+    {
+     "month": "2027-01",
+     "ratio": 5.968,
+     "step_now": "normal",
+     "proposed_step": null,
+     "projected_min": {
+      "base": 5.968,
+      "deaths_plus_25": 5.683,
+      "deaths_minus_20": 5.968,
+      "gilt_shock": 4.486
+     },
+     "treaty": "ILLUSTRATIVE-QS-50"
+    },
+    {
+     "month": "2027-02",
+     "ratio": 6.193,
+     "step_now": "normal",
+     "proposed_step": null,
+     "projected_min": {
+      "base": 6.193,
+      "deaths_plus_25": 5.5,
+      "deaths_minus_20": 6.194,
+      "gilt_shock": 4.733
+     },
+     "treaty": "ILLUSTRATIVE-QS-50"
+    },
+    {
+     "month": "2027-03",
+     "ratio": 6.24,
+     "step_now": "normal",
+     "proposed_step": null,
+     "projected_min": {
+      "base": 6.24,
+      "deaths_plus_25": 5.378,
+      "deaths_minus_20": 6.241,
+      "gilt_shock": 4.796
+     },
+     "treaty": "ILLUSTRATIVE-QS-50"
+    }
+   ],
+   "shocks": []
+  },
   "method": "docs/finance.md"
  },
  "intake": {
@@ -2747,8 +2982,8 @@
  },
  "ledger": {
   "verified": true,
-  "entries": 1850,
-  "head_hash": "86619acb465b43f67119f1d68ba1f347e608b82cfd5e0e8531193a3c59549003",
+  "entries": 1853,
+  "head_hash": "c06f99708b89040a170e1d3f8b9a9cd525a671b869e38b1ef8e1c412ed2ac7de",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
  "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-20 --applicants-per-month 50",
@@ -2762,7 +2997,7 @@
    "claims_paid_gbp": 0,
    "first_time_collection_rate": 0.9818,
    "complaints_opened": 5,
-   "decisions": 773,
+   "decisions": 776,
    "sign_offs": 47,
    "in_force_at_end": 110,
    "lowest_solvency_ratio": 5.968
@@ -2796,7 +3031,7 @@
    {
     "check": "decisions_match_ledger",
     "passed": true,
-    "detail": "773 decisions"
+    "detail": "776 decisions"
    },
    {
     "check": "sign_offs_match_ledger",
@@ -2804,7 +3039,7 @@
     "detail": "47 sign-offs"
    }
   ],
-  "commentary_rules": "In M2027-03 the company received 50 applications and issued 34 policies; 110 were in force at month end, up from 76. It collected \u00a321,924 of premiums, 98.1% first time, with 2 Direct Debits returned unpaid and 0 lapses. Claims paid were \u00a30. Solvency was 6.24, up from 6.19, above the board's floor of 1.50. Agents made 260 decisions and people signed off 15; 3 complaints came in.",
+  "commentary_rules": "In M2027-03 the company received 50 applications and issued 34 policies; 110 were in force at month end, up from 76. It collected \u00a321,924 of premiums, 98.1% first time, with 2 Direct Debits returned unpaid and 0 lapses. Claims paid were \u00a30. Solvency was 6.24, up from 6.19, above the board's floor of 1.50. Agents made 261 decisions and people signed off 15; 3 complaints came in.",
   "method": "docs/analytics.md"
  }
 }
