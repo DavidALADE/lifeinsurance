@@ -10,16 +10,16 @@
   "visitor_status": {
    "in_force": 2
   },
-  "in_force": 109
+  "in_force": 110
  },
- "solvency_ratio": 6.264,
- "own_funds_gbp": 5015683.59,
+ "solvency_ratio": 6.247,
+ "own_funds_gbp": 5016104.19,
  "risk_appetite_min_solvency": 1.5,
  "investments_gbp": {
-  "cash": 251356.05,
-  "gilts_short": 237873.35,
-  "gilts_medium": 1433339.43,
-  "gilts_long": 3104552.22
+  "cash": 251382.48,
+  "gilts_short": 235492.31,
+  "gilts_medium": 1418992.14,
+  "gilts_long": 3121782.71
  },
  "risk": {
   "month": "M2027-03",
@@ -56,8 +56,7 @@
    "declined": 1
   },
   "policies": {
-   "in_force": 109,
-   "lapsed": 1
+   "in_force": 110
   },
   "claims": {},
   "complaints": {
@@ -84,10 +83,11 @@
    "actuarial": 3,
    "risk_compliance": 3,
    "internal_audit": 3,
+   "credit_control": 7,
    "regulatory_reporting": 1
   },
   "decisions_by_implementation": {
-   "rules": 738
+   "rules": 745
   },
   "basis_changes": [],
   "returns": {
@@ -96,12 +96,12 @@
   },
   "last_month": {
    "month": "M2027-03",
-   "in_force": 109,
-   "solvency_ratio": 6.264,
-   "own_funds_gbp": 5015683.59,
-   "net_cash_flow_gbp": -14056.84,
-   "investment_income_gbp": 8001.5,
-   "scr_gbp": 800743.09,
+   "in_force": 110,
+   "solvency_ratio": 6.247,
+   "own_funds_gbp": 5016104.19,
+   "net_cash_flow_gbp": -13528.39,
+   "investment_income_gbp": 8001.64,
+   "scr_gbp": 802983.03,
    "reserves_net_gbp": 0.0,
    "gilt_10y": 0.01504,
    "actual_to_expected_deaths": 0.0,
@@ -109,18 +109,21 @@
    "alerts": 2,
    "audit_findings": 0,
    "collections": {
-    "collected_first_time_rate": 0.9722,
-    "unpaid": 3,
-    "arrears_gbp": 1034.99,
-    "lapses": 1,
+    "collected_first_time_rate": 0.9813,
+    "unpaid": 2,
+    "arrears_gbp": 481.46,
+    "lapses": 0,
     "unexplained": 0,
-    "close": "closed"
+    "close": "closed",
+    "arrears_cases_opened": 1,
+    "saved": 1,
+    "payment_holidays": 1
    }
   },
   "ledger": {
-   "entries": 1727,
+   "entries": 1754,
    "verified": true,
-   "head": "9744bd60c980cfd32db0e87f03e10268e64cfd2c47b78e05ce36ed5e0f47b5b6"
+   "head": "086134442f65fe568e2b38f19bc44b0612dbee850dd4178a4e57fbd7551b8a73"
   },
   "rates": {
    "kind": "historical",
@@ -155,39 +158,34 @@
   "month": {
    "month": "M2027-03",
    "collection_date": "2027-03-01",
-   "items": 110,
-   "collected_gbp": 20905.78,
-   "unpaid": 3,
+   "items": 109,
+   "collected_gbp": 21810.18,
+   "unpaid": 2,
    "unpaid_by_reason": {
-    "Refer to payer": 3
+    "Refer to payer": 2
    },
-   "collected_first_time_rate": 0.9722,
+   "collected_first_time_rate": 0.9813,
    "not_collected_no_instruction": 0,
    "advance_notices": 0,
    "arrears": {
     "policies": 1,
-    "gbp": 1034.99,
-    "cleared_this_month": 2,
-    "written_off_on_lapse_gbp": 481.46
+    "gbp": 481.46,
+    "cleared_this_month": 1,
+    "written_off_on_lapse_gbp": 0.0,
+    "instalment_plans_ended_gbp": 0.0
    },
    "reconciliation": {
-    "bank_lines": 7,
-    "matched_first_time": 4,
+    "bank_lines": 5,
+    "matched_first_time": 3,
     "explained": [
      {
-      "line": 17,
+      "line": 20,
       "action": "clear_arrears",
-      "policy_id": "P-C000039",
+      "policy_id": "P-C000089",
       "matched_by": "unique_amount"
      },
      {
-      "line": 18,
-      "action": "clear_arrears",
-      "policy_id": "P-C000086",
-      "matched_by": "reference"
-     },
-     {
-      "line": 19,
+      "line": 21,
       "action": "post_expense"
      }
     ],
@@ -198,22 +196,35 @@
     "gbp": 0
    },
    "money": {
-    "arrears_received_gbp": 58.14,
+    "arrears_received_gbp": 114.19,
     "premium_reversals_gbp": 0.0,
-    "bank_charges_gbp": 47.0,
+    "bank_charges_gbp": 46.8,
     "overpayments_gbp": 0.0,
     "suspense_received_gbp": 0.0,
     "suspense_refunded_gbp": 0.0
    },
-   "lapses": 1,
+   "lapses": 0,
    "close": {
     "status": "closed",
     "failed": [],
     "review_id": null
    },
    "balances": {
-    "bank": -52551.49,
-    "books": -52551.49
+    "bank": -52023.04,
+    "books": -52023.04
+   },
+   "credit": {
+    "month": "M2027-03",
+    "closed_arrangement": 1,
+    "flagged": 1,
+    "letters": 3,
+    "opened": 1,
+    "opened_reason_0": 1,
+    "replies": 1,
+    "represented": 1,
+    "support_payment_holiday": 1,
+    "open_cases": 1,
+    "lapses": 0
    }
   },
   "history": [
@@ -231,7 +242,8 @@
      "policies": 0,
      "gbp": 0.0,
      "cleared_this_month": 0,
-     "written_off_on_lapse_gbp": 0.0
+     "written_off_on_lapse_gbp": 0.0,
+     "instalment_plans_ended_gbp": 0.0
     },
     "reconciliation": {
      "bank_lines": 2,
@@ -265,6 +277,11 @@
     "balances": {
      "bank": -21525.67,
      "books": -21525.67
+    },
+    "credit": {
+     "month": "M2027-01",
+     "open_cases": 0,
+     "lapses": 0
     }
    },
    {
@@ -280,10 +297,11 @@
     "not_collected_no_instruction": 0,
     "advance_notices": 0,
     "arrears": {
-     "policies": 2,
-     "gbp": 278.0,
+     "policies": 1,
+     "gbp": 240.73,
      "cleared_this_month": 0,
-     "written_off_on_lapse_gbp": 0.0
+     "written_off_on_lapse_gbp": 0.0,
+     "instalment_plans_ended_gbp": 0.0
     },
     "reconciliation": {
      "bank_lines": 4,
@@ -317,44 +335,52 @@
     "balances": {
      "bank": -38494.65,
      "books": -38494.65
+    },
+    "credit": {
+     "month": "M2027-02",
+     "closed_arrangement": 1,
+     "flagged": 1,
+     "letters": 6,
+     "opened": 2,
+     "opened_reason_0": 2,
+     "replies": 1,
+     "represented": 2,
+     "support_payment_holiday": 1,
+     "open_cases": 1,
+     "lapses": 0
     }
    },
    {
     "month": "M2027-03",
     "collection_date": "2027-03-01",
-    "items": 110,
-    "collected_gbp": 20905.78,
-    "unpaid": 3,
+    "items": 109,
+    "collected_gbp": 21810.18,
+    "unpaid": 2,
     "unpaid_by_reason": {
-     "Refer to payer": 3
+     "Refer to payer": 2
     },
-    "collected_first_time_rate": 0.9722,
+    "collected_first_time_rate": 0.9813,
     "not_collected_no_instruction": 0,
     "advance_notices": 0,
     "arrears": {
      "policies": 1,
-     "gbp": 1034.99,
-     "cleared_this_month": 2,
-     "written_off_on_lapse_gbp": 481.46
+     "gbp": 481.46,
+     "cleared_this_month": 1,
+     "written_off_on_lapse_gbp": 0.0,
+     "instalment_plans_ended_gbp": 0.0
     },
     "reconciliation": {
-     "bank_lines": 7,
-     "matched_first_time": 4,
+     "bank_lines": 5,
+     "matched_first_time": 3,
      "explained": [
       {
-       "line": 17,
+       "line": 20,
        "action": "clear_arrears",
-       "policy_id": "P-C000039",
+       "policy_id": "P-C000089",
        "matched_by": "unique_amount"
       },
       {
-       "line": 18,
-       "action": "clear_arrears",
-       "policy_id": "P-C000086",
-       "matched_by": "reference"
-      },
-      {
-       "line": 19,
+       "line": 21,
        "action": "post_expense"
       }
      ],
@@ -365,36 +391,49 @@
      "gbp": 0
     },
     "money": {
-     "arrears_received_gbp": 58.14,
+     "arrears_received_gbp": 114.19,
      "premium_reversals_gbp": 0.0,
-     "bank_charges_gbp": 47.0,
+     "bank_charges_gbp": 46.8,
      "overpayments_gbp": 0.0,
      "suspense_received_gbp": 0.0,
      "suspense_refunded_gbp": 0.0
     },
-    "lapses": 1,
+    "lapses": 0,
     "close": {
      "status": "closed",
      "failed": [],
      "review_id": null
     },
     "balances": {
-     "bank": -52551.49,
-     "books": -52551.49
+     "bank": -52023.04,
+     "books": -52023.04
+    },
+    "credit": {
+     "month": "M2027-03",
+     "closed_arrangement": 1,
+     "flagged": 1,
+     "letters": 3,
+     "opened": 1,
+     "opened_reason_0": 1,
+     "replies": 1,
+     "represented": 1,
+     "support_payment_holiday": 1,
+     "open_cases": 1,
+     "lapses": 0
     }
    }
   ],
   "statement_this_month": [
    {
-    "line": 13,
+    "line": 17,
     "date": "2027-03-01",
     "type": "dd_credit",
-    "amount": 22202.37,
+    "amount": 22165.1,
     "reference": "BACS-2027-03",
-    "items": 110
+    "items": 109
    },
    {
-    "line": 14,
+    "line": 18,
     "date": "2027-03-01",
     "type": "dd_unpaid",
     "amount": -240.73,
@@ -402,60 +441,61 @@
     "code": "0"
    },
    {
-    "line": 15,
-    "date": "2027-03-01",
-    "type": "dd_unpaid",
-    "amount": -1034.99,
-    "reference": "LKFP-C000079-202703",
-    "code": "0"
-   },
-   {
-    "line": 16,
-    "date": "2027-03-01",
-    "type": "dd_unpaid",
-    "amount": -20.87,
-    "reference": "LKFP-C000086-202703",
-    "code": "0"
-   },
-   {
-    "line": 17,
-    "date": "2027-03-31",
-    "type": "direct_credit",
-    "amount": 37.27,
-    "reference": "",
-    "payer": "customer transfer"
-   },
-   {
-    "line": 18,
-    "date": "2027-03-31",
-    "type": "direct_credit",
-    "amount": 20.87,
-    "reference": "LKFP-C000086-202703",
-    "payer": "customer transfer"
-   },
-   {
     "line": 19,
-    "date": "2027-03-31",
-    "type": "bank_charge",
-    "amount": -47.0,
-    "reference": "CHARGES-202703"
+    "date": "2027-03-01",
+    "type": "dd_unpaid",
+    "amount": -114.19,
+    "reference": "LKFP-C000089-202703",
+    "code": "0"
    },
    {
     "line": 20,
     "date": "2027-03-31",
-    "type": "payment_out",
-    "amount": -10481.96,
-    "reference": "REINSURANCE_PREMIUM_CEDED-202703"
+    "type": "direct_credit",
+    "amount": 114.19,
+    "reference": "",
+    "payer": "customer transfer"
    },
    {
     "line": 21,
     "date": "2027-03-31",
-    "type": "receipt",
-    "amount": 1048.2,
-    "reference": "REINSURANCE_COMMISSION-202703"
+    "type": "bank_charge",
+    "amount": -46.8,
+    "reference": "CHARGES-202703"
    },
    {
     "line": 22,
+    "date": "2027-03-11",
+    "type": "dd_credit",
+    "amount": 114.19,
+    "reference": "LKFP-C000089-202703",
+    "represented": true
+   },
+   {
+    "line": 23,
+    "date": "2027-03-11",
+    "type": "dd_unpaid",
+    "amount": -114.19,
+    "reference": "LKFP-C000089-202703",
+    "code": "0",
+    "represented": true
+   },
+   {
+    "line": 24,
+    "date": "2027-03-31",
+    "type": "payment_out",
+    "amount": -10962.18,
+    "reference": "REINSURANCE_PREMIUM_CEDED-202703"
+   },
+   {
+    "line": 25,
+    "date": "2027-03-31",
+    "type": "receipt",
+    "amount": 1096.22,
+    "reference": "REINSURANCE_COMMISSION-202703"
+   },
+   {
+    "line": 26,
     "date": "2027-03-31",
     "type": "payment_out",
     "amount": -25540.0,
@@ -469,17 +509,17 @@
     {
      "check": "collections_posted",
      "passed": true,
-     "detail": "110 of 110 collection results posted"
+     "detail": "109 of 109 collection results posted"
     },
     {
      "check": "bank_reconciled",
      "passed": true,
-     "detail": "bank \u00a3-52,551.49, books \u00a3-52,551.49, 0 unexplained"
+     "detail": "bank \u00a3-52,023.04, books \u00a3-52,023.04, 0 unexplained"
     },
     {
      "check": "arrears_agree",
      "passed": true,
-     "detail": "policies \u00a31,034.99, control account \u00a31,034.99"
+     "detail": "policies \u00a3481.46, control account \u00a3481.46"
     },
     {
      "check": "suspense_reviewed",
@@ -489,37 +529,37 @@
     {
      "check": "reinsurance_on_cash",
      "passed": true,
-     "detail": "ceded \u00a310,481.96 on premiums received"
+     "detail": "ceded \u00a310,962.18 on premiums received"
     },
     {
      "check": "journal_balances",
      "passed": true,
-     "detail": "journal \u00a3-14,056.84, cash movement \u00a3-14,056.84"
+     "detail": "journal \u00a3-13,528.39, cash movement \u00a3-13,528.39"
     }
    ],
    "failed": [],
    "facts": {
-    "items_sent": 110,
-    "results_posted": 110,
+    "items_sent": 109,
+    "results_posted": 109,
     "unexplained": 0,
-    "bank_balance": -52551.49,
-    "book_balance": -52551.49,
-    "arrears_policies_gbp": 1034.99,
-    "arrears_control_gbp": 1034.99,
+    "bank_balance": -52023.04,
+    "book_balance": -52023.04,
+    "arrears_policies_gbp": 481.46,
+    "arrears_control_gbp": 481.46,
     "suspense_items": 0,
     "suspense_over_30_days_undecided": 0,
-    "ceded_gbp": 10481.96,
-    "ceded_expected_gbp": 10481.96,
-    "journal_total_gbp": -14056.84,
-    "cash_movement_gbp": -14056.84
+    "ceded_gbp": 10962.18,
+    "ceded_expected_gbp": 10962.18,
+    "journal_total_gbp": -13528.39,
+    "cash_movement_gbp": -13528.39
    },
    "unexplained": [],
    "signed_by": null
   },
   "suspense": [],
   "planted_problems": {
-   "planted": 5,
-   "handled_right": 5,
+   "planted": 4,
+   "handled_right": 4,
    "parked_safely": 0,
    "wrong": 0,
    "by_kind": {
@@ -532,40 +572,28 @@
      "planted": 1,
      "handled_right": 1,
      "parked_safely": 0
-    },
-    "arrears_transfer": {
-     "planted": 1,
-     "handled_right": 1,
-     "parked_safely": 0
     }
    },
    "misses": []
   },
   "planted_this_month": [
    {
-    "line": 17,
+    "line": 20,
     "kind": "arrears_no_reference",
-    "policy_id": "P-C000039",
-    "amount": 37.27,
+    "policy_id": "P-C000089",
+    "amount": 114.19,
     "expected": "allocate to the policy's arrears"
    },
    {
-    "line": 18,
-    "kind": "arrears_transfer",
-    "policy_id": "P-C000086",
-    "amount": 20.87,
-    "expected": "allocate to the policy's arrears"
-   },
-   {
-    "line": 19,
+    "line": 21,
     "kind": "bank_charge",
-    "amount": 47.0,
+    "amount": 46.8,
     "expected": "post as an expense"
    }
   ],
   "balances": {
-   "bank_gbp": -52551.49,
-   "books_gbp": -52551.49
+   "bank_gbp": -52023.04,
+   "books_gbp": -52023.04
   },
   "method": "docs/collections.md"
  },
@@ -577,8 +605,8 @@
  },
  "ledger": {
   "verified": true,
-  "entries": 1727,
-  "head_hash": "9744bd60c980cfd32db0e87f03e10268e64cfd2c47b78e05ce36ed5e0f47b5b6",
+  "entries": 1754,
+  "head_hash": "086134442f65fe568e2b38f19bc44b0612dbee850dd4178a4e57fbd7551b8a73",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
  "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-20 --applicants-per-month 50",
@@ -588,13 +616,13 @@
    "months": 3,
    "applications": 150,
    "policies_issued": 108,
-   "premiums_collected_gbp": 45366.75,
+   "premiums_collected_gbp": 46327.2,
    "claims_paid_gbp": 0,
-   "first_time_collection_rate": 0.9774,
+   "first_time_collection_rate": 0.9818,
    "complaints_opened": 5,
-   "decisions": 738,
+   "decisions": 745,
    "sign_offs": 38,
-   "in_force_at_end": 109,
+   "in_force_at_end": 110,
    "lowest_solvency_ratio": 5.974
   },
   "reconciliation": [
@@ -611,7 +639,7 @@
    {
     "check": "premiums_match_journals",
     "passed": true,
-    "detail": "\u00a345,366.75"
+    "detail": "\u00a346,327.20"
    },
    {
     "check": "claims_match_claims_register",
@@ -621,12 +649,12 @@
    {
     "check": "in_force_matches_book",
     "passed": true,
-    "detail": "109 against 109"
+    "detail": "110 against 110"
    },
    {
     "check": "decisions_match_ledger",
     "passed": true,
-    "detail": "738 decisions"
+    "detail": "745 decisions"
    },
    {
     "check": "sign_offs_match_ledger",
@@ -634,7 +662,7 @@
     "detail": "38 sign-offs"
    }
   ],
-  "commentary_rules": "In M2027-03 the company received 50 applications and issued 34 policies; 109 were in force at month end, up from 76. It collected \u00a320,964 of premiums, 97.2% first time, with 3 Direct Debits returned unpaid and 1 lapses. Claims paid were \u00a30. Solvency was 6.26, up from 6.20, above the board's floor of 1.50. Agents made 248 decisions and people signed off 12; 3 complaints came in.",
+  "commentary_rules": "In M2027-03 the company received 50 applications and issued 34 policies; 110 were in force at month end, up from 76. It collected \u00a321,924 of premiums, 98.1% first time, with 2 Direct Debits returned unpaid and 0 lapses. Claims paid were \u00a30. Solvency was 6.25, up from 6.20, above the board's floor of 1.50. Agents made 251 decisions and people signed off 12; 3 complaints came in.",
   "method": "docs/analytics.md"
  }
 }
