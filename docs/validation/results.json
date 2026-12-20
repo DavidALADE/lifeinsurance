@@ -14,7 +14,7 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 2.431,
+    "min_solvency": 2.43,
     "end_solvency": 4.506,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
@@ -71,7 +71,7 @@
     "expected_on_starting_basis": 30.79,
     "actual_to_expected": 0.844,
     "min_solvency": 2.59,
-    "end_solvency": 4.772,
+    "end_solvency": 4.771,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
@@ -409,9 +409,10 @@
   "valuation": {
    "reserves_net_gbp": 16332.03,
    "risk_margin_gbp": 439373.79,
+   "other_liabilities_gbp": 483.79,
    "scr_gbp": 3456646.45,
    "assets_gbp": 15877297.48,
-   "own_funds_gbp": 15421591.66,
+   "own_funds_gbp": 15421107.87,
    "solvency_ratio": 4.461
   },
   "scr_components": {
@@ -442,7 +443,7 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 2.431,
+    "min_solvency": 2.43,
     "end_solvency": 4.506,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
@@ -471,7 +472,7 @@
     "expected_on_starting_basis": 30.79,
     "actual_to_expected": 0.844,
     "min_solvency": 2.59,
-    "end_solvency": 4.772,
+    "end_solvency": 4.771,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
@@ -1455,7 +1456,7 @@
      "decisions": 33918,
      "sign_offs": 3468,
      "in_force_at_end": 3632,
-     "lowest_solvency_ratio": 2.431
+     "lowest_solvency_ratio": 2.43
     }
    },
    "seed_7": {
@@ -1506,6 +1507,154 @@
    }
   },
   "measures": 75
+ },
+ "finance": {
+  "runs": {
+   "base": {
+    "months": 60,
+    "journals": 2467,
+    "all_checks_agree": 60,
+    "trial_balance_balances": 60,
+    "bridge_adds_up": 60,
+    "own_funds_equal": 60,
+    "final_own_funds_gbp": 15433660.29,
+    "profit_by_year": {
+     "2027": 463719.46,
+     "2028": 536604.15,
+     "2029": 1320252.98,
+     "2030": 3616454.84,
+     "2031": 4496628.86
+    },
+    "lowest_bank_gbp": -47672.61
+   },
+   "seed_7": {
+    "months": 60,
+    "journals": 2384,
+    "all_checks_agree": 60,
+    "trial_balance_balances": 60,
+    "bridge_adds_up": 60,
+    "own_funds_equal": 60,
+    "final_own_funds_gbp": 18323890.88,
+    "profit_by_year": {
+     "2027": 542179.98,
+     "2028": 1283287.21,
+     "2029": 2715889.31,
+     "2030": 4097101.53,
+     "2031": 4685432.85
+    },
+    "lowest_bank_gbp": -110602.15
+   },
+   "seed_42": {
+    "months": 60,
+    "journals": 2403,
+    "all_checks_agree": 60,
+    "trial_balance_balances": 60,
+    "bridge_adds_up": 60,
+    "own_funds_equal": 60,
+    "final_own_funds_gbp": 15137357.85,
+    "profit_by_year": {
+     "2027": 368699.58,
+     "2028": 953773.28,
+     "2029": 1682318.18,
+     "2030": 2401645.8,
+     "2031": 4730921.01
+    },
+    "lowest_bank_gbp": -43088.93
+   },
+   "deaths_plus_25": {
+    "months": 60,
+    "journals": 2490,
+    "all_checks_agree": 60,
+    "trial_balance_balances": 60,
+    "bridge_adds_up": 60,
+    "own_funds_equal": 60,
+    "final_own_funds_gbp": 10071383.81,
+    "profit_by_year": {
+     "2027": 361897.0,
+     "2028": -437205.19,
+     "2029": -295053.34,
+     "2030": 853728.53,
+     "2031": 4588016.81
+    },
+    "lowest_bank_gbp": -113110.07
+   },
+   "deaths_minus_20": {
+    "months": 60,
+    "journals": 2413,
+    "all_checks_agree": 60,
+    "trial_balance_balances": 60,
+    "bridge_adds_up": 60,
+    "own_funds_equal": 60,
+    "final_own_funds_gbp": 16849095.45,
+    "profit_by_year": {
+     "2027": 463719.46,
+     "2028": 534976.2,
+     "2029": 1800774.31,
+     "2030": 3942652.61,
+     "2031": 5106972.87
+    },
+    "lowest_bank_gbp": -47672.61
+   },
+   "rates_2021": {
+    "months": 60,
+    "journals": 2431,
+    "all_checks_agree": 60,
+    "trial_balance_balances": 60,
+    "bridge_adds_up": 60,
+    "own_funds_equal": 60,
+    "final_own_funds_gbp": 11312537.13,
+    "profit_by_year": {
+     "2027": -181937.02,
+     "2028": -1219610.18,
+     "2029": 1785538.45,
+     "2030": 2405220.11,
+     "2031": 3523325.77
+    },
+    "lowest_bank_gbp": -47672.61
+   }
+  },
+  "planted": {
+   "planted": 3,
+   "stopped": 3,
+   "rows": [
+    {
+     "month": "2027-03",
+     "kind": "wrong_account",
+     "stopped_close": true,
+     "checks_failed": [
+      "ledger_claims_payable",
+      "ledger_expenses"
+     ],
+     "corrected": "2027-04-01"
+    },
+    {
+     "month": "2027-07",
+     "kind": "missed_accrual",
+     "stopped_close": true,
+     "checks_failed": [
+      "ledger_technical_provisions",
+      "ledger_own_funds"
+     ],
+     "corrected": "2027-08-01"
+    },
+    {
+     "month": "2027-11",
+     "kind": "reversal_twice",
+     "stopped_close": true,
+     "checks_failed": [
+      "ledger_bank",
+      "ledger_investments",
+      "ledger_premiums_receivable",
+      "ledger_arrears_control",
+      "ledger_own_funds"
+     ],
+     "corrected": "2027-12-01"
+    }
+   ],
+   "other_months_clean": true,
+   "gate_a": true
+  },
+  "tests": "8 passed"
  },
  "settings": {
   "years": 5,

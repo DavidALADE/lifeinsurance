@@ -77,13 +77,28 @@ def _arrears(company, p: dict, amount: float, ref: str | None) -> None:
         p["unpaid_refs"].append(ref)
 
 
-def _clear_arrears(company, p: dict, amount: float) -> None:
+def gl(company, date: str, memo: str, lines, source: str, kind: str = "", ref: str = "", actor: str = "finance"):
+    """Post to the general ledger (section 17), when the company keeps one."""
+    if company.books is not None:
+        company.books.post(date, memo, lines, source, actor, kind, ref)
+
+
+def received_for_arrears(company, p: dict, amount: float, date: str, memo: str, ref: str, source: str) -> float:
+    """Money in that pays off a policy's arrears: clears the receivable (anything above it is premium income)."""
+    cleared = _clear_arrears(company, p, amount)
+    gl(company, date, memo, [("1000", amount), ("1300", -cleared), ("4000", -(round(amount - cleared, 2)))],
+       source, "arrears_received", ref)
+    return cleared
+
+
+def _clear_arrears(company, p: dict, amount: float) -> float:
     mt: MoneyTrail = company.money
     amount = min(amount, p["arrears_gbp"])
     p["arrears_gbp"] = round(p["arrears_gbp"] - amount, 2)
     mt.arrears_control = round(mt.arrears_control - amount, 2)
     if p["arrears_gbp"] <= 0.005:
         p["arrears_gbp"], p["unpaid_refs"] = 0.0, []
+    return round(amount, 2)
 
 
 def collection_run(company, profile) -> dict[str, Any]:
@@ -114,6 +129,15 @@ def collection_run(company, profile) -> dict[str, Any]:
             p["mandate"] = "cancelled"
         elif r["code"] == "B":
             p["mandate"] = "closed"
+    billed = round(sum(r["amount"] for r in results) + sum(b["amount"] for b in run["not_collected"]), 2)
+    gl(company, on, f"Premiums billed {month}: {len(results) + len(run['not_collected'])} policies",
+       [("1300", billed), ("4000", -billed)], "collections.run", "premiums_billed", f"BACS-{on[:7]}")
+    credited = round(sum(r["amount"] for r in results), 2)
+    gl(company, on, f"Direct Debit file credited by the bank {month}", [("1000", credited), ("1300", -credited)],
+       "bank.collection", "dd_credit", f"BACS-{on[:7]}")
+    unpaid = round(sum(r["amount"] for r in results if not r["paid"]), 2)
+    gl(company, on, f"Unpaid Direct Debits returned {month}: {sum(not r['paid'] for r in results)} items",
+       [("1300", unpaid), ("1000", -unpaid)], "bank.unpaid_report", "dd_unpaid", f"BACS-{on[:7]}")
     for b in run["not_collected"]:
         paid[b["policy_id"]] = False
         _arrears(company, company.policies[b["policy_id"]], b["amount"], reference(b["policy_id"], month))
@@ -185,7 +209,8 @@ def reconcile_and_explain(company, results: list[dict]) -> dict[str, Any]:
     for a in alloc:
         if a["action"] == "clear_arrears":
             p = company.policies[a["policy_id"]]
-            _clear_arrears(company, p, a["amount"])
+            received_for_arrears(company, p, a["amount"], a["date"], f"Transfer from customer: {a['policy_id']}",
+                                 a["reference"], "collections.allocate")
             money["arrears_received_gbp"] += a["amount"]
             mt.book(a["date"], "direct_credit", a["amount"], a["reference"], policy_id=a["policy_id"])
             if p["arrears_gbp"] == 0:
@@ -195,10 +220,16 @@ def reconcile_and_explain(company, results: list[dict]) -> dict[str, Any]:
             money["overpayments_gbp"] += a["amount"]
             mt.book(a["date"], "direct_credit", a["amount"], a["reference"], policy_id=a["policy_id"])
             mt.book(end, "payment_out", -a["amount"], f"REFUND-{a['reference']}", policy_id=a["policy_id"])
+            gl(company, a["date"], f"Paid twice: {a['policy_id']}", [("1000", a["amount"]), ("2200", -a["amount"])],
+               "collections.allocate", "overpayment", a["reference"])
+            gl(company, end, f"Overpayment refunded: {a['policy_id']}", [("2200", a["amount"]), ("1000", -a["amount"])],
+               "finance.payment", "overpayment_refund", f"REFUND-{a['reference']}")
             mt.bank.pay_out(end, a["amount"], f"REFUND-{a['reference']}")
         else:
             money["suspense_received_gbp"] += a["amount"]
             mt.book(a["date"], "direct_credit", a["amount"], a["reference"], suspense=True)
+            gl(company, a["date"], f"Money not yet identified: bank line {a['line']}",
+               [("1000", a["amount"]), ("2300", -a["amount"])], "collections.allocate", "suspense", a["reference"])
             mt.suspense.append({"line": a["line"], "date": a["date"], "amount": a["amount"],
                                 "reference": a["reference"], "opened": today, "decision": None})
             if company.queue is not None:
@@ -212,12 +243,18 @@ def reconcile_and_explain(company, results: list[dict]) -> dict[str, Any]:
             pid = _policy_of(company, t["reference"])
             money["premium_reversals_gbp"] += -t["amount"]
             mt.book(t["date"], "dd_indemnity", t["amount"], t["reference"], code="DDIC")
-            if pid and company.policies[pid]["status"] == "in_force":
+            live = pid and company.policies[pid]["status"] == "in_force"
+            gl(company, t["date"], f"Direct Debit Guarantee claim: premium returned{'' if live else ' (policy ended)'}",
+               [("1300" if live else "4000", -t["amount"]), ("1000", t["amount"])], "bank.indemnity", "indemnity",
+               t["reference"])
+            if live:
                 _arrears(company, company.policies[pid], -t["amount"], t["reference"])
             found.append({"line": t["line"], "action": "reverse_premium", "policy_id": pid})
         elif t["action"] == "post_expense":
             money["bank_charges_gbp"] += -t["amount"]
             mt.book(t["date"], "bank_charge", t["amount"], t["reference"])
+            gl(company, t["date"], "Bank charge", [("5300", -t["amount"]), ("1000", t["amount"])], "bank.charge",
+               "bank_charge", t["reference"])
             found.append({"line": t["line"], "action": "post_expense"})
     money["suspense_refunded_gbp"], mt._suspense_refunded = mt._suspense_refunded, 0.0
     money = {k: round(v, 2) for k, v in money.items()}
@@ -231,8 +268,19 @@ def _policy_of(company, ref: str) -> str | None:
     return None
 
 
-def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[str, Any]) -> dict[str, Any]:
-    """Steps 4 and 5, after the Finance journal (fin) has run."""
+# The month's payments and receipts with the reinsurer, claimants and suppliers: (journal key, ledger account, memo).
+PAYMENTS = (("reinsurance_premium_ceded", "4100", "Reinsurance premium paid (50% of premiums received)"),
+            ("reinsurance_commission", "4110", "Reinsurance commission received"),
+            ("claims_paid", "2100", "Claims paid"),
+            ("reinsurance_recoveries", "5010", "Reinsurance recoveries received (50% of claims paid)"),
+            ("premium_refunds", "2110", "Premium refunds paid"))
+EXPENSE_ACCOUNTS = {"running": "5200", "administration": "5210", "acquisition": "5220"}
+
+
+def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[str, Any],
+                  before_close=None) -> dict[str, Any]:
+    """Steps 4 and 5, after the Finance journal (fin) has run. before_close() runs once the month's money has
+    moved, and returns the general ledger's figures for the close (section 17)."""
     mt: MoneyTrail = company.money
     today, month = company.today, company.today[:7]
     end = month_end(today)
@@ -246,6 +294,13 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         mt.book(end, "payment_out" if kind == "out" else "receipt", amt, ref)
         (mt.bank.pay_out if kind == "out" else mt.bank.receive)(end, abs(amt), ref,
                                                                  "payment_out" if kind == "out" else "receipt")
+    for key, account, memo in PAYMENTS:
+        amt = j.get(key, 0.0)
+        gl(company, end, f"{memo} {month}", [("1000", amt), (account, -amt)], "finance.payment", key,
+           f"{key.upper()}-{tag}")
+    by = fin.get("expenses_by_kind") or {"running": -j.get("expenses", 0.0)}
+    gl(company, end, f"Expenses paid {month}", [(EXPENSE_ACCOUNTS[k], v) for k, v in by.items()]
+       + [("1000", j.get("expenses", 0.0))], "finance.payment", "expenses", f"EXPENSES-{tag}")
     # Lapsed policies: arrears written off (a life policy's unpaid premiums are not a debt).
     written_off = 0.0
     for pid in fin["lapses"]:
@@ -263,6 +318,9 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         if p["status"] != "in_force" and p.get("deferred_gbp"):  # section 14: an instalment plan ends with the policy
             deferred_off += p["deferred_gbp"]
             p.update(deferred_gbp=0.0, instalments_left=0, instalment_gbp=0.0, holiday_left=0)
+    gl(company, end, f"Unpaid premiums taken off: policies ended {month}", [("4030", written_off), ("1300", -written_off)],
+       "credit_control.lapse", "written_off", company.month_id)
+    ledger = before_close() if before_close is not None else None
     final = company.orchestrator.run_agent(company.month_id, "finance", inputs={
         "task": "reconcile", "month": company.month_id, "statement": mt.bank.lines_since(mt._bank_mark),
         "cash_book": mt.cash_book[mt._book_mark:]}).output
@@ -282,7 +340,8 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
              "arrears_control_gbp": mt.arrears_control, "suspense_items": sum(s["decision"] is None for s in mt.suspense),
              "suspense_over_30_days_undecided": sum(1 for s in old if s.get("review_id") is None),
              "ceded_gbp": -j["reinsurance_premium_ceded"], "ceded_expected_gbp": fin["ceded_gbp"],
-             "journal_total_gbp": fin["net_cash_flow_gbp"], "cash_movement_gbp": bank_movement}
+             "journal_total_gbp": fin["net_cash_flow_gbp"], "cash_movement_gbp": bank_movement,
+             **({"ledger": ledger} if ledger is not None else {})}
     res = company.orchestrator.run_agent(company.month_id, "finance", inputs={
         "task": "close", "month": company.month_id, "facts": facts})
     close = {**res.output, "facts": facts, "unexplained": final["unexplained"], "signed_by": None}
@@ -341,6 +400,9 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         "marks": {"bank": [mt._bank_mark, len(mt.bank.statement)], "book": [mt._book_mark, len(mt.cash_book)]},
     })
     mt._bank_mark, mt._book_mark, mt._bank_open = len(mt.bank.statement), len(mt.cash_book), mt.bank.balance
+    if ledger is not None:
+        acc = company.books.accounts(company, ledger)
+        acc["close"] = {"status": close["status"], "failed": close["failed"], "review_id": close.get("review_id")}
     return close
 
 
@@ -362,6 +424,11 @@ def sign_close(company, review, reviewer: str, approve: bool, note: str) -> None
                     mt.book(company.today, e["type"], -e["amount"], f"CORRECTION-{e['reference']}", reversed=True,
                             reversed_at=company.today)
                     break
+        if company.books is not None:  # section 17: the difference the ledger checks found is corrected
+            company.books.correct_planted(p["month"][1:], company.today, reviewer)
+            for a in company.books.months:
+                if a["month"] == p["month"]:
+                    a["close"].update(status="closed_with_sign_off", signed_by=reviewer)
         company.ledger.append(case_id=review.subject_id, actor="orchestrator", actor_type="system", event="books.closed",
                               payload={"month": p["month"], "signed_by": reviewer, "failed": p["failed"]})
         if company.queue is not None:
@@ -385,6 +452,8 @@ def decide_suspense(company, review, reviewer: str, approve: bool) -> None:
         ref = f"SUSPENSE-REFUND-{s['line']}"
         mt.book(company.today, "payment_out", -s["amount"], ref)
         mt.bank.pay_out(company.today, s["amount"], ref)
+        gl(company, company.today, f"Unidentified money returned to the sender: bank line {s['line']}",
+           [("2300", s["amount"]), ("1000", -s["amount"])], "suspense_decision", "suspense_refund", ref)
         mt._suspense_refunded = round(mt._suspense_refunded + s["amount"], 2)
         company.ledger.append(case_id=review.subject_id, actor="orchestrator", actor_type="system",
                               event="suspense.refunded", payload={"line": s["line"], "amount": s["amount"],

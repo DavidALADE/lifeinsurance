@@ -78,6 +78,7 @@ class Company:
     money: Any = None  # the money trail (section 13): set by the simulation, see insurer/money.py
     credit: Any = None  # credit control (section 14): set by the simulation, see insurer/credit.py
     queue: Any = None  # the team's work queue (section 15): set by the simulation, see insurer/queue.py
+    books: Any = None  # the general ledger (section 17): set by the simulation, see insurer/books.py
 
     def __post_init__(self):
         self.orchestrator.today = self.start
@@ -191,9 +192,9 @@ class Company:
                                 "premium_refund_gbp": claim["premium_refund_gbp"], "policy_id": v["id"], "opened": self.today,
                                 "status": "settled", "paid_gbp": claim["amount_gbp"], "refund_gbp": claim["premium_refund_gbp"],
                                 "settled": self.today, "sum_assured": p["sum_assured"], "reasons": ["DECIDED_ON_WEBSITE"]}
-            self._pending_payments.append((claim["amount_gbp"], claim["premium_refund_gbp"]))
+            self._owe(claim["amount_gbp"], claim["premium_refund_gbp"], cid)
         elif c.get("refund_gbp"):
-            self._pending_payments.append((0.0, c["refund_gbp"]))
+            self._owe(0.0, c["refund_gbp"], v["id"])
         self._set_policy_status(v["id"], self.VISITOR_STATUS.get(c["type"], "cancelled"), f"website: {c['type']}")
 
     # ---- 2. collections ------------------------------------------------------
@@ -293,7 +294,7 @@ class Company:
     def _settle_claim(self, claim_id: str, amount: float, refund: float) -> None:
         c = self.claims[claim_id]
         c.update(status="settled", paid_gbp=amount, refund_gbp=refund, settled=self.today)
-        self._pending_payments.append((amount, refund))
+        self._owe(amount, refund, claim_id)
         self.ledger.append(case_id=c["policy_id"], actor="orchestrator", actor_type="system", event="claim.settled",
                            payload={"claim_id": claim_id, "decision": c["decision"], "paid_gbp": amount,
                                     "refund_gbp": refund})
@@ -301,6 +302,19 @@ class Company:
                                 f"claim settled: £{amount:,.2f} paid, £{refund:,.2f} premiums refunded")
 
     _pending_payments: list = field(default_factory=list)
+
+    def _owe(self, amount: float, refund: float, ref: str) -> None:
+        """A claim or premium refund agreed: paid in the month's payment run; owed in the ledger until then."""
+        self._pending_payments.append((amount, refund))
+        if self.books is not None:
+            self.books.post(self.today, f"Claim agreed: {ref}", [("5000", amount), ("2100", -amount)],
+                            "claims", "claims", "claim", ref)
+            self.books.post(self.today, f"Premiums to refund: {ref}", [("4020", refund), ("2110", -refund)],
+                            "claims", "claims", "refund", ref)
+
+    def _assets_moved(self, before: dict[str, float], memo: str, contra: str, actor: str = "investment") -> None:
+        if self.books is not None:
+            self.books.assets_moved(before, self.assets, self.today, memo, contra, actor, actor)
 
     # ---- 5 and 6. investment and reserving -----------------------------------
     def liability_profile(self) -> dict[str, float]:
@@ -317,8 +331,10 @@ class Company:
             "assets": dict(self.assets), "liability_profile": self.liability_profile(),
             "override_weights": override_weights, "curve": self.curve})
         out = res.output
+        before = dict(self.assets)
         for k, v in out["income_gbp"].items():
             self.assets[k] += v
+        self._assets_moved(before, f"Investment income {self.month_id}", "4200")
         if res.needs_human:
             self._open_review("investment_outside_mandate", self.month_id, "investment", out)
         else:
@@ -326,13 +342,16 @@ class Company:
         return out
 
     def _apply_trades(self, trades: dict[str, float]) -> None:
+        before = dict(self.assets)
         for k, v in trades.items():
             self.assets[k] = round(self.assets[k] + v, 2)
+        self._assets_moved(before, f"Investment trades {self.month_id} (rebalance to the liabilities)", "4290")
 
     def mark_to_market(self, new_curve: dict[int, float]) -> float:
         """Revalue gilts for the move in yields since last month. Returns the change in value."""
         from .agents.investment import MATURITY
         change = 0.0
+        before = dict(self.assets)
         if self.curve is not None:
             for k in BUCKETS:
                 dy = new_curve[MATURITY[k]] - self.curve[MATURITY[k]]
@@ -340,6 +359,7 @@ class Company:
                 self.assets[k] = round(self.assets[k] + delta, 2)
                 change += delta
         self.curve = dict(new_curve)
+        self._assets_moved(before, f"Gilts revalued to market {self.month_id}", "4300")
         self.ledger.append(case_id=self.month_id, actor="world", actor_type="external", event="market.update",
                            payload={"curve_1y": round(new_curve[1], 5), "curve_10y": round(new_curve[10], 5),
                                     "curve_20y": round(new_curve[20], 5), "revaluation_gbp": round(change, 2)})
@@ -349,6 +369,7 @@ class Company:
         return self.orchestrator.run_agent(self.month_id, "actuarial", inputs={
             "policies": self.in_force(), "assets_gbp": sum(self.assets.values()), "assets": dict(self.assets),
             "curve": self.curve, "basis": self.orchestrator.basis,
+            **({"other_liabilities_gbp": self.books.other_liabilities()} if self.books is not None else {}),
             "experience": {"actual_deaths": self.actual_deaths, "expected_deaths": self.expected_deaths}}).output
 
     def review_basis(self) -> dict[str, Any]:

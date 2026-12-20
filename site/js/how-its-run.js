@@ -351,6 +351,67 @@
     wireReplay(c.reconciliation_inputs);
   }
 
+  // ---- section 17: the Finance desk (the general ledger and the month's accounts) ------------------------------------
+  var CHECK = { trial_balance: "Trial balance balances", bank: "Bank account agrees with the bank",
+    investments: "Cash and investments agree with the investment records", premiums_receivable: "Premiums receivable agree with the arrears on policies",
+    arrears_control: "Premiums receivable agree with the arrears control account", claims_payable: "Claims owed agree with the claims register",
+    claims_incurred: "Claims this month agree with the claims register", suspense: "Suspense agrees with the suspense list",
+    reinsurance: "Reinsurance agrees with the bordereau", expenses: "Expenses agree with the expense schedule",
+    technical_provisions: "Technical provisions agree with the actuarial valuation", own_funds: "Own funds agree with the Actuarial agent's" };
+  var ASSETS = ["Cash", "Investments", "Premiums receivable", "Reinsurance balances"];
+  var LIABS = ["Technical provisions", "Claims and refunds payable", "Other payables"];
+  function money(n) { return (n < 0 ? "−" : "") + gbp(Math.abs(n), 2); }
+
+  function renderFinance(f) {
+    var m = f.month || {}, checks = m.checks || {}, bs = m.balance_sheet || {}, close = m.close || {};
+    var keys = Object.keys(checks), agree = keys.filter(function (k) { return checks[k].agrees; }).length;
+    var html = "<p>Simulated month " + esc(m.month) + ". <a href=\"" + OPS + "latest.json\">Data (JSON)</a></p>";
+    html += "<div class=\"tiles\">" +
+      tile("Profit this month", money(m.profit_gbp), "Before tax (section 21 adds tax)") +
+      tile("Own funds", gbp(m.own_funds_gbp), "What the company owns less what it owes") +
+      tile("Ledger checks", esc(agree) + " of " + esc(keys.length) + " agree", "The ledger against every record it summarises") +
+      tile("Month-end close", esc(CLOSE[close.status] || close.status || "–"), close.failed && close.failed.length ? esc(close.failed.length) + " check(s) failed" : "Every check passed") +
+      tile("Months checked", esc(f.months_all_agree) + " of " + esc(f.months_checked), "Months since launch where every check agreed") +
+      "</div>";
+    var row = function (label, v, strong) { return "<tr><td>" + (strong ? "<strong>" + esc(label) + "</strong>" : esc(label)) + "</td><td class=\"num\">" + (strong ? "<strong>" + money(v) + "</strong>" : money(v)) + "</td></tr>"; };
+    var sum = function (ks) { return ks.reduce(function (a, k) { return a + (bs[k] || 0); }, 0); };
+    html += "<div class=\"grid2\"><div class=\"card\"><h3>Profit and loss, this month</h3><table class=\"examples\"><tbody>" +
+      Object.keys(m.pnl || {}).map(function (k) { return row(k, m.pnl[k]); }).join("") + row("Profit", m.profit_gbp, true) + "</tbody></table></div>";
+    html += "<div class=\"card\"><h3>Balance sheet at month end</h3><table class=\"examples\"><tbody>" +
+      ASSETS.map(function (k) { return row(k, bs[k] || 0); }).join("") + row("Total assets", sum(ASSETS), true) +
+      LIABS.map(function (k) { return row(k, bs[k] || 0); }).join("") + row("Total liabilities", sum(LIABS), true) +
+      row("Share capital", bs["Share capital"] || 0) + row("Retained profit", bs["Retained profit"] || 0) + row("Own funds", m.own_funds_gbp, true) +
+      "</tbody></table><p class=\"muted small\">Unpaid premiums are shown net of a full allowance: a life policy's unpaid premiums can't be enforced as a debt.</p></div></div>";
+    html += "<div class=\"grid2\"><div class=\"card\"><h3>From last month's own funds to this month's</h3><table class=\"examples\"><tbody>" +
+      (m.bridge || []).map(function (b, i, a) { return row(b.line, b.gbp, i === 0 || i === a.length - 1); }).join("") + "</tbody></table>" +
+      "<p class=\"muted small\">" + (m.bridge_agrees ? "The bridge adds up to the penny." : "<strong>The bridge does not add up.</strong>") + "</p></div>";
+    html += "<div class=\"card\"><h3>The ledger against every record</h3><ul>" + keys.map(function (k) {
+      var c = checks[k];
+      return "<li>" + (c.agrees ? "Agrees" : "<strong>Differs</strong>") + " · " + esc(CHECK[k] || k) + ": ledger " + money(c.ledger) + ", record " + money(c.record) + "</li>";
+    }).join("") + "</ul><p class=\"muted small\">Any difference stops the month-end close and goes to the Chief Finance Officer.</p></div></div>";
+    var names = {};
+    (f.chart || []).forEach(function (a) { names[a.account] = a.name; });
+    html += "<details><summary>Trial balance</summary><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Account</th><th>Name</th><th class=\"num\">Debit</th><th class=\"num\">Credit</th></tr></thead><tbody>" +
+      (m.trial_balance || []).map(function (t) { return "<tr><td>" + esc(t.account) + "</td><td>" + esc(t.name) + "</td><td class=\"num\">" + (t.debit ? gbp(t.debit, 2) : "") + "</td><td class=\"num\">" + (t.credit ? gbp(t.credit, 2) : "") + "</td></tr>"; }).join("") +
+      "<tr><td></td><td><strong>Totals</strong></td><td class=\"num\"><strong>" + gbp((m.trial_balance_totals || [])[0], 2) + "</strong></td><td class=\"num\"><strong>" + gbp((m.trial_balance_totals || [])[1], 2) + "</strong></td></tr></tbody></table></div></details>";
+    html += "<details><summary>This month's journals (" + esc((f.journals || []).length) + ")</summary><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Journal</th><th>Date</th><th>What</th><th>By</th><th>Lines (debit +, credit −)</th></tr></thead><tbody>" +
+      (f.journals || []).map(function (j) {
+        return "<tr><td>" + esc(j.id) + "</td><td>" + esc(j.date) + "</td><td>" + esc(j.memo) + "</td><td>" + esc(j.actor) + "</td><td>" +
+          j.lines.map(function (l) { return esc(l.account) + " " + esc(l.name) + ": " + money(l.gbp); }).join("<br>") + "</td></tr>";
+      }).join("") + "</tbody></table></div><p class=\"muted small\">Every journal balances to the penny; the ledger refuses one that doesn't.</p></details>";
+    html += "<details><summary>Chart of accounts</summary><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Account</th><th>Name</th><th>Type</th><th>What it holds</th></tr></thead><tbody>" +
+      (f.chart || []).map(function (a) { return "<tr><td>" + esc(a.account) + "</td><td>" + esc(a.name) + "</td><td>" + esc(a.kind) + "</td><td>" + esc(a.definition) + "</td></tr>"; }).join("") +
+      "</tbody></table></div></details>";
+    html += "<details><summary>The last twelve simulated months</summary><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Month</th><th class=\"num\">Profit</th><th class=\"num\">Own funds</th><th>Ledger checks</th><th>Close</th></tr></thead><tbody>" +
+      (f.history || []).slice(-12).reverse().map(function (h) {
+        return "<tr><td>" + esc(h.month) + "</td><td class=\"num\">" + money(h.profit_gbp) + "</td><td class=\"num\">" + gbp(h.own_funds_gbp) + "</td><td>" +
+          (h.checks_failed.length ? "<strong>" + esc(h.checks_failed.map(function (k) { return CHECK[k] || k; }).join("; ")) + "</strong>" : "All agree") + "</td><td>" + esc(CLOSE[h.close] || h.close) + "</td></tr>";
+      }).join("") + "</tbody></table></div></details>";
+    html += "<p class=\"muted small\">Planted posting errors (a journal posted to the wrong account, a missed accrual, a reversal posted twice) are tested in the <a href=\"https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md\">finance validation report</a>; each one must stop the close.</p>";
+    $("finance-body").className = "";
+    $("finance-body").innerHTML = html;
+  }
+
   // ---- section 15: the team's work queue and a reconciliation the visitor can rerun -------------------------------
   var OWNER = { credit_control: "Credit control agent", collections: "Collections agent", finance: "Finance agent" };
   function who(t) { return esc(OWNER[t.owner] || t.owner) + (t.owner_type === "person" ? " (simulated person)" : ""); }
@@ -533,6 +594,8 @@
       else $("company-body").textContent = "The first nightly run hasn't published yet. It runs every night at 02:07 UTC.";
       if (x[0] && x[0].collections) renderCollections(x[0].collections);
       else $("collections-body").textContent = "The Collections desk appears after the next nightly run (02:07 UTC).";
+      if (x[0] && x[0].finance) renderFinance(x[0].finance);
+      else $("finance-body").textContent = "The Finance desk appears after the next nightly run (02:07 UTC).";
       api("/api/closures/summary").then(renderClosures).catch(function () {});
     });
   });

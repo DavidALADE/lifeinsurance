@@ -27,7 +27,7 @@ from datetime import date
 from typing import Any
 
 from .agents.credit_control import add_days, months_between
-from .money import _clear_arrears, collection_date
+from .money import collection_date, gl, received_for_arrears
 from .sim.bank import reference
 
 SAVED = ("paid_up", "arrangement", "represented")
@@ -105,6 +105,8 @@ def apply_terms(company, pid: str, terms: dict) -> None:
     """Put agreed support into effect: what's owed moves from arrears to an instalment plan (no cash moves)."""
     p = company.policies[pid]
     if p["arrears_gbp"]:
+        gl(company, company.today, f"Unpaid premiums moved into a support plan: {pid}",
+           [("4030", p["arrears_gbp"]), ("1300", -p["arrears_gbp"])], "credit_control.support", "support_plan", pid)
         company.money.arrears_control = round(company.money.arrears_control - p["arrears_gbp"], 2)
         p["arrears_gbp"], p["unpaid_refs"] = 0.0, []
     p["deferred_gbp"] = round(terms.get("deferred_gbp", 0.0), 2)
@@ -232,6 +234,8 @@ def _reinstate_now(company, pid: str, owed: float, signed_by: str | None = None)
     ref = f"REINSTATE-{pid}"
     mt.book(company.today, "receipt", owed, ref, policy_id=pid)
     mt.bank.receive(company.today, owed, ref, "receipt")
+    gl(company, company.today, f"Premiums paid to reinstate {pid}", [("1000", owed), ("4000", -owed)],
+       "credit_control.reinstatement", "reinstatement", ref)
     desk: CreditDesk = company.credit
     desk.pending_money["reinstatement_received_gbp"] = round(desk.pending_money.get("reinstatement_received_gbp", 0.0) + owed, 2)
     p.update(status="in_force", mandate="active", missed=0, deferred_gbp=0.0, instalments_left=0, instalment_gbp=0.0)
@@ -400,7 +404,9 @@ def _run_case(company, case: dict, plan: dict, item: dict, money: dict, rec: dic
             on = plan["represent_on"]
             company.money.book(on, "dd_credit", item["amount"], item["reference"], represented=True)
             if company.money.bank.represent(item, on):
-                _clear_arrears(company, company.policies[pid], item["amount"])
+                received_for_arrears(company, company.policies[pid], item["amount"], on,
+                                     f"Direct Debit presented again and paid: {pid}", item["reference"],
+                                     "credit_control.represent")
                 money["arrears_received_gbp"] = round(money.get("arrears_received_gbp", 0.0) + item["amount"], 2)
                 rec["cleared"].append(pid)
                 desk._tally["represented_paid"] += 1

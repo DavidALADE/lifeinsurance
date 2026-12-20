@@ -181,6 +181,17 @@ def cards(models: dict[str, str]) -> list[dict]:
                   REPO + "engine/insurer/queue.py", REPO + "site/js/reconcile.js", REPO + "docs/collections.md", REPO + "docs/back-office-pattern.md"],
          "tests": [REPO + "engine/tests/test_collections.py", REPO + "engine/tests/test_queue.py", REPO + "tests/test_reconcile_matches_engine.py",
                    REPO + "engine/insurer/team_check.py", REPO + "gateway/test/ops.test.js"]},
+        {"id": "finance", "name": "The books: general ledger and monthly accounts", "version": "finance " + AGENTS["finance"].version,
+         "served_by": rules, "agent": "finance",
+         "purpose": "Every pound the company receives, owes or pays is posted to one double-entry ledger by the agent that handled it. Each month: a trial balance, profit and loss, balance sheet and own-funds bridge, and the ledger checked against the bank, the policies, the claims register, the investments and the actuarial valuation.",
+         "inputs": ["Every money event as it happens: collections, bank lines, claims, payments, investments, the valuation"],
+         "sources": ["boe"],
+         "assumptions": ["Premiums recognised when billed; unpaid premiums carried with a full allowance",
+                         "Reserves are the Actuarial agent's, net of reinsurance; the treaty settles each month"],
+         "limits": ["Simplified accounts, not IFRS 17 or Solvency UK (section 21 adds simplified versions)", "No suppliers' invoices or tax yet (sections 18 and 21)"],
+         "human": "The Chief Finance Officer signs any month where the ledger disagrees with a record. Simulated and labelled.",
+         "code": [REPO + "engine/insurer/books.py", REPO + "engine/insurer/money.py", REPO + "docs/finance.md"],
+         "tests": [REPO + "engine/tests/test_books.py"]},
         {"id": "analytics", "name": "Company data and the monthly commentary", "version": models["staff"] + " writes, " + models["checker"] + " checks",
          "served_by": "Fixed rules build the figures; open-weights AI writes the commentary, with the rules' version as the fallback", "agent": "finance",
          "purpose": "Each night: one row of figures per simulated month, each with a published definition, checked against the books; then a short board commentary on the month.",
@@ -215,7 +226,7 @@ def cards(models: dict[str, str]) -> list[dict]:
 
 
 REPORT = {"pricing": "pricing", "underwriting": "underwriting", "health_reading": "live-ai", "onboarding": "operations",
-          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "credit_control": "credit-control", "analytics": "analytics", "back_office": "reserving",
+          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "finance": "finance", "credit_control": "credit-control", "analytics": "analytics", "back_office": "reserving",
           "checkers": "checkers"}
 
 

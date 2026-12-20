@@ -14,7 +14,7 @@ from .base import Agent, AgentContext
 
 class RegulatoryReportingAgent(Agent):
     name = "regulatory_reporting"
-    version = "2.0.0"
+    version = "2.1.0"
     owner = "SMF2 Chief Finance Officer"
 
     def run(self, case, ctx: AgentContext):
@@ -24,7 +24,7 @@ class RegulatoryReportingAgent(Agent):
         claims = ctx.inputs["claims"]
         checks = []
         if abs(act["assets_gbp"] - act["reserves_net_gbp"] - act.get("risk_margin_gbp", 0)
-               - act["own_funds_gbp"]) > 1:
+               - act.get("other_liabilities_gbp", 0) - act["own_funds_gbp"]) > 1:
             checks.append("BALANCE_SHEET_DOES_NOT_ADD_UP")
         if act["scr_gbp"] and abs(act["own_funds_gbp"] / act["scr_gbp"] - act["solvency_ratio"]) > 0.01:
             checks.append("SOLVENCY_RATIO_INCONSISTENT")
@@ -32,7 +32,7 @@ class RegulatoryReportingAgent(Agent):
             checks.append("MORE_COMPLAINTS_CLOSED_THAN_EXIST")
         returns = {
             "solvency_summary": {k: act.get(k) for k in ("assets_gbp", "reserves_net_gbp", "risk_margin_gbp",
-                                                         "own_funds_gbp", "scr_gbp", "scr_components_gbp",
+                                                         "other_liabilities_gbp", "own_funds_gbp", "scr_gbp", "scr_components_gbp",
                                                          "solvency_ratio")},
             "complaints_return": comp,
             "claims_summary": claims,

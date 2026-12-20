@@ -88,7 +88,7 @@
    "agent": "actuarial",
    "title": "Actuarial and Reserving Agent",
    "job": "reserves, capital, solvency ratio and experience.",
-   "version": "2.1.0",
+   "version": "2.2.0",
    "accountable": "SMF20 Chief Actuary",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -98,7 +98,7 @@
    "agent": "finance",
    "title": "Finance and Reinsurance Agent",
    "job": "monthly bookkeeping in fake money.",
-   "version": "1.2.0",
+   "version": "1.3.0",
    "accountable": "SMF2 Chief Finance Officer",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -138,7 +138,7 @@
    "agent": "regulatory_reporting",
    "title": "Regulatory Reporting Agent",
    "job": "drafts quarterly returns for the CFO to sign.",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "accountable": "SMF2 Chief Finance Officer",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -432,7 +432,7 @@
   {
    "id": "collections",
    "name": "Collections and the money trail",
-   "version": "collections 1.1.0, finance 1.2.0",
+   "version": "collections 1.1.0, finance 1.3.0",
    "served_by": "Published rules (no AI)",
    "agent": "collections",
    "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month. Every piece of the team's work is a ticket in one work queue, with an owner and a due time, and the team's measures (speed, quality, fairness, cost, human load) are published each night.",
@@ -475,6 +475,38 @@
    "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/collections.md"
   },
   {
+   "id": "finance",
+   "name": "The books: general ledger and monthly accounts",
+   "version": "finance 1.3.0",
+   "served_by": "Published rules (no AI)",
+   "agent": "finance",
+   "purpose": "Every pound the company receives, owes or pays is posted to one double-entry ledger by the agent that handled it. Each month: a trial balance, profit and loss, balance sheet and own-funds bridge, and the ledger checked against the bank, the policies, the claims register, the investments and the actuarial valuation.",
+   "inputs": [
+    "Every money event as it happens: collections, bank lines, claims, payments, investments, the valuation"
+   ],
+   "sources": [
+    "boe"
+   ],
+   "assumptions": [
+    "Premiums recognised when billed; unpaid premiums carried with a full allowance",
+    "Reserves are the Actuarial agent's, net of reinsurance; the treaty settles each month"
+   ],
+   "limits": [
+    "Simplified accounts, not IFRS 17 or Solvency UK (section 21 adds simplified versions)",
+    "No suppliers' invoices or tax yet (sections 18 and 21)"
+   ],
+   "human": "The Chief Finance Officer signs any month where the ledger disagrees with a record. Simulated and labelled.",
+   "code": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/books.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/money.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/finance.md"
+   ],
+   "tests": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_books.py"
+   ],
+   "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md"
+  },
+  {
    "id": "analytics",
    "name": "Company data and the monthly commentary",
    "version": "@cf/google/gemma-4-26b-a4b-it writes, @cf/qwen/qwen3.8-27b checks",
@@ -514,7 +546,7 @@
   {
    "id": "back_office",
    "name": "Reserving, solvency and investment",
-   "version": "actuarial 2.1.0",
+   "version": "actuarial 2.2.0",
    "served_by": "Published rules (no AI)",
    "agent": "actuarial",
    "purpose": "Each night, one simulated month on the whole book: reserves, the solvency ratio, investments matched to liabilities, quarterly returns and an audit sample.",
