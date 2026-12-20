@@ -1,22 +1,27 @@
-"""The website's closure rules use the engine's numbers: two missed Direct Debits in a row lapse a policy
-(Finance agent), and the cancellation window is 30 days from the start (Onboarding agent)."""
+"""The website's closure rules use the engine's numbers: the cancellation window is 30 days from the start
+(Onboarding agent), and since section 14 the credit control rules and letters are the Credit Control Agent's."""
 
 import json
 import pathlib
 import subprocess
 from datetime import date, timedelta
 
-from insurer.agents.finance import LAPSE_AFTER_MISSED
+from insurer.agents import credit_control as CC
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-def test_lapse_rule_and_cancellation_window_match_engine():
+def test_cancellation_window_and_credit_control_rules_match_engine():
     script = ("const C=require('./site/js/closure.js');const O=require('./site/js/onboarding.js');"
-              "console.log(JSON.stringify({lapse:C.LAPSE_AFTER_MISSED,window:O.policyDates('2027-03-01',25).cancellation_window_ends}))")
+              "console.log(JSON.stringify({rules:C.RULES,letters:C.LETTERS,window:O.policyDates('2027-03-01',25).cancellation_window_ends}))")
     out = json.loads(subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
-    assert out["lapse"] == LAPSE_AFTER_MISSED
     assert out["window"] == (date(2027, 3, 1) + timedelta(days=30)).isoformat()
+    r = out["rules"]
+    assert (r["GRACE_DAYS"], tuple(r["CONTACT_DAYS"]), r["REPRESENT_AFTER_DAYS"], r["MAX_HOLIDAY_MONTHS"],
+            r["HOLIDAY_REPAY_MONTHS"], r["HOLIDAY_GAP_MONTHS"], r["REINSTATE_MONTHS"], r["REINSTATE_NO_QUESTIONS_MONTHS"]) == (
+        CC.GRACE_DAYS, CC.CONTACT_DAYS, CC.REPRESENT_AFTER_DAYS, CC.MAX_HOLIDAY_MONTHS, CC.HOLIDAY_REPAY_MONTHS,
+        CC.HOLIDAY_GAP_MONTHS, CC.REINSTATE_MONTHS, CC.REINSTATE_NO_QUESTIONS_MONTHS)
+    assert out["letters"] == CC.LETTERS  # the same fixed wording, word for word
 
 
 def test_failed_payment_reasons_match_the_engines_bank():
@@ -29,5 +34,6 @@ def test_failed_payment_reasons_match_the_engines_bank():
               "console.log(JSON.stringify({codes:C.REASON_CODES,ev:ev.map(e=>[e.type,e.code||null]),hist:r.payments.history,status:r.status}))")
     out = json.loads(subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
     assert all(REASON_CODES[k] == v for k, v in out["codes"].items())
-    assert out["ev"] == [["missed", "1"], ["lapsed", None]]  # nothing can be collected on a cancelled instruction
-    assert [h["paid"] for h in out["hist"]] == [False, False] and out["status"] == "lapsed"
+    # Nothing can be collected on a cancelled instruction; with no reply the 30-day grace period ends in a lapse.
+    assert out["ev"] == [["missed", "1"], ["lapsed", None]]
+    assert [h["paid"] for h in out["hist"]] == [False] and out["status"] == "lapsed"

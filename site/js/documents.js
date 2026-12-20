@@ -95,21 +95,30 @@
   function noticeLetters(r) {
     return (r.notices || []).map(function (n, i) {
       var key = "notice_" + n.type + "_" + n.date + (i ? "_" + i : ""), paras, title;
-      if (n.type === "missed_payment") {
+      // Section 14: credit control's letters carry their own fixed wording (site/js/closure.js LETTERS, which a test
+      // checks against the engine's Credit Control Agent).
+      var CC_TITLES = { CC_DAY1_REFER: "We couldn't collect your premium", CC_DAY1_CANCELLED: "Your Direct Debit was cancelled",
+        CC_DAY1_ACCOUNT_CLOSED: "Your bank account has closed", CC_DAY7_SUPPORT: "We can help with your premiums",
+        CC_DAY21_FINAL: "Your cover will end soon", CC_BEREAVEMENT: "We're sorry for your loss" };
+      if (n.type === "arrears_letter") {
+        title = CC_TITLES[n.letter] || "About your premiums";
+        paras = [n.text];
+      } else if (n.type === "support_agreed") {
+        title = "The help we've agreed";
+        paras = [n.text];
+      } else if (n.type === "support_referred") {
+        title = "We've passed your request on";
+        paras = [n.text];
+      } else if (n.type === "reinstated") {
+        title = "Your cover has restarted";
+        paras = [n.text];
+      } else if (n.type === "missed_payment") {  // letters written before section 14
         title = "We couldn't collect your premium";
-        var stopped = n.code === "1" || n.code === "B";
-        paras = ["We tried to collect your premium of " + gbp(n.amount) + " on " + longDate(n.date) + ", but the Direct Debit wasn't paid. " +
-            ({ "1": "Your bank told us the Direct Debit instruction has been cancelled.", B: "Your bank told us the account has been closed." }[n.code] ||
-              "Your bank asked us to contact you about it."),
-          stopped
-            ? "Your cover carries on for now, but we can't collect again until there's a new Direct Debit. Please send us a message from My account before " + longDate(n.grace_until) + " and we'll help you set one up. If the next premium isn't paid, your cover will stop and we won't be able to pay a claim."
-            : "Your cover carries on. We'll collect your premium again on " + longDate(n.grace_until) + ". If that payment is missed too, your cover will stop and we won't be able to pay a claim.",
-          "If paying is difficult at the moment, please talk to us: you can lower your premium by reducing your cover or shortening your term under \"Make a change\". MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries."];
+        paras = ["We tried to collect your premium of " + gbp(n.amount) + " on " + longDate(n.date) + ", but the Direct Debit wasn't paid."];
       } else if (n.type === "lapsed") {
         title = "Your cover has ended";
-        paras = ["We wrote to you when a premium was missed. The next premium, due on " + longDate(n.date) + ", wasn't paid either, so your cover ended on that date.",
-          "The policy had no cash value, so there is nothing to pay back, and we can't pay a claim from now on. If you'd like cover again, you're welcome to apply at any time.",
-          "If you think a payment was taken and this is a mistake, please tell us straight away."];
+        paras = n.text ? [n.text, "The policy had no cash value, so there is nothing to pay back, and we can't pay a claim for a death after that date."]
+          : ["The premiums due weren't paid, so your cover ended on " + longDate(n.date) + "."];
       } else if (n.type === "expired") {
         title = "Your policy has come to an end";
         paras = ["Your policy ended on " + longDate(n.date) + ", at the end of its " + r.term_years + "-year term. Thank you for choosing Larkfield Life.",

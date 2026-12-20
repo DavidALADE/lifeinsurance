@@ -24,6 +24,7 @@
 //   GET  /api/claims/:id/record  the claim record: evidence, differences, decision and sign-off (no names)
 //   POST /api/account/cancel     section 7: cancel (a full refund within 30 days); confirm after seeing the refund
 //   POST /api/account/demo-time  demonstration control: move this policy forward a month, a year or to its end date
+//   POST /api/account/arrears    section 14: support with missed premiums (payment holiday, new Direct Debit, spread), or restart
 //   GET  /api/closures/summary   how policies have ended, refunds and the lapse rate (no names)
 //   GET  /api/book/export        section 8: visitors' policies, anonymised, for the nightly back-office run
 //   GET  /api/ops/checks         section 8: overnight checks of the back office's results, last 30 nights
@@ -266,7 +267,8 @@ async function route(request, env, now) {
     return json(out, status);
   }
   const claimRoutes = { "/api/claims": cl.submit, "/api/claims/open": cl.open, "/api/claims/review-case": cl.reviewCase,
-    "/api/claims/review": cl.review, "/api/account/cancel": cz.cancel, "/api/account/demo-time": cz.demoTime };
+    "/api/claims/review": cl.review, "/api/account/cancel": cz.cancel, "/api/account/demo-time": cz.demoTime,
+    "/api/account/arrears": cz.arrears };
   if (claimRoutes[path]) {
     const [status, out] = await claimRoutes[path](db, now, body);
     return json(out, status);

@@ -211,3 +211,6 @@ figure.chart figcaption{font-weight:600;margin-bottom:.3rem}
 figure.chart details{border:0;padding:0;margin:0;background:none}
 figure.chart details summary{padding:0}
 .analytics .controls select{width:auto;min-width:14rem}
+
+/* Section 14: the missed-premium help box in My account */
+#arrears .actions select { width: auto; min-width: 9rem; display: inline-block; margin-left: .4rem; }

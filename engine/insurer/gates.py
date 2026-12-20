@@ -72,7 +72,18 @@ def gate_a(entries: list[dict[str, Any]]) -> dict[str, Any]:
     guards = {"health_based_adverse_decision": {"case.quoted", "case.closed"}, "large_sum_assured": {"case.quoted", "case.closed"},
               "underwriting_referral": {"case.quoted", "case.closed"}, "claim_decision": {"claim.settled"},
               "complaint_rejection": {"complaint.closed"}, "regulatory_return": {"return.filed"}, "basis_change": {"basis.changed"},
-              "month_end_close": {"books.closed"}, "suspense_decision": {"suspense.refunded"}}
+              "month_end_close": {"books.closed"}, "suspense_decision": {"suspense.refunded"},
+              "lapse_flagged_customer": {"credit.lapsed"}, "credit_control_exception": {"credit.support"}}
+    # Section 14: no policy lapses for missed premiums without a credit control record the second line agreed with.
+    for cid, es in by_case.items():
+        for s in (e for e in es if e["event"] == "policy.status" and e["payload"]["status"] == "lapsed"
+                  and not str(e["payload"].get("reason", "")).startswith("website")):
+            lapsed = [e for e in es if e["event"] == "credit.lapsed" and e["seq"] < s["seq"]]
+            checked = [e for e in es if e["event"] == "agent.decision" and e["actor"] == "risk_compliance"
+                       and e["seq"] < s["seq"] and e["payload"]["output"].get("agrees")
+                       and lapsed and e["payload"]["output"].get("case") == lapsed[-1]["payload"]["arrears_case"]]
+            if not lapsed or not checked:
+                failures.append(f"{cid}: lapsed without a credit control record agreed by the second-line check")
     for cid, es in by_case.items():
         for g in (e for e in es if e["event"] == "gate.opened"):
             gate, rid = g["payload"]["gate"], g["payload"].get("review_id")

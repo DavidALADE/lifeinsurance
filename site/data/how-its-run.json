@@ -98,7 +98,7 @@
    "agent": "finance",
    "title": "Finance and Reinsurance Agent",
    "job": "monthly bookkeeping in fake money.",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "accountable": "SMF2 Chief Finance Officer",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -108,17 +108,27 @@
    "agent": "collections",
    "title": "Collections Agent (build plan section 13)",
    "job": "takes the premiums and matches money to policies.",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "accountable": "SMF2 Chief Finance Officer",
    "line_of_defence": "first_line",
    "can_use_ai": true,
    "code": "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/collections.py"
   },
   {
+   "agent": "credit_control",
+   "title": "Credit Control Agent (build plan section 14)",
+   "job": "customers who miss a premium, and customers who are struggling.",
+   "version": "1.0.0",
+   "accountable": "SMF24 Chief Operations",
+   "line_of_defence": "first_line",
+   "can_use_ai": true,
+   "code": "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/credit_control.py"
+  },
+  {
    "agent": "risk_compliance",
    "title": "Risk and Compliance Agent (second line of defence)",
    "job": "Risk and Compliance Agent (second line of defence).",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "accountable": "SMF4 Chief Risk Officer / SMF16 Compliance Oversight",
    "line_of_defence": "second_line",
    "can_use_ai": true,
@@ -351,10 +361,10 @@
   {
    "id": "closure",
    "name": "How a policy ends",
-   "version": "1.1.0",
+   "version": "2.0.0",
    "served_by": "Published rules (no AI)",
    "agent": "onboarding",
-   "purpose": "Cancellation (a full refund within 30 days), lapse after two missed payments, expiry at the end of the term.",
+   "purpose": "Cancellation (a full refund within 30 days), lapse only through credit control, expiry at the end of the term.",
    "inputs": [
     "Payment history",
     "Dates",
@@ -362,7 +372,7 @@
    ],
    "sources": [],
    "assumptions": [
-    "A month's grace after the first missed payment"
+    "The policy has no cash value, so cancelling after 30 days refunds nothing"
    ],
    "limits": [
     "Time can be moved forward on a policy with a labelled demonstration control"
@@ -378,9 +388,51 @@
    "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/operations.md"
   },
   {
+   "id": "credit_control",
+   "name": "Credit control: missed premiums and customers who are struggling",
+   "version": "credit control 1.0.0, website 2.0.0",
+   "served_by": "Published rules; open-weights AI may add a sign of difficulty when reading a reply, never remove one",
+   "agent": "credit_control",
+   "purpose": "A missed premium never ends a policy on its own. It opens a case: act on the bank's reason, letters on day 1, 7 and 21 of a 30-day grace period with cover carrying on, support with no fees (a payment holiday of up to 3 months, a new Direct Debit, lower cover), and a lapse only when the record is complete and the second line agrees. A lapsed policy can be restarted within 6 months.",
+   "inputs": [
+    "The bank's unpaid report and reason code",
+    "The customer's replies and messages",
+    "The policy's payment history"
+   ],
+   "sources": [
+    "icobs27",
+    "fg21",
+    "fca_col",
+    "bacs_codes"
+   ],
+   "assumptions": [
+    "How simulated customers reply (rates in docs/credit-control.md) is illustrative",
+    "A re-presented Direct Debit is paid about a third of the time (illustrative)"
+   ],
+   "limits": [
+    "Simulated customers and a simulated bank",
+    "Letters only: no phone calls in the simulation",
+    "Lower cover in the simulation halves cover and premium; a real reduction is repriced"
+   ],
+   "human": "The Customer care lead signs before any customer showing signs of difficulty loses cover. A Credit control manager decides a holiday over 3 months or a second within 12 months; the AI never refuses support. An Underwriter decides a restart after 3 months where health has changed. Simulated and labelled, or the visitor.",
+   "code": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/credit_control.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/credit.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/sim/payers.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/site/js/closure.js",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/credit-control.md"
+   ],
+   "tests": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_credit_control.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/gateway/test/closure.test.js",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/tests/test_closure_matches_engine.py"
+   ],
+   "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/credit-control.md"
+  },
+  {
    "id": "collections",
    "name": "Collections and the money trail",
-   "version": "collections 1.0.0, finance 1.1.0",
+   "version": "collections 1.1.0, finance 1.2.0",
    "served_by": "Published rules (no AI)",
    "agent": "collections",
    "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month.",
@@ -564,6 +616,14 @@
   "bacs_codes": {
    "name": "Bacs unpaid Direct Debit (ARUDD) reason codes",
    "url": "https://www.accesspaysuite.com/blog/arudd-reason-codes/"
+  },
+  "icobs27": {
+   "name": "FCA Handbook ICOBS 2.7: not cancelling solely for missed premiums without considering support",
+   "url": "https://www.handbook.fca.org.uk/handbook/ICOBS/2/7.html"
+  },
+  "fg21": {
+   "name": "FCA FG21/1: guidance for firms on the fair treatment of vulnerable customers",
+   "url": "https://www.fca.org.uk/publications/finalised-guidance/guidance-firms-fair-treatment-vulnerable-customers"
   },
   "dd_guarantee": {
    "name": "The Direct Debit Guarantee",

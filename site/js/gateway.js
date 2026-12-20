@@ -49,6 +49,10 @@
       return call("/api/account/demo-time", { policy_number: auth.number, passcode: auth.passcode, step: step,
         miss_next: !!plan.miss_next, stop_paying: !!plan.stop_paying, fail_reason: plan.fail_reason || "0" });
     },
+    // Section 14: support with missed premiums, or restarting a lapsed policy.
+    arrears: function (auth, body) {
+      return call("/api/account/arrears", Object.assign({ policy_number: auth.number, passcode: auth.passcode }, body));
+    },
     claim: function (body) { return call("/api/claims", body); },
     openClaim: function (auth) { return call("/api/claims/open", { claim_id: auth.id, passcode: auth.passcode }); },
     claimCase: function (auth) { return call("/api/claims/review-case", { claim_id: auth.id, passcode: auth.passcode }); },

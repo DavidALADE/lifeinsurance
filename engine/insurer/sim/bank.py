@@ -43,6 +43,7 @@ PRIORITY_SHARE = 0.30  # share of bill-missers who miss a prioritised payment (r
 DEPRIVATION_RATIO = 48 / 17  # most vs least deprived not coping, applied to missing bills (assumption)
 EPISODE_MEAN_MONTHS = 3  # ILLUSTRATIVE
 FAIL_IN_EPISODE = 0.8  # ILLUSTRATIVE
+REPRESENT_PAYS = 0.35  # a re-presented Direct Debit is paid (ILLUSTRATIVE; section 14)
 
 # Planted problems, per policy in force per month (ILLUSTRATIVE rates, chosen so a month of ~1,000 policies has a
 # handful). An arrears payment by transfer is a share of the policies in arrears.
@@ -145,6 +146,20 @@ class SimulatedBank:
 
     def new_mandate(self, pid: str) -> None:
         self.mandates[pid] = "active"
+
+    def skip(self, pid: str) -> None:
+        """No collection this month (a payment holiday, section 14): a difficulty episode still runs its course."""
+        if self.episodes.get(pid, 0) > 0:
+            self.episodes[pid] -= 1
+
+    def represent(self, item: dict[str, Any], date: str) -> bool:
+        """Section 14: a Direct Debit returned with reason 0 is collected once more. The customer's bank pays it
+        with the chance below (ILLUSTRATIVE); otherwise it comes back unpaid again with reason 0."""
+        self._line(date, "dd_credit", item["amount"], item["reference"], represented=True)
+        if self.rng.random() < REPRESENT_PAYS:
+            return True
+        self._line(date, "dd_unpaid", -item["amount"], item["reference"], code="0", represented=True)
+        return False
 
     # ---- everything else that moves money ------------------------------------------------------------------------
     def pay_out(self, date: str, amount: float, ref: str, kind: str = "payment_out") -> None:

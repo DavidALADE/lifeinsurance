@@ -9,6 +9,7 @@
 
 import { publicId } from "./book.js";
 import CS from "../../site/js/customer-service.js";
+import CL from "../../site/js/closure.js";
 import SV from "../../site/js/servicing.js";
 import D from "../../site/js/documents.js";
 import RB from "../../site/data/rating-basis.json" with { type: "json" };
@@ -16,6 +17,7 @@ import { LIMITS } from "./config.js";
 import { hashPasscode, randomHex, sameHash, validPolicyNumber } from "./crypto.js";
 import { realDataReason } from "./guard.js";
 import * as store from "./store.js";
+import { recordClosure, reinstated } from "./closure.js";
 
 export const TIMING = { simulatedSignOffSeconds: 45 };
 
@@ -115,6 +117,8 @@ export async function message(env, now, body, decideTask) {
   // Asking for more cover: the published answer (a new application), never "Make a change", which can only reduce it.
   const moreCover = out.intent !== "complaint" && !out.vulnerable && CS.asksForMoreCover(text);
   if (moreCover) reasons.push("MORE_COVER_NEEDS_NEW_APPLICATION");
+  // Section 14: a sign of difficulty from a customer who owes premiums reaches credit control (added, never removed).
+  if (out.vulnerable && CL.addFlags(auth.record, out.vulnerability_cues)) reasons.push("ARREARS_CASE_FLAGGED");
   const gate = CS.gateFor(out);
   const id = `S-${randomHex(8)}`;
   const respondBy = out.intent === "complaint" ? CS.addDays(day, CS.COMPLAINT_DEADLINE_DAYS) : null;
@@ -179,6 +183,31 @@ function signOff(record, contact, agree, signer, signerType, note, now) {
     }
     return patch;
   }
+  // Section 14: credit control's people in the loop.
+  if (contact.gate === "lapse_flagged_customer") {
+    CL.decideLapse(record, agree, signer, day);
+    say(record, "care_lead", agree
+      ? "Hello, I'm from Larkfield's customer care team. I've looked at your account and everything we tried. I'm sorry: your cover has now ended because premiums weren't paid. You can restart it within 6 months by paying what's owed. MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries."
+      : "Hello, I'm from Larkfield's customer care team. I've kept your cover going for another 30 days while we work out what would help. Please reply here, or choose an option under \"Your policy\".", now, { contact_id: contact.id, signed_by: signer });
+    return { ...patch, outcome: agree ? "lapsed" : "kept_open" };
+  }
+  if (contact.gate === "credit_control_exception") {
+    CL.decideException(record, agree, day);
+    say(record, "larkfield", agree ? "Our credit control team has agreed the support you asked for. Your letters are under \"Your policy\"."
+      : "Our credit control team couldn't agree that, so we've given you the longest payment holiday our rules allow (3 months). Your letters are under \"Your policy\".", now, { contact_id: contact.id, signed_by: signer });
+    return { ...patch, outcome: agree ? "support_agreed" : "published_support_instead" };
+  }
+  if (contact.gate === "health_based_adverse_decision") {
+    if (agree) {
+      record.lapse.status = "refused";
+      say(record, "larkfield", "Our underwriter has looked at your answer. Because your health has changed, we can't restart this policy as it was. You're welcome to apply again from Get a quote, and we'll look at your application in full.", now, { contact_id: contact.id, signed_by: signer });
+    } else {
+      record.lapse.status = "lapsed";
+      CL.reinstate(record, day, true);
+      say(record, "larkfield", "Our underwriter has agreed to restart your cover. Your letters are under \"Your policy\".", now, { contact_id: contact.id, signed_by: signer });
+    }
+    return { ...patch, outcome: agree ? "restart_refused" : "reinstated" };
+  }
   // complaint_rejection: agreeing confirms the rejection; overruling upholds the complaint.
   const upheld = !agree;
   Object.assign(complaint, { status: "closed", final_response: { date: day, upheld, signed_by: signer, note: note || "" } });
@@ -207,7 +236,11 @@ async function advance(db, now, number, record) {
       "Simulated reviewer: agrees with the agent, as in the engine's simulated_humans()", now);
     // A support step that opens the complaint rejection restarts its clock from now.
     if (patch.stage === "awaiting_sign_off") patch.signed_at = now.toISOString();
-    if (await saveContact(db, c.id, c, patch)) changed = true;
+    if (await saveContact(db, c.id, c, patch)) {
+      changed = true;
+      if (patch.outcome === "lapsed") await recordClosure(db, now, record, "lapsed", record.closure.date, { reason: "credit_control" });
+      if (patch.outcome === "reinstated") await reinstated(db, number);
+    }
   }
   if (changed) await saveRecord(db, number, record);
   return changed;
@@ -239,6 +272,8 @@ export async function review(db, now, body) {
   if (patch.stage === "awaiting_sign_off") patch.signed_at = now.toISOString();
   if (!(await saveContact(db, c.id, c, patch))) return [409, { error: "Someone has already signed this." }];
   await saveRecord(db, auth.row.policy_number, auth.record);
+  if (patch.outcome === "lapsed") await recordClosure(db, now, auth.record, "lapsed", auth.record.closure.date, { reason: "credit_control" });
+  if (patch.outcome === "reinstated") await reinstated(db, auth.row.policy_number);
   return open(db, now, body);
 }
 

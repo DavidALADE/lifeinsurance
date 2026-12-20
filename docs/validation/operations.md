@@ -8,7 +8,8 @@
 
 ## What it does
 Sets up a policy (simulated identity and sanctions checks, a demo Direct Debit, documents), and ends it: cancellation
-with a full refund within 30 days, lapse after two missed payments, expiry at the end of the term. These are rules
+with a full refund within 30 days, lapse after a 30-day grace period with letters and support (see the credit
+control report), expiry at the end of the term. These are rules
 with no judgement, so validation is testing that each path does what the rules say.
 
 ## Onboarding tests
@@ -27,11 +28,14 @@ with no judgement, so validation is testing that each path does what the rules s
 | --- | --- |
 | cancelling within 30 days: confirm first, cancelled from the start, letter; no more changes | pass |
 | the refund rule: every premium back within 30 days, none after | pass |
-| missed payments: a reminder and a month's grace; two in a row and the cover lapses | pass |
+| section 14: a missed payment opens an arrears case with letters and 30 days' grace; cover lapses only after it | pass |
 | a death after the lapse isn't covered | pass |
 | the end of the term: the policy expires with a letter | pass |
 | cancelling because it's unaffordable goes to the Customer care lead the same day | pass |
 | section 13: a failed payment carries the bank's reason; a cancelled instruction stops later collections | pass |
+| section 14: a payment holiday keeps cover going; what was missed is collected over 12 months | pass |
+| section 14: a longer holiday waits for a Credit control manager; a flagged customer's lapse for the Customer care lead | pass |
+| section 14: a lapsed policy restarts within 6 months by paying what's owed | pass |
 
 ## Website and engine agree
 Python parity tests (onboarding and endings): 4 passed.

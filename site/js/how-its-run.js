@@ -311,7 +311,7 @@
       tile("Collected first time", m.collected_first_time_rate === null || m.collected_first_time_rate === undefined ? "–" : (Math.floor(m.collected_first_time_rate * 1000) / 10) + "%", esc(m.items) + " Direct Debits, " + gbp(m.collected_gbp) + " collected") +
       tile("Unpaid", esc(m.unpaid), reasons || "None this month") +
       tile("In arrears", esc(ar.policies) + " policies", gbp(ar.gbp) + " owed; " + esc(ar.cleared_this_month) + " paid up this month") +
-      tile("Lapsed this month", esc(m.lapses), "After two missed payments in a row") +
+      tile("Lapsed this month", esc(m.lapses), "After letters, an offer of help and a 30-day grace period") +
       tile("Bank reconciliation", (rc.unexplained || []).length ? esc(rc.unexplained.length) + " unexplained" : "Nothing unexplained",
         esc(rc.bank_lines) + " bank lines, " + esc((rc.explained || []).length) + " needed explaining") +
       tile("Month-end close", esc(CLOSE[close.status] || close.status || "–"), "Bank " + gbp((c.balances || {}).bank_gbp) + ", books " + gbp((c.balances || {}).books_gbp)) +

@@ -11,7 +11,7 @@
 On 2026-12-20 (UTC), when this report was generated: 73 of a 9000-unit daily cap used; decisions served: none yet that day. Cost per decision: £0.
 
 ## Tests
-82 of 82 gateway tests pass. Those on prompt injection and real-looking data:
+85 of 85 gateway tests pass. Those on prompt injection and real-looking data:
 
 | Test | Result |
 | --- | --- |

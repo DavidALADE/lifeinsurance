@@ -32,8 +32,10 @@ Everything is simulated, including the bank. No real account, payment or custome
    reference and amount. Lines the rules recognise get their entries. Transfers go to the Collections agent, which
    matches them by reference, or, without one, only when exactly one policy owes exactly that amount. If two policies
    owe the same amount, an AI model may pick between them (never anything else), or the money waits in suspense.
-5. **The month's journal** (Finance), with the lapses that follow: two missed premiums in a row end the cover, and
-   any arrears on an ended policy are written off, because unpaid life premiums are not a debt. The company's own
+5. **The month's journal** (Finance). Unpaid premiums go to the Credit control team (section 14,
+   [credit-control.md](credit-control.md)): letters, support, and a lapse only at the end of a 30-day grace period
+   with the record complete. Any arrears on a policy that has ended are written off, because unpaid life premiums are
+   not a debt. The company's own
    payments (claims, refunds, reinsurance, expenses) go to the bank and the books.
 6. **Month-end close** (Finance, rules). A fixed checklist:
 
@@ -97,6 +99,6 @@ The validation report is [docs/validation/collections.md](validation/collections
 
 ## What comes next
 
-Section 14 changes what happens after a payment fails: support before any lapse, as FCA guidance for insurers
-([ICOBS 2.7](https://www.handbook.fca.org.uk/handbook/ICOBS/2/7.html)) expects. Until then a policy lapses after two
-missed payments, and money waiting in suspense doesn't stop a lapse.
+What happens after a payment fails is the Credit control team's job (section 14): see
+[credit-control.md](credit-control.md). Money waiting in suspense still doesn't stop a lapse on its own; the
+re-presentation and the letters give the customer time to sort it out.

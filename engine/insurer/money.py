@@ -10,7 +10,8 @@ Each simulated month, in this order:
 3. Reconciliation. Finance matches every bank line with the cash book. Lines it can explain get their entries:
    transfers are matched to policies by the Collections Agent (or go to suspense), Guarantee claims reverse the
    premium into arrears, charges are posted as expenses.
-4. The month's journal (Finance), with the lapses that follow from it; arrears on a lapsed policy are written off,
+4. Credit control (section 14, insurer/credit.py) works the month's arrears cases. Then the month's journal
+   (Finance), with the lapses credit control decided; arrears on a lapsed policy are written off,
    because a life policy has no debt the company can pursue. The company's own payments (claims, refunds,
    reinsurance, expenses) go to the bank and the cash book.
 5. Final reconciliation and the month-end close checklist. If every check passes, the books close. If not, the
@@ -93,11 +94,12 @@ def collection_run(company, profile) -> dict[str, Any]:
     run = company.orchestrator.run_agent(company.month_id, "collections", inputs={
         "task": "run", "month": month, "collection_date": on,
         "policies": [{"policy_id": p["policy_id"], "premium": p["monthly_premium_gbp"], "mandate": p["mandate"],
-                      "last_amount": p["last_amount"]} for p in pols]}).output
+                      "last_amount": p["last_amount"], "amount": _due(p), "holiday": p.get("holiday_left", 0) > 0}
+                     for p in pols]}).output
     mt.book(on, "dd_credit", run["total_gbp"], f"BACS-{on[:7]}", items=len(run["items"]))
     visitors = {p["policy_id"] for p in pols if p.get("visitor")}
     results = mt.bank.collect(run["items"], profile, on)
-    paid = {}
+    paid, amounts = {}, {r["policy_id"]: r["amount"] for r in results}
     for r in results:
         r["visitor"] = r["policy_id"] in visitors
         p = company.policies[r["policy_id"]]
@@ -114,11 +116,33 @@ def collection_run(company, profile) -> dict[str, Any]:
     for b in run["not_collected"]:
         paid[b["policy_id"]] = False
         _arrears(company, company.policies[b["policy_id"]], b["amount"], reference(b["policy_id"], month))
+    # Section 14: a policy on a payment holiday isn't collected (and owes nothing this month); an instalment of
+    # missed premiums is due with each collection attempt until the plan is repaid.
+    for pid in run.get("on_holiday", []):
+        p = company.policies[pid]
+        paid[pid] = None
+        p["holiday_left"] -= 1
+        mt.bank.skip(pid)
+    for i in run["items"] + run["not_collected"]:
+        p = company.policies[i["policy_id"]]
+        if p.get("instalments_left", 0) > 0:
+            p["instalments_left"] -= 1
+            p["deferred_gbp"] = 0.0 if p["instalments_left"] == 0 else round(p["deferred_gbp"] - p["instalment_gbp"], 2)
+            if p["instalments_left"] == 0:
+                p["instalment_gbp"] = 0.0
     company.ledger.append(case_id=company.month_id, actor="bank", actor_type="external", event="bank.collection",
                           payload={"items": len(results), "unpaid": sum(not r["paid"] for r in results),
                                    "by_reason": _count(r["reason"] for r in results if not r["paid"]),
                                    "not_collected": len(run["not_collected"])})
-    return {"run": run, "results": results, "paid": paid}
+    return {"run": run, "results": results, "paid": paid, "amounts": amounts}
+
+
+def _due(p: dict) -> float:
+    """This month's collection: the premium plus an instalment of missed premiums, if a plan is running."""
+    if p.get("instalments_left", 0) > 0:
+        last = p["instalments_left"] == 1
+        return round(p["monthly_premium_gbp"] + (p["deferred_gbp"] if last else p["instalment_gbp"]), 2)
+    return p["monthly_premium_gbp"]
 
 
 def _count(xs) -> dict[str, int]:
@@ -165,7 +189,7 @@ def reconcile_and_explain(company, results: list[dict]) -> dict[str, Any]:
             mt.book(a["date"], "direct_credit", a["amount"], a["reference"], policy_id=a["policy_id"])
             if p["arrears_gbp"] == 0:
                 cleared.append(p["policy_id"])
-                p["mandate"] = "active"  # paying up comes with a new instruction (section 14 adds the conversation)
+                p["mandate"] = "active"  # paying up comes with a new instruction
         elif a["action"] == "refund_overpayment":
             money["overpayments_gbp"] += a["amount"]
             mt.book(a["date"], "direct_credit", a["amount"], a["reference"], policy_id=a["policy_id"])
@@ -225,11 +249,15 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         mt.arrears_control = round(mt.arrears_control - p["arrears_gbp"], 2)
         p["arrears_gbp"], p["unpaid_refs"] = 0.0, []
     # Policies that ended this month for other reasons (claims, cancellations, expiry) also stop owing.
+    deferred_off = 0.0
     for p in company.policies.values():
         if p["status"] != "in_force" and p["arrears_gbp"]:
             written_off += p["arrears_gbp"]
             mt.arrears_control = round(mt.arrears_control - p["arrears_gbp"], 2)
             p["arrears_gbp"], p["unpaid_refs"] = 0.0, []
+        if p["status"] != "in_force" and p.get("deferred_gbp"):  # section 14: an instalment plan ends with the policy
+            deferred_off += p["deferred_gbp"]
+            p.update(deferred_gbp=0.0, instalments_left=0, instalment_gbp=0.0, holiday_left=0)
     final = company.orchestrator.run_agent(company.month_id, "finance", inputs={
         "task": "reconcile", "month": company.month_id, "statement": mt.bank.lines_since(mt._bank_mark),
         "cash_book": mt.cash_book[mt._book_mark:]}).output
@@ -271,7 +299,8 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         "advance_notices": len(col["run"]["advance_notices"]),
         "arrears": {"policies": sum(1 for p in company.in_force() if p["arrears_gbp"] > 0),
                     "gbp": mt.arrears_control, "cleared_this_month": len(rec["cleared"]),
-                    "written_off_on_lapse_gbp": round(written_off, 2)},
+                    "written_off_on_lapse_gbp": round(written_off, 2),
+                    "instalment_plans_ended_gbp": round(deferred_off, 2)},
         "reconciliation": {"bank_lines": first_line["lines"], "matched_first_time": first_line["matched"],
                            "explained": rec["found"], "unexplained": final["unexplained"]},
         "suspense": {"items": facts["suspense_items"], "gbp": round(sum(s["amount"] for s in mt.suspense

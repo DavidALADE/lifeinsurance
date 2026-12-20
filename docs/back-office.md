@@ -13,7 +13,7 @@ the people in the loop are labelled simulated reviewers, as everywhere else.
 3. It runs `python -m insurer nightly` on the combined book. Night *n* since launch (18 December 2026) is simulated
    month *n*. Visitors' policies join in the month that matches the night they were set up, and end in the month
    that matches the night they ended on the website (cancelled, lapsed, expired or claimed). The month covers
-   premiums (collected by Direct Debit through a simulated bank, reconciled and closed: see [collections.md](collections.md)), reserves, solvency, investments, the quarterly returns to the simulated regulator, Consumer Duty
+   premiums (collected by Direct Debit through a simulated bank, reconciled and closed: see [collections.md](collections.md)), arrears and support for customers who miss a premium ([credit-control.md](credit-control.md)), reserves, solvency, investments, the quarterly returns to the simulated regulator, Consumer Duty
    outcome monitoring (risk alerts, including fairness by region) and an internal audit sample.
 4. It publishes the results to the `ops-data` branch:
    - `latest.json`: the full report;

@@ -22,7 +22,7 @@ right), whether the customer may need extra care, and whether a person must sign
 | svc-ben | I'd like to add my son as a beneficiary | servicing / none | question / none |
 
 ## Deadlines (base run)
-1347 complaints; **0** answered after the 56-day (eight-week) FCA limit.
+1350 complaints; **0** answered after the 56-day (eight-week) FCA limit.
 
 ## Limits
 * The rules are the floor; on the website an open-weights model can add flags but never remove one.

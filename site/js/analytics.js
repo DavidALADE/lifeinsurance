@@ -6,7 +6,7 @@
   "use strict";
   var OPS = "https://raw.githubusercontent.com/DavidALADE/lifeinsurance/ops-data/";
   var GROUPS = [["headline", "Headlines"], ["business", "Business"], ["money", "Money"], ["risk", "Risk and customers"],
-    ["ai", "AI operations"], ["collections", "Collections team"]];
+    ["ai", "AI operations"], ["collections", "Collections team"], ["credit", "Credit control team"]];
   var GROUP_NAME = {}; GROUPS.forEach(function (g) { GROUP_NAME[g[0]] = g[1]; });
   var S = { nightly: null, projection: null, dict: [], byId: {}, group: "headline", month: null };
 

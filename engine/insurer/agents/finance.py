@@ -22,7 +22,7 @@ LAPSE_AFTER_MISSED = 2  # consecutive missed Direct Debits
 
 class FinanceAgent(Agent):
     name = "finance"
-    version = "1.1.0"
+    version = "1.2.0"
     owner = "SMF2 Chief Finance Officer"
 
     def run(self, case, ctx: AgentContext):
@@ -35,14 +35,19 @@ class FinanceAgent(Agent):
 
     def _journal(self, ctx: AgentContext):
         inp = ctx.inputs
-        collections = inp["collections"]  # [{policy_id, premium_gbp, paid, missed_before}]
+        collections = inp["collections"]  # [{policy_id, premium_gbp, amount_gbp?, paid, missed_before}]
         cured = set(inp.get("arrears_cleared", []))  # paid what they owed by bank transfer this month (section 13)
         money = inp.get("money", {})  # section 13: other money through the bank this month
-        premiums = (sum(c["premium_gbp"] for c in collections if c["paid"]) + money.get("arrears_received_gbp", 0.0)
+        # paid is True (collected), False (unpaid) or None (a payment holiday: nothing was due, section 14).
+        premiums = (sum(c.get("amount_gbp", c["premium_gbp"]) for c in collections if c["paid"] is True)
+                    + money.get("arrears_received_gbp", 0.0) + money.get("reinstatement_received_gbp", 0.0)
                     - money.get("premium_reversals_gbp", 0.0))
-        missed = [c["policy_id"] for c in collections if not c["paid"] and c["policy_id"] not in cured]
-        lapses = [c["policy_id"] for c in collections if not c["paid"] and c["policy_id"] not in cured
-                  and c["missed_before"] + 1 >= LAPSE_AFTER_MISSED]
+        missed = [c["policy_id"] for c in collections if c["paid"] is False and c["policy_id"] not in cured]
+        if "lapses" in inp:  # section 14: credit control decides lapses after letters, support and a second check
+            lapses = list(inp["lapses"])
+        else:  # the old rule, kept only for the books of a run with no credit control (not ICOBS 2.7 compliant)
+            lapses = [c["policy_id"] for c in collections if c["paid"] is False and c["policy_id"] not in cured
+                      and c["missed_before"] + 1 >= LAPSE_AFTER_MISSED]
         claims_paid = sum(inp.get("claims_paid_gbp", []))
         refunds = sum(inp.get("premium_refunds_gbp", []))
         share = TREATY["ceded_share"]
@@ -72,8 +77,9 @@ class FinanceAgent(Agent):
         out = {"month": inp["month"], "journal": journal, "net_cash_flow_gbp": net_cash_flow,
                "missed_payments": missed, "lapses": lapses, "treaty": TREATY["id"],
                "ceded_gbp": round(ceded, 2), "premiums_basis_gbp": round(premiums, 2)}
-        reasons = [f"COLLECTED_{len(collections) - len(missed)}_OF_{len(collections)}",
-                   f"LAPSED_{len(lapses)}", "BORDEREAU_PREPARED"]
+        on_holiday = sum(c["paid"] is None for c in collections)
+        reasons = [f"COLLECTED_{len(collections) - len(missed) - on_holiday}_OF_{len(collections) - on_holiday}",
+                   f"LAPSED_{len(lapses)}", "BORDEREAU_PREPARED"] + ([f"PAYMENT_HOLIDAY_{on_holiday}"] if on_holiday else [])
         return self.result(out, reasons)
 
     # ---- bank reconciliation (section 13) ------------------------------------------------------------------------
