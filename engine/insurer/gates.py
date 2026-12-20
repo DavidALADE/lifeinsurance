@@ -77,7 +77,9 @@ def gate_a(entries: list[dict[str, Any]]) -> dict[str, Any]:
               "invoice_exception": {"invoice.approved", "invoice.rejected"},
               "invoice_over_5k": {"invoice.approved", "invoice.rejected"},
               "invoice_over_25k": {"invoice.approved", "invoice.rejected"}, "supplier_bank_change": {"supplier.bank_change_decided"},
-              "large_claim_second_signature": {"claim.settled"}}
+              "large_claim_second_signature": {"claim.settled"},
+              "capital_step": {"capital.step_changed"}, "capital_step_board": {"capital.step_changed"},
+              "reinsurance_choice": {"reinsurance.decided"}, "reinsurance_choice_cfo": {"reinsurance.decided"}}
     # Section 14: no policy lapses for missed premiums without a credit control record the second line agreed with.
     for cid, es in by_case.items():
         for s in (e for e in es if e["event"] == "policy.status" and e["payload"]["status"] == "lapsed"

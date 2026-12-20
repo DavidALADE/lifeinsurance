@@ -78,7 +78,7 @@
    "agent": "investment",
    "title": "Investment Agent",
    "job": "keeps assets matched to the policy liabilities, inside the mandate.",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "accountable": "Chief Investment Officer (SMF executive)",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -88,7 +88,7 @@
    "agent": "actuarial",
    "title": "Actuarial and Reserving Agent",
    "job": "reserves, capital, solvency ratio and experience.",
-   "version": "2.3.0",
+   "version": "2.4.0",
    "accountable": "SMF20 Chief Actuary",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -98,7 +98,7 @@
    "agent": "finance",
    "title": "Finance and Reinsurance Agent",
    "job": "monthly bookkeeping in fake money.",
-   "version": "1.4.0",
+   "version": "1.5.0",
    "accountable": "SMF2 Chief Finance Officer",
    "line_of_defence": "first_line",
    "can_use_ai": false,
@@ -442,7 +442,7 @@
   {
    "id": "collections",
    "name": "Collections and the money trail",
-   "version": "collections 1.1.0, finance 1.4.0",
+   "version": "collections 1.1.0, finance 1.5.0",
    "served_by": "Published rules (no AI)",
    "agent": "collections",
    "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month. Every piece of the team's work is a ticket in one work queue, with an owner and a due time, and the team's measures (speed, quality, fairness, cost, human load) are published each night.",
@@ -487,7 +487,7 @@
   {
    "id": "finance",
    "name": "The books: general ledger and monthly accounts",
-   "version": "finance 1.4.0",
+   "version": "finance 1.5.0",
    "served_by": "Published rules (no AI)",
    "agent": "finance",
    "purpose": "Every pound the company receives, owes or pays is posted to one double-entry ledger by the agent that handled it. Each month: a trial balance, profit and loss, balance sheet and own-funds bridge, and the ledger checked against the bank, the policies, the claims register, the investments and the actuarial valuation.",
@@ -519,7 +519,7 @@
   {
    "id": "payables",
    "name": "Paying suppliers",
-   "version": "payables 1.0.0, finance 1.4.0",
+   "version": "payables 1.0.0, finance 1.5.0",
    "served_by": "Published rules (no AI)",
    "agent": "payables",
    "purpose": "Checks every supplier invoice against its contract and the budget, approves it within the agent's limit or sends it to a person, and pays what falls due each Friday, only to the bank details on file.",
@@ -546,6 +546,44 @@
    ],
    "tests": [
     "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_payables.py"
+   ],
+   "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md"
+  },
+  {
+   "id": "capital",
+   "name": "Capital, cash and reinsurance",
+   "version": "finance 1.5.0, actuarial 2.4.0",
+   "served_by": "Published rules (no AI)",
+   "agent": "finance",
+   "purpose": "Each month: where the company stands on the capital ladder, a 12-month solvency projection under four bands, whether cash covers three months of claims and costs, and each December a review of eight reinsurance options on cost and capital.",
+   "inputs": [
+    "The month's valuation, revalued by the Actuarial agent on each band's deaths",
+    "The recent trend in own funds and the growth of the capital requirement",
+    "Every reinsurance option, valued on the whole book"
+   ],
+   "sources": [
+    "boe",
+    "ons_life"
+   ],
+   "assumptions": [
+    "Ladder: 150% capital plan, 130% slow sales and reinsure more, 110% recovery plan, 100% regulator told the same day",
+    "The projection follows the recent trend and revalues the reserves at the next yearly mortality review",
+    "Reinsurance terms (quota share up to 80%, a £500,000 surplus retention, 10% commission) are illustrative"
+   ],
+   "limits": [
+    "A simple projection, not a full month-by-month model of the book",
+    "A change of treaty moves reserves at the company's own valuation; real in-force deals are negotiated",
+    "Raising capital is a simulated payment by the owners"
+   ],
+   "human": "Every move on the ladder is signed by the Chief Finance Officer and then the board; the reinsurance choice by the Chief Actuary and then the CFO, two different people. Telling the regulator below 100% is never held for a signature. All simulated and labelled.",
+   "code": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/capital_rules.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/capital.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/reinsurance.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/finance.md"
+   ],
+   "tests": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_capital.py"
    ],
    "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md"
   },
@@ -589,7 +627,7 @@
   {
    "id": "back_office",
    "name": "Reserving, solvency and investment",
-   "version": "actuarial 2.3.0",
+   "version": "actuarial 2.4.0",
    "served_by": "Published rules (no AI)",
    "agent": "actuarial",
    "purpose": "Each night, one simulated month on the whole book: reserves, the solvency ratio, investments matched to liabilities, quarterly returns and an audit sample.",
@@ -604,13 +642,14 @@
    ],
    "assumptions": [
     "Risk appetite: solvency at or above 150%",
-    "Assets held in gilts matched to the policies' cash flows"
+    "Assets held in gilts matched to the policies' cash flows",
+    "Cash at least three months of claims and costs (section 19)"
    ],
    "limits": [
     "Simplified capital model, not a full Solvency UK standard formula",
     "Fake money throughout"
    ],
-   "human": "The Chief Actuary signs basis changes; the Chief Finance Officer signs returns; the Chief Investment Officer signs anything outside the mandate. All simulated and labelled.",
+   "human": "The Chief Actuary signs basis changes; the Chief Finance Officer signs returns; the Chief Investment Officer signs anything outside the mandate (including cash above 20% after a run of large claims). All simulated and labelled.",
    "code": [
     "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/actuarial.py",
     "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/sim/nightly.py",

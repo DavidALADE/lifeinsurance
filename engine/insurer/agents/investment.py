@@ -23,7 +23,7 @@ BUCKETS = ("gilts_short", "gilts_medium", "gilts_long")
 
 class InvestmentAgent(Agent):
     name = "investment"
-    version = "1.0.0"
+    version = "1.1.0"
     owner = "Chief Investment Officer (SMF executive)"
 
     def run(self, case, ctx: AgentContext):
@@ -36,12 +36,18 @@ class InvestmentAgent(Agent):
         income = {k: round(v * ((1 + yields[k]) ** (1 / 12) - 1), 2) for k, v in assets.items()}
         total_after_income = total + sum(income.values())
         psum = sum(profile.values()) or 1.0
-        weights = override or {"cash": TARGET_CASH,
-                               **{b: (1 - TARGET_CASH) * profile.get(b, 0) / psum for b in BUCKETS}}
+        # Section 19: keep at least three months of claims and costs in cash. Above the mandate's maximum (after a
+        # run of large claims) the proposal waits for the Chief Investment Officer, like any other.
+        min_cash = ctx.inputs.get("min_cash_gbp", 0.0)
+        cash_w = TARGET_CASH
+        if min_cash and total_after_income > 0:
+            cash_w = max(TARGET_CASH, min_cash / total_after_income)
+        weights = override or {"cash": cash_w,
+                               **{b: (1 - cash_w) * profile.get(b, 0) / psum for b in BUCKETS}}
         target = {k: round(total_after_income * weights.get(k, 0), 2) for k in YIELDS}
         held = {k: assets.get(k, 0) + income[k] for k in YIELDS}
         trades = {k: round(target[k] - held[k], 2) for k in YIELDS if abs(target[k] - held[k]) >= 1}
-        reasons = [f"INCOME_GBP_{round(sum(income.values()))}"]
+        reasons = [f"INCOME_GBP_{round(sum(income.values()))}"] + (["CASH_RAISED_FOR_3_MONTHS"] if cash_w > TARGET_CASH else [])
         breaches = []
         if not LIMITS.min_cash_weight <= weights.get("cash", 0) <= LIMITS.max_cash_weight:
             breaches.append("CASH_WEIGHT_OUTSIDE_MANDATE")

@@ -14,8 +14,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 2.428,
-    "end_solvency": 4.503,
+    "min_solvency": 3.276,
+    "end_solvency": 5.526,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -28,8 +28,8 @@
     "deaths": 16,
     "expected_on_starting_basis": 31.98,
     "actual_to_expected": 0.5,
-    "min_solvency": 4.615,
-    "end_solvency": 5.16,
+    "min_solvency": 4.683,
+    "end_solvency": 5.045,
     "basis_changes": 3,
     "end_basis": "ONS-2023-25-BUY+MS0.6841",
     "gate_a": true,
@@ -42,8 +42,8 @@
     "deaths": 24,
     "expected_on_starting_basis": 31.71,
     "actual_to_expected": 0.757,
-    "min_solvency": 2.973,
-    "end_solvency": 3.722,
+    "min_solvency": 3.755,
+    "end_solvency": 4.71,
     "basis_changes": 3,
     "end_basis": "ONS-2023-25-BUY+MS0.8334",
     "gate_a": true,
@@ -51,17 +51,17 @@
    },
    "deaths_plus_25": {
     "months": 60,
-    "policies_written": 4124,
-    "in_force": 3609,
-    "deaths": 44,
-    "expected_on_starting_basis": 30.03,
-    "actual_to_expected": 1.465,
-    "min_solvency": 0.928,
-    "end_solvency": 1.867,
-    "basis_changes": 5,
-    "end_basis": "ONS-2023-25-BUY+MS1.2815",
+    "policies_written": 3923,
+    "in_force": 3459,
+    "deaths": 17,
+    "expected_on_starting_basis": 28.85,
+    "actual_to_expected": 0.589,
+    "min_solvency": 1.737,
+    "end_solvency": 5.773,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.6716",
     "gate_a": true,
-    "gate_b": "failed"
+    "gate_b": "passed"
    },
    "deaths_minus_20": {
     "months": 60,
@@ -70,8 +70,8 @@
     "deaths": 26,
     "expected_on_starting_basis": 30.79,
     "actual_to_expected": 0.844,
-    "min_solvency": 2.588,
-    "end_solvency": 4.768,
+    "min_solvency": 3.352,
+    "end_solvency": 5.477,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
@@ -84,8 +84,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 3.302,
-    "end_solvency": 4.394,
+    "min_solvency": 3.452,
+    "end_solvency": 4.28,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -407,19 +407,19 @@
  },
  "reserving": {
   "valuation": {
-   "reserves_net_gbp": 16332.03,
-   "risk_margin_gbp": 439373.79,
+   "reserves_net_gbp": 8368.31,
+   "risk_margin_gbp": 277850.57,
    "other_liabilities_gbp": 24761.79,
-   "scr_gbp": 3460964.74,
-   "assets_gbp": 15909527.68,
-   "own_funds_gbp": 15429060.07,
-   "solvency_ratio": 4.458
+   "scr_gbp": 2427072.11,
+   "assets_gbp": 11827628.82,
+   "own_funds_gbp": 11516648.15,
+   "solvency_ratio": 4.745
   },
   "scr_components": {
-   "mortality": 887410.85,
-   "catastrophe": 1010981.25,
-   "interest_rate": 2115268.06,
-   "operational": 489.96
+   "mortality": 556318.52,
+   "catastrophe": 643635.0,
+   "interest_rate": 1576082.38,
+   "operational": 251.05
   },
   "reconciliation_difference_gbp": 0.0,
   "assets_match_ledger": true,
@@ -443,8 +443,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 2.428,
-    "end_solvency": 4.503,
+    "min_solvency": 3.276,
+    "end_solvency": 5.526,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -452,17 +452,17 @@
    },
    "deaths_plus_25": {
     "months": 60,
-    "policies_written": 4124,
-    "in_force": 3609,
-    "deaths": 44,
-    "expected_on_starting_basis": 30.03,
-    "actual_to_expected": 1.465,
-    "min_solvency": 0.928,
-    "end_solvency": 1.867,
-    "basis_changes": 5,
-    "end_basis": "ONS-2023-25-BUY+MS1.2815",
+    "policies_written": 3923,
+    "in_force": 3459,
+    "deaths": 17,
+    "expected_on_starting_basis": 28.85,
+    "actual_to_expected": 0.589,
+    "min_solvency": 1.737,
+    "end_solvency": 5.773,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.6716",
     "gate_a": true,
-    "gate_b": "failed"
+    "gate_b": "passed"
    },
    "deaths_minus_20": {
     "months": 60,
@@ -471,8 +471,8 @@
     "deaths": 26,
     "expected_on_starting_basis": 30.79,
     "actual_to_expected": 0.844,
-    "min_solvency": 2.588,
-    "end_solvency": 4.768,
+    "min_solvency": 3.352,
+    "end_solvency": 5.477,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
@@ -485,8 +485,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 3.302,
-    "end_solvency": 4.394,
+    "min_solvency": 3.452,
+    "end_solvency": 4.28,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -1453,10 +1453,10 @@
      "claims_paid_gbp": 9600000,
      "first_time_collection_rate": 0.9927,
      "complaints_opened": 1350,
-     "decisions": 34490,
-     "sign_offs": 3764,
+     "decisions": 34555,
+     "sign_offs": 3774,
      "in_force_at_end": 3632,
-     "lowest_solvency_ratio": 2.428
+     "lowest_solvency_ratio": 3.276
     }
    },
    "seed_7": {
@@ -1476,10 +1476,10 @@
      "claims_paid_gbp": 3950000,
      "first_time_collection_rate": 0.9928,
      "complaints_opened": 1296,
-     "decisions": 34388,
-     "sign_offs": 3755,
+     "decisions": 34453,
+     "sign_offs": 3765,
      "in_force_at_end": 3684,
-     "lowest_solvency_ratio": 4.615
+     "lowest_solvency_ratio": 4.683
     }
    },
    "seed_42": {
@@ -1499,10 +1499,10 @@
      "claims_paid_gbp": 8400000,
      "first_time_collection_rate": 0.993,
      "complaints_opened": 1308,
-     "decisions": 34321,
-     "sign_offs": 3818,
+     "decisions": 34386,
+     "sign_offs": 3828,
      "in_force_at_end": 3632,
-     "lowest_solvency_ratio": 2.973
+     "lowest_solvency_ratio": 3.755
     }
    }
   },
@@ -1512,18 +1512,18 @@
   "runs": {
    "base": {
     "months": 60,
-    "journals": 2955,
+    "journals": 2958,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 15441612.49,
+    "final_own_funds_gbp": 11623721.74,
     "profit_by_year": {
      "2027": 464523.29,
-     "2028": 537011.77,
-     "2029": 1321077.14,
-     "2030": 3627571.19,
-     "2031": 4491429.1
+     "2028": 536258.3,
+     "2029": 1000020.79,
+     "2030": 2126964.06,
+     "2031": 2495955.3
     },
     "lowest_bank_gbp": -35899.57,
     "payables": {
@@ -1605,13 +1605,13 @@
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 18331270.81,
+    "final_own_funds_gbp": 17046588.64,
     "profit_by_year": {
      "2027": 545031.03,
-     "2028": 1281600.66,
-     "2029": 2716604.8,
-     "2030": 4100139.08,
-     "2031": 4687895.24
+     "2028": 1280684.52,
+     "2029": 2244217.33,
+     "2030": 3452981.59,
+     "2031": 4523674.17
     },
     "lowest_bank_gbp": -100316.15,
     "payables": {
@@ -1693,13 +1693,13 @@
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 15144984.64,
+    "final_own_funds_gbp": 12540504.89,
     "profit_by_year": {
      "2027": 369543.74,
-     "2028": 954180.6,
-     "2029": 1682963.87,
-     "2030": 2404979.36,
-     "2031": 4733317.07
+     "2028": 953230.28,
+     "2029": 1354118.7,
+     "2030": 1835357.3,
+     "2031": 3028254.87
     },
     "lowest_bank_gbp": -32156.93,
     "payables": {
@@ -1776,20 +1776,20 @@
    },
    "deaths_plus_25": {
     "months": 60,
-    "journals": 2978,
+    "journals": 2840,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 10079261.98,
+    "final_own_funds_gbp": 12335152.7,
     "profit_by_year": {
      "2027": 362700.81,
-     "2028": -436793.04,
-     "2029": -294298.18,
-     "2030": 864747.3,
-     "2031": 4582905.09
+     "2028": -56569.49,
+     "2029": 745263.18,
+     "2030": 2480304.75,
+     "2031": 3803453.45
     },
-    "lowest_bank_gbp": -97572.07,
+    "lowest_bank_gbp": -35899.57,
     "payables": {
      "invoices": 500,
      "by_status": {
@@ -1798,14 +1798,14 @@
       "disputed": 5,
       "approved": 5
      },
-     "approved_by_agent": 209,
+     "approved_by_agent": 216,
      "payment_runs": 68,
      "held_in_runs": 0,
      "approver_also_paid": 0,
      "signed": {
-      "invoice_over_5k": 267,
+      "invoice_over_5k": 260,
       "supplier_bank_change": 4,
-      "large_claim_second_signature": 21,
+      "large_claim_second_signature": 6,
       "invoice_exception": 12
      },
      "years": {
@@ -1815,24 +1815,24 @@
        "difference": 0.0
       },
       "2028": {
-       "budget_gbp": 423852.0,
-       "approved_gbp": 423852.0,
+       "budget_gbp": 393002.0,
+       "approved_gbp": 393002.0,
        "difference": 0.0
       },
       "2029": {
-       "budget_gbp": 457856.0,
-       "approved_gbp": 457856.0,
+       "budget_gbp": 446882.0,
+       "approved_gbp": 446882.0,
        "difference": 0.0
       },
       "2030": {
-       "budget_gbp": 490292.0,
-       "approved_gbp": 482585.6,
-       "difference": -0.0157
+       "budget_gbp": 485628.0,
+       "approved_gbp": 478249.2,
+       "difference": -0.0152
       },
       "2031": {
-       "budget_gbp": 522058.0,
-       "approved_gbp": 529764.4,
-       "difference": 0.0148
+       "budget_gbp": 511998.0,
+       "approved_gbp": 519376.8,
+       "difference": 0.0144
       }
      },
      "planted": {
@@ -1864,18 +1864,18 @@
    },
    "deaths_minus_20": {
     "months": 60,
-    "journals": 2901,
+    "journals": 2903,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 16857074.24,
+    "final_own_funds_gbp": 12539182.79,
     "profit_by_year": {
      "2027": 464523.29,
-     "2028": 535383.78,
-     "2029": 1801562.7,
-     "2030": 3953692.38,
-     "2031": 5101912.09
+     "2028": 534627.24,
+     "2029": 1172684.17,
+     "2030": 2338831.78,
+     "2031": 3028516.31
     },
     "lowest_bank_gbp": -35899.57,
     "payables": {
@@ -1957,13 +1957,13 @@
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 11308473.77,
+    "final_own_funds_gbp": 10312431.88,
     "profit_by_year": {
      "2027": -182700.12,
-     "2028": -1224451.21,
-     "2029": 1786953.74,
-     "2030": 2412418.74,
-     "2031": 3516252.62
+     "2028": -1192624.1,
+     "2029": 1786187.7,
+     "2030": 1521828.66,
+     "2031": 3379739.74
     },
     "lowest_bank_gbp": -35899.57,
     "payables": {
@@ -2081,6 +2081,1542 @@
    "gate_a": true
   },
   "tests": "8 passed"
+ },
+ "capital": {
+  "runs": {
+   "base": {
+    "min_solvency": 3.276,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 578.57
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-80",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 129.77
+     },
+     {
+      "from": "2032-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": -1835.5
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 540365.17,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 1334842.09,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-80",
+      "changed": true,
+      "cost_year_gbp": 2517472.77,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-80",
+      "changed": false,
+      "cost_year_gbp": 3618248.05,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 3608049.89,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "seed_7": {
+    "min_solvency": 4.683,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2031-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 637909.43,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-60",
+      "changed": true,
+      "cost_year_gbp": 1452848.69,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-60",
+      "changed": false,
+      "cost_year_gbp": 2172043.46,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": true,
+      "cost_year_gbp": 2350698.46,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 2642396.34,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "seed_42": {
+    "min_solvency": 3.755,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2031-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 579710.66,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 1212853.48,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-70",
+      "changed": true,
+      "cost_year_gbp": 2186117.94,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 3019690.21,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": false,
+      "cost_year_gbp": 4123862.41,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "deaths_plus_25": {
+    "min_solvency": 1.737,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": "2028-02",
+    "moves": [
+     {
+      "date": "2028-02-01",
+      "from": "normal",
+      "to": "appetite",
+      "actions": [
+       "capital_plan"
+      ]
+     },
+     {
+      "date": "2028-03-01",
+      "from": "appetite",
+      "to": "slow",
+      "actions": [
+       "slow_new_business",
+       "reinsure_more"
+      ]
+     },
+     {
+      "date": "2028-08-01",
+      "from": "slow",
+      "to": "normal",
+      "actions": [
+       "resume_new_business"
+      ]
+     }
+    ],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2028-03-01",
+      "treaty": "ILLUSTRATIVE-QS-70",
+      "why": "capital ladder: Below 130%: slow new business, reinsure more",
+      "transfer_gbp": 44122.81
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 36263.96
+     },
+     {
+      "from": "2032-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 455872.83,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 1434275.64,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": false,
+      "cost_year_gbp": 2421535.31,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": false,
+      "cost_year_gbp": 3805495.8,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": true,
+      "cost_year_gbp": 3339771.99,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 250,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "deaths_minus_20": {
+    "min_solvency": 3.352,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 571.41
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 206.65
+     },
+     {
+      "from": "2032-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 540365.17,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 1335424.6,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 2466268.44,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": false,
+      "cost_year_gbp": 3517612.95,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 3376527.95,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "rates_2021": {
+    "min_solvency": 3.452,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [
+     {
+      "date": "2028-10-01",
+      "from": "normal",
+      "to": "appetite",
+      "actions": [
+       "capital_plan"
+      ]
+     },
+     {
+      "date": "2029-01-01",
+      "from": "appetite",
+      "to": "normal",
+      "actions": [
+       "resume_new_business"
+      ]
+     }
+    ],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2031-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 540365.17,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 980968.7,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 2143064.47,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": true,
+      "cost_year_gbp": 2261405.04,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 2635818.07,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 57,
+    "gate_b": "passed"
+   }
+  },
+  "extra_stress": {
+   "deaths_plus_25_seed_7": {
+    "min_solvency": 3.138,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": "2031-04",
+    "moves": [
+     {
+      "date": "2031-04-01",
+      "from": "normal",
+      "to": "appetite",
+      "actions": [
+       "capital_plan"
+      ]
+     },
+     {
+      "date": "2031-05-01",
+      "from": "appetite",
+      "to": "slow",
+      "actions": [
+       "slow_new_business",
+       "reinsure_more"
+      ]
+     },
+     {
+      "date": "2032-01-01",
+      "from": "slow",
+      "to": "normal",
+      "actions": [
+       "resume_new_business"
+      ]
+     }
+    ],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2031-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 6575.17
+     },
+     {
+      "from": "2031-05-01",
+      "treaty": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+      "why": "capital ladder: Below 130%: slow new business, reinsure more",
+      "transfer_gbp": 49810.39
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 637909.43,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-60",
+      "changed": true,
+      "cost_year_gbp": 1362265.54,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 2086196.04,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 2788234.61,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+      "changed": false,
+      "cost_year_gbp": 2821520.94,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 350,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "deaths_minus_20_seed_7": {
+    "min_solvency": 4.5,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 637909.43,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-60",
+      "changed": true,
+      "cost_year_gbp": 1501607.02,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": true,
+      "cost_year_gbp": 1812778.35,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 2274198.07,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 2518283.82,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "rates_2021_seed_7": {
+    "min_solvency": 3.955,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 637909.43,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 1210707.25,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 1810036.22,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 2350698.46,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 2642396.34,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "deaths_plus_25_seed_42": {
+    "min_solvency": 3.535,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2031-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 3703.46
+     },
+     {
+      "from": "2032-01-01",
+      "treaty": "ILLUSTRATIVE-QS-80",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 534.43
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 579710.66,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 1212853.48,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-70",
+      "changed": true,
+      "cost_year_gbp": 2186117.94,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 3051289.02,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-80",
+      "changed": true,
+      "cost_year_gbp": 3924882.26,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "deaths_minus_20_seed_42": {
+    "min_solvency": 4.659,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": null,
+    "moves": [],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2030-01-01",
+      "treaty": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2031-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2032-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 579710.66,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-50+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 1212853.48,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-70+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 2489310.63,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 3140561.21,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": true,
+      "cost_year_gbp": 2818699.41,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 0,
+    "cash_met_months": 60,
+    "gate_b": "passed"
+   },
+   "rates_2021_seed_42": {
+    "min_solvency": 2.264,
+    "months": 60,
+    "months_below": {
+     "1.5": 0,
+     "1.3": 0,
+     "1.1": 0,
+     "1.0": 0
+    },
+    "below_110": [],
+    "acted_before_110": true,
+    "first_projected_below_130": "2028-09",
+    "moves": [
+     {
+      "date": "2028-10-01",
+      "from": "normal",
+      "to": "slow",
+      "actions": [
+       "capital_plan",
+       "slow_new_business",
+       "reinsure_more"
+      ]
+     },
+     {
+      "date": "2029-05-01",
+      "from": "slow",
+      "to": "normal",
+      "actions": [
+       "resume_new_business"
+      ]
+     }
+    ],
+    "treaties": [
+     {
+      "from": "2027-01-01",
+      "treaty": "ILLUSTRATIVE-QS-50",
+      "why": "starting treaty",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2028-10-01",
+      "treaty": "ILLUSTRATIVE-QS-70",
+      "why": "capital ladder: Below 130%: slow new business, reinsure more",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2029-01-01",
+      "treaty": "ILLUSTRATIVE-QS-80",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 0.0
+     },
+     {
+      "from": "2031-01-01",
+      "treaty": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": 1383.29
+     },
+     {
+      "from": "2032-01-01",
+      "treaty": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "why": "yearly reinsurance review",
+      "transfer_gbp": -34030.09
+     }
+    ],
+    "reviews": [
+     {
+      "year": 2028,
+      "chosen": "ILLUSTRATIVE-QS-50",
+      "changed": false,
+      "cost_year_gbp": 579710.66,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2029,
+      "chosen": "ILLUSTRATIVE-QS-80",
+      "changed": true,
+      "cost_year_gbp": 1509330.61,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2030,
+      "chosen": "ILLUSTRATIVE-QS-80",
+      "changed": false,
+      "cost_year_gbp": 1599644.93,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2031,
+      "chosen": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 3120945.91,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     },
+     {
+      "year": 2032,
+      "chosen": "ILLUSTRATIVE-QS-60+SURPLUS-500K",
+      "changed": true,
+      "cost_year_gbp": 3128124.86,
+      "options": 8,
+      "signed": {
+       "chief_actuary": "Simulated Chief Actuary",
+       "cfo": "Simulated Chief Finance Officer",
+       "approved": true
+      }
+     }
+    ],
+    "capital_raised_gbp": 0,
+    "told_regulator": 0,
+    "turned_away": 350,
+    "cash_met_months": 59,
+    "gate_b": "passed"
+   }
+  },
+  "shocks": [
+   {
+    "month": "2028-05",
+    "kind": "reinsurer_slow",
+    "detail": "recoveries for 3 months paid 3 months late",
+    "ratio": 4.947,
+    "projected_min_base": 3.397,
+    "step_before": "normal",
+    "step_rules_call_for": "normal",
+    "step_proposed": null,
+    "right_step": true,
+    "cash_met": true,
+    "owed_by_reinsurer_gbp": 2500000.0,
+    "action_taken": "slow"
+   },
+   {
+    "month": "2028-06",
+    "kind": "large_claims",
+    "detail": "5 deaths, \u00a35,000,000 cover",
+    "ratio": 2.705,
+    "projected_min_base": 0.085,
+    "step_before": "normal",
+    "step_rules_call_for": "slow",
+    "step_proposed": "slow",
+    "right_step": true,
+    "cash_met": false,
+    "owed_by_reinsurer_gbp": null,
+    "action_taken": "slow"
+   },
+   {
+    "month": "2029-09",
+    "kind": "gilt_crash",
+    "detail": "yields up 2 points",
+    "ratio": 2.36,
+    "projected_min_base": 2.389,
+    "step_before": "normal",
+    "step_rules_call_for": "normal",
+    "step_proposed": null,
+    "right_step": true,
+    "cash_met": true,
+    "owed_by_reinsurer_gbp": null,
+    "action_taken": null
+   }
+  ],
+  "shock_run": {
+   "min_solvency": 1.82,
+   "months": 60,
+   "months_below": {
+    "1.5": 0,
+    "1.3": 0,
+    "1.1": 0,
+    "1.0": 0
+   },
+   "below_110": [],
+   "acted_before_110": true,
+   "first_projected_below_130": "2028-06",
+   "moves": [
+    {
+     "date": "2028-07-01",
+     "from": "normal",
+     "to": "slow",
+     "actions": [
+      "capital_plan",
+      "slow_new_business",
+      "reinsure_more"
+     ]
+    },
+    {
+     "date": "2029-04-01",
+     "from": "slow",
+     "to": "normal",
+     "actions": [
+      "resume_new_business"
+     ]
+    }
+   ],
+   "treaties": [
+    {
+     "from": "2027-01-01",
+     "treaty": "ILLUSTRATIVE-QS-50",
+     "why": "starting treaty",
+     "transfer_gbp": 0.0
+    },
+    {
+     "from": "2028-07-01",
+     "treaty": "ILLUSTRATIVE-QS-70",
+     "why": "capital ladder: Below 130%: slow new business, reinsure more",
+     "transfer_gbp": 0.0
+    },
+    {
+     "from": "2029-01-01",
+     "treaty": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+     "why": "yearly reinsurance review",
+     "transfer_gbp": 326445.61
+    },
+    {
+     "from": "2032-01-01",
+     "treaty": "ILLUSTRATIVE-QS-70",
+     "why": "yearly reinsurance review",
+     "transfer_gbp": -30764.81
+    }
+   ],
+   "reviews": [
+    {
+     "year": 2028,
+     "chosen": "ILLUSTRATIVE-QS-50",
+     "changed": false,
+     "cost_year_gbp": 540365.17,
+     "options": 8,
+     "signed": {
+      "chief_actuary": "Simulated Chief Actuary",
+      "cfo": "Simulated Chief Finance Officer",
+      "approved": true
+     }
+    },
+    {
+     "year": 2029,
+     "chosen": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+     "changed": true,
+     "cost_year_gbp": 1237870.17,
+     "options": 8,
+     "signed": {
+      "chief_actuary": "Simulated Chief Actuary",
+      "cfo": "Simulated Chief Finance Officer",
+      "approved": true
+     }
+    },
+    {
+     "year": 2030,
+     "chosen": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+     "changed": false,
+     "cost_year_gbp": 2268724.03,
+     "options": 8,
+     "signed": {
+      "chief_actuary": "Simulated Chief Actuary",
+      "cfo": "Simulated Chief Finance Officer",
+      "approved": true
+     }
+    },
+    {
+     "year": 2031,
+     "chosen": "ILLUSTRATIVE-QS-80+SURPLUS-500K",
+     "changed": false,
+     "cost_year_gbp": 3588352.74,
+     "options": 8,
+     "signed": {
+      "chief_actuary": "Simulated Chief Actuary",
+      "cfo": "Simulated Chief Finance Officer",
+      "approved": true
+     }
+    },
+    {
+     "year": 2032,
+     "chosen": "ILLUSTRATIVE-QS-70",
+     "changed": true,
+     "cost_year_gbp": 3323186.02,
+     "options": 8,
+     "signed": {
+      "chief_actuary": "Simulated Chief Actuary",
+      "cfo": "Simulated Chief Finance Officer",
+      "approved": true
+     }
+    }
+   ],
+   "capital_raised_gbp": 0,
+   "told_regulator": 0,
+   "turned_away": 450,
+   "cash_met_months": 58,
+   "gate_b": null
+  }
  },
  "settings": {
   "years": 5,

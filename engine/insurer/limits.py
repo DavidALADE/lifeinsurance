@@ -78,5 +78,13 @@ GATES = MappingProxyType({
              "Mandate fraud: a supplier's bank details change only after a call back on the number on file"),
         Gate("large_claim_second_signature", "Senior claims handler",
              "Four eyes: a claim over £250,000 is signed by a second Claims person, not the one who decided it"),
+        Gate("capital_step", "Chief Finance Officer",
+             "Capital ladder: each move up or down the ladder is proposed to the CFO first"),
+        Gate("capital_step_board", "Board",
+             "Capital ladder: the board approves each move before its actions happen"),
+        Gate("reinsurance_choice", "Chief Actuary",
+             "The yearly reinsurance choice is signed by the Chief Actuary"),
+        Gate("reinsurance_choice_cfo", "Chief Finance Officer",
+             "The yearly reinsurance choice is also signed by the CFO, a different person"),
     ]
 })

@@ -1,7 +1,7 @@
 # Validation report: collections and the money trail
 
 **Model:** Collections agent, Finance reconciliation and month-end close, simulated bank  
-**Version:** collections 1.1.0, finance 1.4.0  
+**Version:** collections 1.1.0, finance 1.5.0  
 **Regenerate:** `python scripts/validate.py` (fixed seeds; figures reproduce exactly)  
 **Benchmarks (our reading):** SS1/23 Principle 3 (testing, with planted problems); Principle 4 (an independent hidden list); Principle 5 (CFO and Finance manager sign-offs). TAS 100: Not actuarial work.
 

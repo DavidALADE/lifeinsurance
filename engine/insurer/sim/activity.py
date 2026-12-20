@@ -23,6 +23,8 @@ GATE_AGENT = {
     "lapse_flagged_customer": "credit_control", "credit_control_exception": "credit_control",
     "invoice_over_5k": "payables", "invoice_over_25k": "payables", "invoice_exception": "payables",
     "supplier_bank_change": "payables", "large_claim_second_signature": "claims",
+    "capital_step": "finance", "capital_step_board": "finance", "reinsurance_choice": "finance",
+    "reinsurance_choice_cfo": "finance",
 }
 MAX_TEXT = 400
 OWN_SUBJECT = {"suspense_decision"}

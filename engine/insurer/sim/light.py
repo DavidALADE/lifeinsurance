@@ -29,6 +29,7 @@ from ..queue import WorkQueue
 from ..credit import CreditDesk, credit_month
 from ..books import Books
 from ..payables import PayablesDesk, payables_month, payment_runs
+from ..capital import CapitalDesk, capital_month, large_claims, shock_curve
 from ..money import MoneyTrail, collection_run, pay_and_close, reconcile_and_explain
 from .bank import SimulatedBank
 from .payers import PayerBehaviour
@@ -39,6 +40,8 @@ from .world import World
 
 
 PAYABLES_GATES = ("invoice_exception", "invoice_over_5k", "invoice_over_25k", "supplier_bank_change")
+# Opened by another signature in the same round: the second signer signs in that round too.
+SECOND_SIGNATURES = ("large_claim_second_signature", "capital_step_board", "reinsurance_choice_cfo")
 
 
 def simulated_humans(company: Company, accepts, gates=None) -> int:
@@ -62,7 +65,7 @@ def simulated_humans(company: Company, accepts, gates=None) -> int:
     # the same round (and nothing else opened by a signature moves forward a round).
     n += _sign_company_reviews(company, gates)
     if gates is None:
-        n += _sign_company_reviews(company, ("large_claim_second_signature",))
+        n += _sign_company_reviews(company, SECOND_SIGNATURES)
     return n
 
 
@@ -86,9 +89,10 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
               models: ModelConfig | None = None, ledger: Ledger | None = None, humans: bool = True,
               mortality_scale: float = 1.0, rates: RateScenario | None = None,
               basis: str = "ons-buyers", applicants: str = "buyers", visitors=None,
-              plant_book_errors=(), plant_posting_errors=None) -> tuple[Company, dict[str, Any]]:
+              plant_book_errors=(), plant_posting_errors=None, plant_shocks=None) -> tuple[Company, dict[str, Any]]:
     """plant_book_errors: months (YYYY-MM) to plant a cash book error in; plant_posting_errors: {month: kind} of
-    general ledger posting errors (validation only, see insurer/books.py)."""
+    general ledger posting errors (validation only, see insurer/books.py); plant_shocks: {month: kind} of capital
+    shocks (validation only, see insurer/capital.py)."""
     from ..agents.pricing import BASES
     o = Orchestrator(ledger=ledger, today=start, models=models)
     o.basis = dict(BASES[basis])
@@ -106,6 +110,9 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
     suppliers = SupplierWorld(seed=seed)
     company.payables = PayablesDesk(contracts=suppliers.contract_file(), call_back=suppliers.call_back,
                                     disputed=suppliers.disputed, world=suppliers)
+    company.capital = CapitalDesk(plant=dict(plant_shocks or {}))
+    company.capital.treaties.append({"from": start, "treaty": dict(company.capital.treaty), "why": "starting treaty",
+                                     "signed_by": None, "transfer_gbp": 0.0})
     company.books.post(start, "Share capital paid in", [("1010", INITIAL_CAPITAL_GBP), ("3000", -INITIAL_CAPITAL_GBP)],
                        "company.opened", "orchestrator", "capital", "CAPITAL")
 
@@ -123,7 +130,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
         company.queue.start_round(company.today)
         company.books.month = company.today[:7]
         if rates is not None:
-            company.mark_to_market(rates.curve if m == 0 else rates.step())
+            company.mark_to_market(shock_curve(company, rates.curve if m == 0 else rates.step()))
         if visitors is not None:
             visitors.apply(company, m)
         people = world.applicants(applicants_per_month, company.today)
@@ -132,6 +139,9 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
             company.contact(pid, msg, facts)
         for pid, note, evidence in world.deaths(synthetic(), company.today):
             company.claim(pid, note, evidence)
+        for pid in large_claims(company):  # a planted shock (validation only)
+            person = world.people[company.policies[pid]["applicant_id"]]
+            company.claim(pid, {"date_of_death": company.today}, world.evidence(person))
         if humans:
             simulated_humans(company, world.accepts_quote)
         review_new_filings(company)
@@ -163,6 +173,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
             company.report_quarter(act)
         if company.month_index % 12 == 11:
             company.review_basis()
+        cap = capital_month(company, act)
         audit = company.audit(audit_rng)
         company.last_month_reports = {"risk": risk, "audit": audit}
         company.monthly.append({"month": company.month_id, "in_force": len(company.in_force()),
@@ -172,7 +183,8 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
                                 "scr_gbp": act["scr_gbp"], "reserves_net_gbp": act["reserves_net_gbp"],
                                 "gilt_10y": round(company.curve[10], 5) if company.curve else None,
                                 "actual_to_expected_deaths": act["experience"]["actual_to_expected"],
-                                "basis": act["basis"],
+                                "basis": act["basis"], "treaty": company.capital.treaty["id"],
+                                "capital_step": cap["step_now"], "projected_min": cap["projected_min"]["base"],
                                 "alerts": len(risk["alerts"]), "audit_findings": len(audit["findings"]),
                                 "collections": _desk_line(company.money.months[-1])})
         company.close_month()
