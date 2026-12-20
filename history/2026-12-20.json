@@ -120,7 +120,7 @@
   "ledger": {
    "entries": 1727,
    "verified": true,
-   "head": "4f0c7909f57527786e93be9be04efa8e20bca138a2ce5179783ab8dbec8fd244"
+   "head": "9744bd60c980cfd32db0e87f03e10268e64cfd2c47b78e05ce36ed5e0f47b5b6"
   },
   "rates": {
    "kind": "historical",
@@ -578,9 +578,63 @@
  "ledger": {
   "verified": true,
   "entries": 1727,
-  "head_hash": "4f0c7909f57527786e93be9be04efa8e20bca138a2ce5179783ab8dbec8fd244",
+  "head_hash": "9744bd60c980cfd32db0e87f03e10268e64cfd2c47b78e05ce36ed5e0f47b5b6",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
  "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-20 --applicants-per-month 50",
- "ok": true
+ "ok": true,
+ "analytics": {
+  "totals": {
+   "months": 3,
+   "applications": 150,
+   "policies_issued": 108,
+   "premiums_collected_gbp": 45366.75,
+   "claims_paid_gbp": 0,
+   "first_time_collection_rate": 0.9774,
+   "complaints_opened": 5,
+   "decisions": 738,
+   "sign_offs": 38,
+   "in_force_at_end": 109,
+   "lowest_solvency_ratio": 5.974
+  },
+  "reconciliation": [
+   {
+    "check": "every_month_has_a_row",
+    "passed": true,
+    "detail": "3 rows, 3 months"
+   },
+   {
+    "check": "applications_match_cases",
+    "passed": true,
+    "detail": "150 against 150 cases"
+   },
+   {
+    "check": "premiums_match_journals",
+    "passed": true,
+    "detail": "\u00a345,366.75"
+   },
+   {
+    "check": "claims_match_claims_register",
+    "passed": true,
+    "detail": "\u00a30.00 against \u00a30.00"
+   },
+   {
+    "check": "in_force_matches_book",
+    "passed": true,
+    "detail": "109 against 109"
+   },
+   {
+    "check": "decisions_match_ledger",
+    "passed": true,
+    "detail": "738 decisions"
+   },
+   {
+    "check": "sign_offs_match_ledger",
+    "passed": true,
+    "detail": "38 sign-offs"
+   }
+  ],
+  "commentary_rules": "In M2027-03 the company received 50 applications and issued 34 policies; 109 were in force at month end, up from 76. It collected \u00a320,964 of premiums, 97.2% first time, with 3 Direct Debits returned unpaid and 1 lapses. Claims paid were \u00a30. Solvency was 6.26, up from 6.20, above the board's floor of 1.50. Agents made 248 decisions and people signed off 12; 3 complaints came in.",
+  "method": "docs/analytics.md"
+ }
 }
