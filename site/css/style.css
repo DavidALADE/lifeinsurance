@@ -214,3 +214,5 @@ figure.chart details summary{padding:0}
 
 /* Section 14: the missed-premium help box in My account */
 #arrears .actions select { width: auto; min-width: 9rem; display: inline-block; margin-left: .4rem; }
+/* section 17: figures in the Finance desk line up */
+table.examples .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

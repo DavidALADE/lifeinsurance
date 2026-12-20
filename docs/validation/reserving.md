@@ -1,7 +1,7 @@
 # Validation report: reserving, solvency and investment
 
 **Model:** Actuarial, Investment and Finance agents  
-**Version:** actuarial 2.1.0  
+**Version:** actuarial 2.2.0  
 **Regenerate:** `python scripts/validate.py` (fixed seeds; figures reproduce exactly)  
 **Benchmarks (our reading):** SS1/23 Principle 3 (stress and sensitivity testing); Principle 4. TAS 100: Data; Assumptions; Models (reconciliation, stress testing).
 
@@ -11,12 +11,13 @@
 | --- | --- |
 | reserves net (£) | 16,332.03 |
 | risk margin (£) | 439,373.79 |
+| other liabilities (£) | 483.79 |
 | scr (£) | 3,456,646.45 |
 | assets (£) | 15,877,297.48 |
-| own funds (£) | 15,421,591.66 |
+| own funds (£) | 15,421,107.87 |
 | solvency ratio | 4.461 |
 
-Assets less reserves less risk margin less own funds: **£0.00** (within a penny, from rounding). Assets agree with
+Assets less reserves, risk margin, other liabilities (claims agreed but unpaid, suspense: from the general ledger) and own funds: **£0.00** (within a penny, from rounding). Assets agree with
 the books: **yes**.
 
 Capital requirement by risk: mortality £887,411, catastrophe £1,010,981, interest rate £2,110,950, operational £490.

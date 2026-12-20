@@ -19,7 +19,7 @@ import random
 from collections import Counter
 from typing import Any
 
-from ..company import Company
+from ..company import INITIAL_CAPITAL_GBP, Company
 from ..ledger import Ledger
 from ..limits import GATES
 from ..models.config import ModelConfig
@@ -27,6 +27,7 @@ from ..agents.underwriting import simulated_referral
 from ..orchestrator import Orchestrator
 from ..queue import WorkQueue
 from ..credit import CreditDesk, credit_month
+from ..books import Books
 from ..money import MoneyTrail, collection_run, pay_and_close, reconcile_and_explain
 from .bank import SimulatedBank
 from .payers import PayerBehaviour
@@ -64,7 +65,9 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
               models: ModelConfig | None = None, ledger: Ledger | None = None, humans: bool = True,
               mortality_scale: float = 1.0, rates: RateScenario | None = None,
               basis: str = "ons-buyers", applicants: str = "buyers", visitors=None,
-              plant_book_errors=()) -> tuple[Company, dict[str, Any]]:
+              plant_book_errors=(), plant_posting_errors=None) -> tuple[Company, dict[str, Any]]:
+    """plant_book_errors: months (YYYY-MM) to plant a cash book error in; plant_posting_errors: {month: kind} of
+    general ledger posting errors (validation only, see insurer/books.py)."""
     from ..agents.pricing import BASES
     o = Orchestrator(ledger=ledger, today=start, models=models)
     o.basis = dict(BASES[basis])
@@ -78,6 +81,9 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
     company.money = MoneyTrail(SimulatedBank(seed=seed), plant_book_error=set(plant_book_errors))
     company.credit = CreditDesk(behaviour=PayerBehaviour(seed=seed))
     company.queue = WorkQueue()
+    company.books = Books(plant=dict(plant_posting_errors or {}), month=start[:7])
+    company.books.post(start, "Share capital paid in", [("1010", INITIAL_CAPITAL_GBP), ("3000", -INITIAL_CAPITAL_GBP)],
+                       "company.opened", "orchestrator", "capital", "CAPITAL")
 
     def payer(pid):  # what the bank's simulation knows about the payer; None for a visitor's policy
         p = company.policies[pid]
@@ -91,6 +97,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
     for m in range(months):
         company.month_marks.append(len(o.ledger))
         company.queue.start_round(company.today)
+        company.books.month = company.today[:7]
         if rates is not None:
             company.mark_to_market(rates.curve if m == 0 else rates.step())
         if visitors is not None:
@@ -110,10 +117,18 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
         cc = credit_month(company, col, rec, payer)
         fin = company.collect(col["paid"], claims_paid=[a for a, _ in pay], refunds=[r for _, r in pay],
                               cleared=rec["cleared"], money=rec["money"], amounts=col["amounts"], lapses=cc["lapses"])
-        pay_and_close(company, fin, col, rec)
+        acc: dict[str, Any] = {}
+
+        def before_close():  # section 17: invest and value, then the ledger's month-end and its checks
+            acc["inv"], acc["act"] = company.invest(), company.value()
+            month = company.today[:7]
+            settled = round(sum(c.get("paid_gbp", 0.0) for c in company.claims.values()
+                                if (c.get("settled") or "")[:7] == month), 2)
+            return company.books.month_end(company, acc["act"], fin, {"claims_settled_gbp": settled})
+
+        pay_and_close(company, fin, col, rec, before_close=before_close)
         company.money.months[-1]["credit"] = cc["summary"]
-        inv = company.invest()
-        act = company.value()
+        inv, act = acc["inv"], acc["act"]
         risk = company.oversee(act)
         if company.month_index % 3 == 2:
             company.report_quarter(act)

@@ -6,7 +6,7 @@ re-performs a set of checks and writes its findings to the ledger as an
 external actor. It is a test harness, not a model of how the PRA or FCA work.
 
 Checks:
-    balance sheet adds up (assets = reserves + risk margin + own funds)
+    balance sheet adds up (assets = reserves + risk margin + other liabilities + own funds)
     own funds cover the capital requirement (solvency ratio at least 100%)
     claims paid in the return match the claim settlements in the ledger
     complaints opened in the return match the complaints logged in the ledger
@@ -36,7 +36,8 @@ def review(filing: dict[str, Any], ledger) -> dict[str, Any]:
     r = filing["returns"]
     s = r["solvency_summary"]
     findings = []
-    if abs(s["assets_gbp"] - s["reserves_net_gbp"] - (s.get("risk_margin_gbp") or 0) - s["own_funds_gbp"]) > 1:
+    if abs(s["assets_gbp"] - s["reserves_net_gbp"] - (s.get("risk_margin_gbp") or 0)
+           - (s.get("other_liabilities_gbp") or 0) - s["own_funds_gbp"]) > 1:
         findings.append({"severity": "high", "check": "balance_sheet", "detail": "assets do not equal liabilities plus own funds"})
     if s["solvency_ratio"] is not None and s["solvency_ratio"] < 1.0:
         findings.append({"severity": "high", "check": "scr_coverage",

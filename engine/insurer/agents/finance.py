@@ -7,7 +7,8 @@ expense figures are ILLUSTRATIVE assumptions, not quotes from a reinsurer.
 Since build plan section 13 it also reconciles the bank account to the cash book
 (task "reconcile") and closes the books each month (task "close"), both by
 published rules. A close that doesn't pass every check goes to the Chief Finance
-Officer; it never closes itself with a difference left unexplained.
+Officer; it never closes itself with a difference left unexplained. Since section 17 the
+close also compares the general ledger (insurer/books.py) with every record it summarises.
 """
 
 from __future__ import annotations
@@ -18,11 +19,26 @@ TREATY = {"id": "ILLUSTRATIVE-QS-50", "type": "quota_share", "ceded_share": 0.50
           "reinsurance_commission": 0.10}
 EXPENSES = {"per_policy_month_gbp": 4.0, "acquisition_per_policy_gbp": 150.0, "fixed_month_gbp": 20_000.0}
 LAPSE_AFTER_MISSED = 2  # consecutive missed Direct Debits
+# Section 17: each check compares a general ledger figure with the record it summarises.
+LEDGER_CHECKS = {
+    "trial_balance": ("Trial balance balances", "credits"),
+    "bank": ("Bank account agrees with the bank", "bank statement"),
+    "investments": ("Cash and investments agree with the investment records", "investment records"),
+    "premiums_receivable": ("Premiums receivable agree with the arrears on policies", "arrears on policies"),
+    "arrears_control": ("Premiums receivable agree with the arrears control account", "arrears control account"),
+    "claims_payable": ("Claims and refunds payable agree with the claims register", "claims register"),
+    "claims_incurred": ("Claims this month agree with the claims register", "claims register"),
+    "suspense": ("Suspense agrees with the suspense list", "suspense list"),
+    "reinsurance": ("Reinsurance agrees with the bordereau", "bordereau"),
+    "expenses": ("Expenses agree with the expense schedule", "expense schedule"),
+    "technical_provisions": ("Technical provisions agree with the actuarial valuation", "actuarial valuation"),
+    "own_funds": ("Own funds agree with the Actuarial agent's", "Actuarial agent"),
+}
 
 
 class FinanceAgent(Agent):
     name = "finance"
-    version = "1.2.0"
+    version = "1.3.0"
     owner = "SMF2 Chief Finance Officer"
 
     def run(self, case, ctx: AgentContext):
@@ -75,6 +91,9 @@ class FinanceAgent(Agent):
             })
         net_cash_flow = round(sum(journal.values()), 2)
         out = {"month": inp["month"], "journal": journal, "net_cash_flow_gbp": net_cash_flow,
+               "expenses_by_kind": {"running": EXPENSES["fixed_month_gbp"],
+                                    "administration": EXPENSES["per_policy_month_gbp"] * len(collections),
+                                    "acquisition": EXPENSES["acquisition_per_policy_gbp"] * inp.get("new_policies", 0)},
                "missed_payments": missed, "lapses": lapses, "treaty": TREATY["id"],
                "ceded_gbp": round(ceded, 2), "premiums_basis_gbp": round(premiums, 2)}
         on_holiday = sum(c["paid"] is None for c in collections)
@@ -133,6 +152,10 @@ class FinanceAgent(Agent):
             ("journal_balances", abs(f["journal_total_gbp"] - f["cash_movement_gbp"]) < 0.005,
              f"journal £{f['journal_total_gbp']:,.2f}, cash movement £{f['cash_movement_gbp']:,.2f}"),
         ]
+        for name, pair in f.get("ledger", {}).items():  # section 17: the general ledger against each record
+            label, record = LEDGER_CHECKS[name]
+            checks.append((f"ledger_{name}", abs(pair[0] - pair[1]) < 0.005,
+                           f"ledger £{pair[0]:,.2f}, {record} £{pair[1]:,.2f}"))
         checklist = [{"check": c, "passed": bool(ok), "detail": d} for c, ok, d in checks]
         failed = [c["check"] for c in checklist if not c["passed"]]
         out = {"month": inp["month"], "status": "closed" if not failed else "needs_sign_off", "checklist": checklist,

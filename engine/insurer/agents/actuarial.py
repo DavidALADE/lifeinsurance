@@ -13,6 +13,8 @@ SIMPLIFIED, for the simulation only:
       operational   3% of reserves
   Mortality and catastrophe partly diversify (square root of sum of squares);
   the others are added.
+* Own funds: assets less reserves, risk margin and what else the company owes (claims agreed but unpaid,
+  suspense, overpayments: from the general ledger, section 17).
 * Risk margin: 4% cost of capital on the non-market SCR, held for an average
   of half the remaining term.
 * Experience: actual deaths against those the pricing basis expected.
@@ -109,7 +111,7 @@ def expected_deaths_per_month(policies, basis=None) -> float:
 
 class ActuarialAgent(Agent):
     name = "actuarial"
-    version = "2.1.0"
+    version = "2.2.0"
     owner = "SMF20 Chief Actuary"
 
     def run(self, case, ctx: AgentContext):
@@ -141,7 +143,9 @@ class ActuarialAgent(Agent):
         exp = ctx.inputs.get("experience", {})
         basis = ctx.inputs.get("basis") or BASIS
         net = 1 - TREATY["ceded_share"]
-        assets = sum(assets_by.values())
+        # to the penny, as the general ledger holds them (section 17)
+        assets = round(sum(round(v, 2) for v in assets_by.values()), 2)
+        other = ctx.inputs.get("other_liabilities_gbp", 0.0)
 
         def total(**kw):
             v = _Valuer(curve, basis=basis, **kw)
@@ -162,7 +166,7 @@ class ActuarialAgent(Agent):
         avg_left = (sum(p["term_years"] - p["months_in_force"] / 12 for p in policies) / len(policies)
                     if policies else 0)
         risk_margin = COST_OF_CAPITAL * (non_market + scr_op) * avg_left / 2
-        own_funds = assets - reserves - risk_margin
+        own_funds = round(assets - round(reserves, 2) - round(risk_margin, 2) - other, 2)
         ratio = own_funds / scr if scr else None
         actual, expected = exp.get("actual_deaths", 0), exp.get("expected_deaths", 0.0)
         out = {
@@ -173,6 +177,7 @@ class ActuarialAgent(Agent):
             "scr_components_gbp": {"mortality": round(scr_mort, 2), "catastrophe": round(scr_cat, 2),
                                    "interest_rate": round(scr_rate, 2), "operational": round(scr_op, 2)},
             "assets_gbp": round(assets, 2),
+            "other_liabilities_gbp": round(other, 2),
             "own_funds_gbp": round(own_funds, 2),
             "solvency_ratio": round(ratio, 3) if ratio is not None else None,
             "discount": "boe_gilt_curve" if curve else "flat_basis_rate",

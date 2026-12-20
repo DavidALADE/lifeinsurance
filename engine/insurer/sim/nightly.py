@@ -73,6 +73,7 @@ def run_nightly(policies: list[dict[str, Any]], launch: str, today: str, seed: i
         "risk": reports.get("risk"), "audit": reports.get("audit"),
         "summary": summary, "monthly": company.monthly,
         "collections": collections_desk(company),
+        "finance": finance_desk(company),
         "analytics": analytics_pack(company),
     }
 
@@ -84,6 +85,27 @@ def analytics_pack(company) -> dict[str, Any]:
     rows = A.monthly_dataset(company)
     return {"rows": rows, "totals": A.totals(rows), "reconciliation": A.reconcile(company, rows),
             "commentary_rules": A.rules_commentary(rows), "method": "docs/analytics.md"}
+
+
+def finance_desk(company) -> dict[str, Any] | None:
+    """Section 17: the Finance desk on How it's run: this month's accounts, the own-funds bridge, the ledger's
+    checks against every record, the chart of accounts and the journals behind every figure."""
+    from ..books import CHART
+    b = company.books
+    if b is None or not b.months:
+        return None
+    last = b.months[-1]
+    start, end = last["journal_range"] or [None, None]
+    names = {c: v[0] for c, v in CHART.items()}
+    journals = [{**j, "lines": [{**ln, "name": names[ln["account"]], "gbp": round(ln["pence"] / 100, 2)} for ln in j["lines"]]}
+                for j in b.journals if start and start <= j["id"] <= end]
+    return {"month": last, "chart": b.chart(), "journals": journals,
+            "history": [{"month": m["month"], "profit_gbp": m["profit_gbp"], "own_funds_gbp": m["own_funds_gbp"],
+                         "checks_failed": [k for k, v in m["checks"].items() if not v["agrees"]],
+                         "close": m.get("close", {}).get("status"), "journals": m["journals"]} for m in b.months[-24:]],
+            "months_checked": len(b.months),
+            "months_all_agree": sum(all(v["agrees"] for v in m["checks"].values()) and m["bridge_agrees"] for m in b.months),
+            "method": "docs/finance.md"}
 
 
 def collections_desk(company) -> dict[str, Any]:

@@ -46,6 +46,11 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 * The AI's monthly commentary is shown only if every number in it is in the dataset and a second AI agrees: **179 of 180** planted wrong figures caught by the number rule.
 * Anyone can recompute the headline figures from the published CSV: `python scripts/recompute_analytics.py`.
 
+## 5c. The books
+* One double-entry ledger for every pound; each month it checks itself against the bank, the policies, the claims register, the investments and the actuarial valuation: **360 of 360** months agree on every check across 6 five-year runs, and own funds equal the Actuarial agent's to the penny. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/finance.md).
+* **3 of 3** planted posting errors (wrong account, missed accrual, reversal posted twice) stopped the month-end close until the CFO signed.
+* Limitation: simplified accounts (premiums when billed, reserves on the actuarial basis, reinsurance settled monthly, no tax yet).
+
 ## 6. Controls
 * **12 of 12** planted errors caught by the automatic checks, second line and internal audit; no false alarm on a clean month. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/checkers.md).
 * Every decision is in a hash-chained ledger; anyone can replay it.

@@ -155,13 +155,14 @@ def customer_service(base) -> dict:
 def reserving(runs) -> dict:
     c = runs["base"]["company"]
     v = c.value()
-    reconcile = round(v["assets_gbp"] - v["reserves_net_gbp"] - v["risk_margin_gbp"] - v["own_funds_gbp"], 2)
+    reconcile = round(v["assets_gbp"] - v["reserves_net_gbp"] - v["risk_margin_gbp"] - v.get("other_liabilities_gbp", 0.0)
+                      - v["own_funds_gbp"], 2)
     assets_total = round(sum(c.assets.values()), 2)
     liab = c.liability_profile()
     total_gilts = sum(c.assets[k] for k in liab)
     asset_w = {k: c.assets[k] / total_gilts for k in liab} if total_gilts else {}
     dur = lambda w: round(sum(w[k] * MATURITY[k] for k in w), 2)  # noqa: E731
-    return {"valuation": {k: v[k] for k in ("reserves_net_gbp", "risk_margin_gbp", "scr_gbp", "assets_gbp", "own_funds_gbp", "solvency_ratio")},
+    return {"valuation": {k: v[k] for k in ("reserves_net_gbp", "risk_margin_gbp", "other_liabilities_gbp", "scr_gbp", "assets_gbp", "own_funds_gbp", "solvency_ratio")},
             "scr_components": v["scr_components_gbp"], "reconciliation_difference_gbp": reconcile,
             "assets_match_ledger": abs(assets_total - v["assets_gbp"]) < 0.01,
             "asset_weights": {k: round(x, 3) for k, x in asset_w.items()}, "liability_weights": {k: round(x, 3) for k, x in liab.items()},
@@ -351,6 +352,36 @@ def team(runs) -> dict:
     return {"runs": out, "check": team_check()}
 
 
+def finance(runs, quick: bool) -> dict:
+    """Section 17: the general ledger agrees with every record every month in every run, own funds equal the
+    Actuarial agent's to the penny, and every planted posting error stops the close."""
+    from insurer.books import score_planted as score_postings
+    out = {}
+    for k, r in runs.items():
+        c = r["company"]
+        months = c.books.months
+        out[k] = {"months": len(months), "journals": len(c.books.journals),
+                  "all_checks_agree": sum(all(v["agrees"] for v in m["checks"].values()) for m in months),
+                  "trial_balance_balances": sum(m["trial_balance_totals"][0] == m["trial_balance_totals"][1] for m in months),
+                  "bridge_adds_up": sum(m["bridge_agrees"] for m in months),
+                  "own_funds_equal": sum(row["own_funds_gbp"] == m["own_funds_gbp"] for row, m in zip(c.monthly, months)),
+                  "final_own_funds_gbp": months[-1]["own_funds_gbp"] if months else None,
+                  "profit_by_year": {y: round(sum(m["profit_gbp"] for m in months if m["month"][1:5] == y), 2)
+                                     for y in sorted({m["month"][1:5] for m in months})},
+                  "lowest_bank_gbp": min(m["checks"]["bank"]["record"] for m in months)}
+    plants = {"2027-03": "wrong_account", "2027-07": "missed_accrual", "2027-11": "reversal_twice"}
+    company, _ = run_light(months=12, applicants_per_month=20 if quick else 60, seed=3, ledger=Ledger(None),
+                           plant_posting_errors=plants)
+    sc = score_postings(company.books, company.money.closes)
+    clean_after = all(all(v["agrees"] for v in m["checks"].values()) for m in company.books.months
+                      if m["month"][1:] not in plants)
+    t = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_books.py"], capture_output=True,
+                       text=True, cwd=ROOT / "engine")
+    last = re.sub(r" in [0-9.]+s", "", (t.stdout.strip().splitlines() or [""])[-1])
+    return {"runs": out, "planted": {**sc, "other_months_clean": clean_after, "gate_a": gate_a(list(company.ledger))["passed"]},
+            "tests": last}
+
+
 def analytics(runs) -> dict:
     """Section 16: the monthly dataset agrees with the books in every run, the CSV alone recomputes the totals, and the
     commentary rule passes the rules-written commentary every month and stops planted wrong numbers."""
@@ -401,6 +432,8 @@ BENCH = {
                        "Not actuarial work"),
     "analytics": ("Principle 3 (testing: reconciliation to the books, planted wrong numbers); Principle 4 (an independent checker model); Principle 5 (rules fallback)",
                   "Data (definitions, reconciliation); Communication (figures traceable to their source)"),
+    "finance": ("Principle 3 (testing: every month against every record, planted posting errors); Principle 4 (independent records: the bank, the claims register, the actuarial valuation); Principle 5 (the CFO signs a failed close)",
+                "Data (the ledger agrees with its sources); Communication (every figure traced to its journals)"),
     "live-ai": ("Principle 1 (model inventory: AI models identified, versions pinned); Principle 5 (fallback to rules, caps)", "Not actuarial work"),
 }
 
@@ -531,7 +564,7 @@ right), whether the customer may need extra care, and whether a person must sign
 ## Reconciliation (end of the base run)
 {table(['Item', 'Amount'], [[k.replace('_gbp', ' (£)').replace('_', ' '), f"{x:,.2f}" if isinstance(x, float) and 'ratio' not in k else x] for k, x in V['valuation'].items()])}
 
-Assets less reserves less risk margin less own funds: **£{V['reconciliation_difference_gbp']:,.2f}** ({'within a penny, from rounding' if abs(V['reconciliation_difference_gbp']) <= 0.02 else 'DOES NOT RECONCILE'}). Assets agree with
+Assets less reserves, risk margin, other liabilities (claims agreed but unpaid, suspense: from the general ledger) and own funds: **£{V['reconciliation_difference_gbp']:,.2f}** ({'within a penny, from rounding' if abs(V['reconciliation_difference_gbp']) <= 0.02 else 'DOES NOT RECONCILE'}). Assets agree with
 the books: **{'yes' if V['assets_match_ledger'] else 'NO'}**.
 
 Capital requirement by risk: {', '.join(f"{k.replace('_', ' ')} £{v:,.0f}" for k, v in V['scr_components'].items())}.
@@ -778,6 +811,55 @@ the dataset never reaches the checker, and the rules commentary is shown instead
 * The five-year view on the page uses 50 applicants a month, as the nightly run does; the other reports here use 100.
 """
         reports.append(("analytics", an_md))
+    if "finance" in R:
+        FI = R["finance"]
+        names = {"base": "Base (seed 1)", "seed_7": "Seed 7", "seed_42": "Seed 42", "deaths_plus_25": "Deaths +25%",
+                 "deaths_minus_20": "Deaths −20%", "rates_2021": "Gilt curves from Jan 2021"}
+        kinds = {"wrong_account": "Running costs posted to claims payable (wrong account)",
+                 "missed_accrual": "Month's change in technical provisions never posted (missed accrual)",
+                 "reversal_twice": "Unpaid Direct Debits returned, posted twice (reversal posted twice)"}
+        pl = FI["planted"]
+        fi_md = head("the general ledger and monthly accounts", "Double-entry ledger, sub-ledger checks and the month-end close",
+                     f"engine/insurer/books.py, finance {AGENTS['finance'].version}", "finance", note) + f"""
+## What it does
+Every pound the company receives, owes or pays is posted to one double-entry ledger as a balanced journal; a journal
+that doesn't balance to the penny is refused. Each month the ledger produces a trial balance, a profit and loss account,
+a balance sheet and a bridge from last month's own funds to this month's, and checks itself against every record it
+summarises. Any difference stops the month-end close. How it works, the chart of accounts and every simplification:
+[docs/finance.md](../finance.md).
+
+## Every month, every run
+{table(['Run', 'Months', 'Journals', 'Every check agrees', 'Trial balance balances', 'Bridge adds up', 'Own funds equal the Actuarial agent\'s'],
+       [[names.get(k, k), v['months'], v['journals'], v['all_checks_agree'], v['trial_balance_balances'], v['bridge_adds_up'], v['own_funds_equal']] for k, v in FI['runs'].items()])}
+
+The checks: trial balance; bank account against the bank statement; cash and gilts against the investment records;
+premiums receivable against the arrears on every policy and the arrears control account; claims and refunds owed
+against the claims register; claims this month against the register; suspense against the suspense list; reinsurance
+against the treaty bordereau; expenses against the expense schedule; technical provisions against the actuarial
+valuation; own funds against the Actuarial agent's, to the penny.
+
+Profit by simulated year, base run: {', '.join(f"{y} {'−' if v < 0 else ''}£{abs(v):,.0f}" for y, v in FI['runs']['base']['profit_by_year'].items())}.
+
+## Planted posting errors
+One error of each kind was planted in a one-year run (seed 3). The company never reads the hidden list.
+
+{table(['Month', 'Error', 'Stopped the close', 'Checks that failed', 'Corrected'],
+       [[r['month'], kinds.get(r['kind'], r['kind']), 'yes' if r['stopped_close'] else 'NO', ', '.join(x.replace('ledger_', '').replace('_', ' ') for x in r['checks_failed']), r['corrected'] or 'no'] for r in pl['rows']])}
+
+**{pl['stopped']} of {pl['planted']}** stopped the close until the Chief Finance Officer (simulated) signed. The
+correcting entry then went in, and every other month agreed on its own: {'yes' if pl['other_months_clean'] else 'NO'}.
+Gate A (every sign-off before the step it guards): {'passed' if pl['gate_a'] else 'FAILED'}. Ledger tests: {FI['tests']}.
+
+## Limits
+* Premiums are recognised when billed; unpaid premiums carry a full allowance. The reserves are the Actuarial agent's,
+  net of reinsurance, not an accounting standard's (section 21 adds simplified IFRS 17 accounts).
+* The reinsurance treaty settles on cash each month, so no reinsurance balance is carried.
+* Cash sits in two accounts (the bank and the investment manager) and the simulation nets the transfers between
+  them, so either can show below nil; together they are the company's cash.
+* The correcting entry for a planted error comes from the hidden list, standing in for the person's investigation.
+* No tax yet (section 21), and suppliers are paid in the month (section 18 adds invoices and a payment run).
+"""
+        reports.append(("finance", fi_md))
     for name, md in reports + [("operations", op_md), ("pricing", pricing_md), ("underwriting", uw_md), ("claims", cl_md), ("customer-service", cs_md),
                      ("reserving", rs_md), ("checkers", ck_md), ("live-ai", ai_md)]:
         (out / f"{name}.md").write_text(md)
@@ -798,6 +880,10 @@ the dataset never reaches the checker, and the rules commentary is shown instead
         ab = R["analytics"]["runs"]["base"]
         coll_row += (f"| [Company data and analytics](analytics.md) | {ab['checks'] - len(ab['reconciliation'])}/{ab['checks']} checks against the books; "
                      f"{ab['planted_caught']}/{ab['planted_numbers']} planted wrong figures caught |\n")
+    if "finance" in R:
+        fb, fp = R["finance"]["runs"]["base"], R["finance"]["planted"]
+        coll_row += (f"| [General ledger and monthly accounts](finance.md) | {fb['all_checks_agree']}/{fb['months']} months every ledger check agrees; "
+                     f"own funds equal the Actuarial agent's in {fb['own_funds_equal']}/{fb['months']}; {fp['stopped']}/{fp['planted']} planted posting errors stopped the close |\n")
     index = f"""# Validation reports
 
 One report per model, regenerated by `python scripts/validate.py` (about 15 minutes; fixed seeds).
@@ -860,6 +946,15 @@ def write_pack(path: Path, R: dict) -> None:
                       f"* {R['analytics']['measures']} measures a month, each with a published definition, built from the decision ledger; the dataset agrees with the books on every check in every run. [Report]({REPO}{v}analytics.md).\n"
                       f"* The AI's monthly commentary is shown only if every number in it is in the dataset and a second AI agrees: **{caught} of {planted}** planted wrong figures caught by the number rule.\n"
                       f"* Anyone can recompute the headline figures from the published CSV: `python scripts/recompute_analytics.py`.\n\n")
+    if "finance" in R:
+        FI = R["finance"]
+        runs_ = FI["runs"]
+        months = sum(v["months"] for v in runs_.values())
+        agree = sum(v["all_checks_agree"] for v in runs_.values())
+        coll_pack += (f"## 5c. The books\n"
+                      f"* One double-entry ledger for every pound; each month it checks itself against the bank, the policies, the claims register, the investments and the actuarial valuation: **{agree} of {months}** months agree on every check across {len(runs_)} five-year runs, and own funds equal the Actuarial agent's to the penny. [Report]({REPO}{v}finance.md).\n"
+                      f"* **{FI['planted']['stopped']} of {FI['planted']['planted']}** planted posting errors (wrong account, missed accrual, reversal posted twice) stopped the month-end close until the CFO signed.\n"
+                      f"* Limitation: simplified accounts (premiums when billed, reserves on the actuarial basis, reinsurance settled monthly, no tax yet).\n\n")
     md = f"""# Evidence pack: an AI-run life insurer
 
 Larkfield Life is a fictional UK life insurer run by AI agents, with people in the loop only where we chose to keep
@@ -942,6 +1037,7 @@ def main(argv=None) -> int:
          "customer_service": customer_service(runs["base"]), "reserving": reserving(stress),
          "checkers": checkers(runs["base"]), "live_ai": live_ai(args.gateway, gw), "operations": operations(gw),
          "collections": collections(runs, args.quick), "credit_control": credit_control(runs), "team": team(runs), "analytics": analytics(runs),
+         "finance": finance(runs, args.quick),
          "settings": {"years": years, "applicants_per_month": apps, "quick": args.quick}}
     if args.quick:
         import tempfile
