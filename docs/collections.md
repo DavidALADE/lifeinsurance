@@ -102,3 +102,5 @@ The validation report is [docs/validation/collections.md](validation/collections
 What happens after a payment fails is the Credit control team's job (section 14): see
 [credit-control.md](credit-control.md). Money waiting in suspense still doesn't stop a lapse on its own; the
 re-presentation and the letters give the customer time to sort it out.
+
+How the team is run (work queue, measures, one-command check, lessons): [back-office-pattern.md](back-office-pattern.md).

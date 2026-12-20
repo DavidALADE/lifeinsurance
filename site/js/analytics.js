@@ -6,7 +6,8 @@
   "use strict";
   var OPS = "https://raw.githubusercontent.com/DavidALADE/lifeinsurance/ops-data/";
   var GROUPS = [["headline", "Headlines"], ["business", "Business"], ["money", "Money"], ["risk", "Risk and customers"],
-    ["ai", "AI operations"], ["collections", "Collections team"], ["credit", "Credit control team"]];
+    ["ai", "AI operations"], ["collections", "Collections team"], ["credit", "Credit control team"],
+    ["team", "Running the team"]];
   var GROUP_NAME = {}; GROUPS.forEach(function (g) { GROUP_NAME[g[0]] = g[1]; });
   var S = { nightly: null, projection: null, dict: [], byId: {}, group: "headline", month: null };
 
@@ -31,6 +32,7 @@
     if (v === null || v === undefined || isNaN(v)) return "–";
     v = Number(v);
     if (unit === "gbp") {
+      if (v !== 0 && Math.abs(v) < 1) return "£" + v.toFixed(4);
       if (short && Math.abs(v) >= 1e6) return "£" + (v / 1e6).toFixed(1) + "m";
       if (short && Math.abs(v) >= 1e3) return "£" + (Math.round(v / 100) / 10) + "k";
       return (v < 0 ? "−£" : "£") + Math.abs(v).toLocaleString("en-GB", { maximumFractionDigits: 0 });

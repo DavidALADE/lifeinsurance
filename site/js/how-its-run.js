@@ -344,8 +344,76 @@
         return "<tr><td>" + esc(h.month) + "</td><td>" + esc(h.items) + "</td><td>" + pct(h.collected_first_time_rate) + "</td><td>" + esc(h.unpaid) + "</td><td>" + gbp(h.arrears.gbp) +
           "</td><td>" + esc(h.lapses) + "</td><td>" + esc(h.reconciliation.unexplained.length) + "</td><td>" + esc(CLOSE[h.close.status] || h.close.status) + "</td></tr>";
       }).join("") + "</tbody></table></div></details>";
+    html += queueHtml(c.queue);
+    html += replayHtml(c.reconciliation_inputs);
     $("collections-body").className = "";
     $("collections-body").innerHTML = html;
+    wireReplay(c.reconciliation_inputs);
+  }
+
+  // ---- section 15: the team's work queue and a reconciliation the visitor can rerun -------------------------------
+  var OWNER = { credit_control: "Credit control agent", collections: "Collections agent", finance: "Finance agent" };
+  function who(t) { return esc(OWNER[t.owner] || t.owner) + (t.owner_type === "person" ? " (simulated person)" : ""); }
+  function onTime(v) { return v === true ? "On time" : v === false ? "<strong>Late</strong>" : "Not due yet"; }
+
+  function queueHtml(q) {
+    if (!q) return "";
+    var rounds = q.rounds || [], due = 0, met = 0;
+    rounds.forEach(function (r) { due += r.due; met += r.due_met; });
+    var people = 0, all = 0;
+    Object.keys(q.by_owner || {}).forEach(function (k) { all += q.by_owner[k].tickets; if (q.by_owner[k].owner_type === "person") people += q.by_owner[k].tickets; });
+    var o = q.oldest_open;
+    var html = "<h3 id=\"queue\">The team's work queue</h3><p class=\"muted small\">Every piece of work is a ticket with an owner and a due time, as of " + esc(q.as_of) +
+      ". The simulation works in monthly rounds: agents do the month's work and the simulated people sign what is waiting for them, so a person's ticket is due in the next round. <a href=\"https://github.com/DavidALADE/lifeinsurance/blob/main/docs/back-office-pattern.md\">How the team is run</a>.</p>";
+    html += "<div class=\"tiles\">" +
+      tile("Open now", esc((q.open || []).length), esc(q.total_tickets) + " tickets since launch") +
+      tile("Oldest open item", o ? esc(o.days_open) + " days" : "–", o ? esc(o.label) + ", " + who(o) : "Nothing open") +
+      tile("Done on time", due ? (Math.floor(met / due * 1000) / 10) + "%" : "–", esc(met) + " of " + esc(due) + " tickets due in the last " + esc(rounds.length) + " rounds") +
+      tile("Sent to a person", all ? (Math.round(people / all * 1000) / 10) + "%" : "–", esc(people) + " of " + esc(all) + " tickets") +
+      "</div>";
+    var row = function (t) {
+      return "<tr><td>" + esc(t.id) + "</td><td>" + esc(t.label) + "</td><td>" + esc(t.subject || t.ref) + "</td><td>" + who(t) + "</td><td>" + esc(t.opened) + "</td><td>" + esc(t.due || "next round") +
+        (t.due_moved ? " (moved)" : "") + "</td><td>" + (t.closed ? esc(t.closed) + ": " + esc(t.outcome) : "Open, " + esc(t.days_open) + " days") + "</td><td>" + onTime(t.on_time) + "</td></tr>";
+    };
+    var head = "<div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Ticket</th><th>Work</th><th>About</th><th>Owner</th><th>Opened</th><th>Due</th><th>Status</th><th>Due time</th></tr></thead><tbody>";
+    html += "<div class=\"card\"><h3>Open now</h3>" + ((q.open || []).length ? head + q.open.map(row).join("") + "</tbody></table></div>" : "<p>Nothing open.</p>") + "</div>";
+    html += "<details><summary>Everything from the last 30 simulated days (" + esc((q.last_30_days || []).length) + ")</summary>" + head + (q.last_30_days || []).slice().reverse().map(row).join("") + "</tbody></table></div></details>";
+    html += "<details><summary>By owner</summary><table class=\"examples\"><thead><tr><th>Owner</th><th>Tickets</th><th>Open</th><th>On time</th><th>Late</th></tr></thead><tbody>" +
+      Object.keys(q.by_owner || {}).map(function (k) { var b = q.by_owner[k];
+        return "<tr><td>" + who({ owner: k, owner_type: b.owner_type }) + "</td><td>" + esc(b.tickets) + "</td><td>" + esc(b.open) + "</td><td>" + esc(b.on_time) + "</td><td>" + esc(b.late) + "</td></tr>"; }).join("") +
+      "</tbody></table></details>";
+    html += "<details><summary>Round by round</summary><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Round</th><th>Opened</th><th>Closed</th><th>Open at month end</th><th>Oldest open (days)</th><th>Due</th><th>Done on time</th></tr></thead><tbody>" +
+      rounds.slice().reverse().map(function (r) {
+        return "<tr><td>" + esc(r.date) + "</td><td>" + esc(r.opened) + "</td><td>" + esc(r.closed) + "</td><td>" + esc(r.open) + "</td><td>" + esc(r.oldest_days) + "</td><td>" + esc(r.due) + "</td><td>" + esc(r.due_met) + "</td></tr>"; }).join("") +
+      "</tbody></table></div><p class=\"muted small\">More measures for this team, month by month, are on the <a href=\"analytics.html\">Company data</a> page under Running the team.</p></details>";
+    return html;
+  }
+
+  function replayHtml(inp) {
+    var R = window.LarkfieldReconcile;
+    if (!inp || !R) return "";
+    return "<div class=\"card\" id=\"replay\"><h3>Rerun last month's reconciliation yourself</h3><p>The real bank statement (" + esc(inp.statement.length) + " lines, including the month-end payments) and cash book (" +
+      esc(inp.cash_book.length) + " entries) for " + esc(inp.month) + ", run through the same matching rules as the Finance agent, here in your browser. Plant problems and see whether the close would stop.</p>" +
+      "<fieldset><legend>Problems to plant</legend>" + Object.keys(R.PLANTS).map(function (k) {
+        return "<label><input type=\"checkbox\" name=\"plant\" value=\"" + esc(k) + "\"> " + esc(R.PLANTS[k].label) + "</label><br>"; }).join("") +
+      "</fieldset><div class=\"actions\"><button type=\"button\" class=\"btn\" id=\"replay-run\">Run the reconciliation</button></div><div id=\"replay-out\" aria-live=\"polite\"></div>" +
+      "<p class=\"muted small\">Same rules as <code>FinanceAgent._reconcile</code>; a test checks the browser and the engine agree on every published month and every planted problem. <a href=\"https://github.com/DavidALADE/lifeinsurance/blob/main/site/js/reconcile.js\">The code</a>.</p></div>";
+  }
+
+  function wireReplay(inp) {
+    var btn = $("replay-run"), R = window.LarkfieldReconcile;
+    if (!btn || !inp || !R) return;
+    btn.addEventListener("click", function () {
+      var kinds = Array.prototype.slice.call(document.querySelectorAll("#replay input[name=plant]:checked")).map(function (x) { return x.value; });
+      var p = R.plant(inp, kinds, Date.now() % 2147483646 + 1), r = R.reconcile(p.statement, p.cash_book);
+      var html = (p.notes.length ? "<p>Planted: " + p.notes.map(esc).join(" ") + "</p>" : "<p>Nothing planted: the month as it was.</p>") +
+        "<p>" + esc(r.matched) + " of " + esc(r.lines) + " bank lines matched to the books; " + esc(r.to_explain.length) + " explained by the rules.</p>";
+      html += r.unexplained.length
+        ? "<p><strong>The close stops: " + esc(r.unexplained.length) + " difference" + (r.unexplained.length > 1 ? "s" : "") + ".</strong> It goes to the Chief Finance Officer to sign, with these listed:</p><ul>" +
+          r.unexplained.map(function (u) { return "<li>" + esc(u.reference) + ", " + (u.amount < 0 ? "−" : "") + gbp(Math.abs(u.amount), 2) + ": " + esc(u.why) + "</li>"; }).join("") + "</ul>"
+        : "<p><strong>Nothing unexplained: the bank reconciliation check passes.</strong></p>";
+      $("replay-out").innerHTML = html;
+    });
   }
 
   function renderCompany(r, nights, checks) {

@@ -435,7 +435,7 @@
    "version": "collections 1.1.0, finance 1.2.0",
    "served_by": "Published rules (no AI)",
    "agent": "collections",
-   "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month.",
+   "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month. Every piece of the team's work is a ticket in one work queue, with an owner and a due time, and the team's measures (speed, quality, fairness, cost, human load) are published each night.",
    "inputs": [
     "Every policy in force and its Direct Debit instruction",
     "The simulated bank's statement and unpaid report"
@@ -452,17 +452,24 @@
    ],
    "limits": [
     "A simulated bank, not a real one: no real payments",
-    "The AI may only pick between policies that owe exactly the amount; in the nightly run the rules decide"
+    "The AI may only pick between policies that owe exactly the amount; in the nightly run the rules decide",
+    "Time moves in monthly rounds, so the simulated people sign once a month; a live team would run rounds daily"
    ],
    "human": "The Chief Finance Officer signs any month whose close doesn't pass every check. A Finance manager decides money nobody could match for 30 days. Both simulated and labelled.",
    "code": [
     "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/collections.py",
     "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/money.py",
     "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/sim/bank.py",
-    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/collections.md"
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/queue.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/site/js/reconcile.js",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/collections.md",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/back-office-pattern.md"
    ],
    "tests": [
     "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_collections.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_queue.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/tests/test_reconcile_matches_engine.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/team_check.py",
     "https://github.com/DavidALADE/lifeinsurance/blob/main/gateway/test/ops.test.js"
    ],
    "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/collections.md"

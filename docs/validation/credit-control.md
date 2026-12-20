@@ -76,3 +76,38 @@ comparison: [docs/credit-control.md](../credit-control.md#ombudsman-test-set-lap
 * The AI reading of replies is off in the nightly run (rules only); on the website Gemma may add flags and Qwen checks.
   Its catch rate on real wording is not measured.
 * The Ombudsman decisions mostly predate ICOBS 2.7, so they show the floor, not today's standard.
+
+## Running the team (section 15)
+Every piece of the team's work is a ticket in one work queue with an owner and a due time. How it works and the
+lessons: [docs/back-office-pattern.md](../back-office-pattern.md).
+
+| Run | Tickets | For a person | Judged | On time | Due date moved (lapse held) | Open at the end |
+| --- | --- | --- | --- | --- | --- | --- |
+| Base (seed 1) | 1125 | 131 | 1114 | 1113 (100%) | 0 | 11 |
+| Seed 7 | 1069 | 109 | 1059 | 1059 (100%) | 0 | 10 |
+| Seed 42 | 1072 | 125 | 1046 | 1045 (100%) | 0 | 26 |
+
+By kind, base run:
+
+| Work | Tickets | Late |
+| --- | --- | --- |
+| Missed premium | 807 | 1 |
+| Money not yet matched | 127 | 0 |
+| Decide on unmatched money | 123 | 0 |
+| Close the month | 60 | 0 |
+| Support beyond the rules | 7 | 0 |
+| Lapse of a customer showing difficulty | 1 | 0 |
+
+A missed-premium ticket is late when the case is still open a round after its grace period ended: a lapse held for a
+missing record, or waiting for the Customer care lead.
+
+One-command check (`cd engine && python -m insurer team-check`):
+
+| Check | Result | Detail |
+| --- | --- | --- |
+| scripted cases | pass | 22 passed |
+| book errors | pass | 3 of 3 planted book errors stopped the close; other months closed on their own: yes |
+| bank problems | pass | 20 of 20 problems planted by the bank handled as intended (0 held safely in suspense) |
+| gate a | pass | every sign-off before the step it guards |
+| work queue | pass | 37 tickets, 0 open at the end |
+| reruns the same | pass | every team measure and every ticket identical on a second run |
