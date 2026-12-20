@@ -123,7 +123,7 @@
   "ledger": {
    "entries": 1754,
    "verified": true,
-   "head": "086134442f65fe568e2b38f19bc44b0612dbee850dd4178a4e57fbd7551b8a73"
+   "head": "c6414c5e9b1d8c88d0a0e9a775b86171badbc44ac68bf65f37db554b4cce468f"
   },
   "rates": {
    "kind": "historical",
@@ -172,6 +172,12 @@
     "gbp": 481.46,
     "cleared_this_month": 1,
     "written_off_on_lapse_gbp": 0.0,
+    "by_age_gbp": {
+     "0_30": 0.0,
+     "31_60": 481.46,
+     "61_90": 0.0,
+     "over_90": 0.0
+    },
     "instalment_plans_ended_gbp": 0.0
    },
    "reconciliation": {
@@ -204,6 +210,10 @@
     "suspense_refunded_gbp": 0.0
    },
    "lapses": 0,
+   "planted": {
+    "planted": 2,
+    "handled": 2
+   },
    "close": {
     "status": "closed",
     "failed": [],
@@ -212,6 +222,16 @@
    "balances": {
     "bank": -52023.04,
     "books": -52023.04
+   },
+   "marks": {
+    "bank": [
+     16,
+     26
+    ],
+    "book": [
+     16,
+     26
+    ]
    },
    "credit": {
     "month": "M2027-03",
@@ -243,6 +263,12 @@
      "gbp": 0.0,
      "cleared_this_month": 0,
      "written_off_on_lapse_gbp": 0.0,
+     "by_age_gbp": {
+      "0_30": 0.0,
+      "31_60": 0.0,
+      "61_90": 0.0,
+      "over_90": 0.0
+     },
      "instalment_plans_ended_gbp": 0.0
     },
     "reconciliation": {
@@ -269,6 +295,10 @@
      "suspense_refunded_gbp": 0.0
     },
     "lapses": 0,
+    "planted": {
+     "planted": 1,
+     "handled": 1
+    },
     "close": {
      "status": "closed",
      "failed": [],
@@ -277,6 +307,16 @@
     "balances": {
      "bank": -21525.67,
      "books": -21525.67
+    },
+    "marks": {
+     "bank": [
+      0,
+      5
+     ],
+     "book": [
+      0,
+      5
+     ]
     },
     "credit": {
      "month": "M2027-01",
@@ -301,6 +341,12 @@
      "gbp": 240.73,
      "cleared_this_month": 0,
      "written_off_on_lapse_gbp": 0.0,
+     "by_age_gbp": {
+      "0_30": 240.73,
+      "31_60": 0.0,
+      "61_90": 0.0,
+      "over_90": 0.0
+     },
      "instalment_plans_ended_gbp": 0.0
     },
     "reconciliation": {
@@ -327,6 +373,10 @@
      "suspense_refunded_gbp": 0.0
     },
     "lapses": 0,
+    "planted": {
+     "planted": 1,
+     "handled": 1
+    },
     "close": {
      "status": "closed",
      "failed": [],
@@ -335,6 +385,16 @@
     "balances": {
      "bank": -38494.65,
      "books": -38494.65
+    },
+    "marks": {
+     "bank": [
+      5,
+      16
+     ],
+     "book": [
+      5,
+      16
+     ]
     },
     "credit": {
      "month": "M2027-02",
@@ -367,6 +427,12 @@
      "gbp": 481.46,
      "cleared_this_month": 1,
      "written_off_on_lapse_gbp": 0.0,
+     "by_age_gbp": {
+      "0_30": 0.0,
+      "31_60": 481.46,
+      "61_90": 0.0,
+      "over_90": 0.0
+     },
      "instalment_plans_ended_gbp": 0.0
     },
     "reconciliation": {
@@ -399,6 +465,10 @@
      "suspense_refunded_gbp": 0.0
     },
     "lapses": 0,
+    "planted": {
+     "planted": 2,
+     "handled": 2
+    },
     "close": {
      "status": "closed",
      "failed": [],
@@ -407,6 +477,16 @@
     "balances": {
      "bank": -52023.04,
      "books": -52023.04
+    },
+    "marks": {
+     "bank": [
+      16,
+      26
+     ],
+     "book": [
+      16,
+      26
+     ]
     },
     "credit": {
      "month": "M2027-03",
@@ -595,6 +675,327 @@
    "bank_gbp": -52023.04,
    "books_gbp": -52023.04
   },
+  "reconciliation_inputs": {
+   "month": "M2027-03",
+   "statement": [
+    {
+     "line": 17,
+     "date": "2027-03-01",
+     "type": "dd_credit",
+     "reference": "BACS-2027-03",
+     "amount": 22165.1
+    },
+    {
+     "line": 18,
+     "date": "2027-03-01",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000021-202703",
+     "amount": -240.73
+    },
+    {
+     "line": 19,
+     "date": "2027-03-01",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000089-202703",
+     "amount": -114.19
+    },
+    {
+     "line": 20,
+     "date": "2027-03-31",
+     "type": "direct_credit",
+     "reference": "",
+     "amount": 114.19
+    },
+    {
+     "line": 21,
+     "date": "2027-03-31",
+     "type": "bank_charge",
+     "reference": "CHARGES-202703",
+     "amount": -46.8
+    },
+    {
+     "line": 22,
+     "date": "2027-03-11",
+     "type": "dd_credit",
+     "reference": "LKFP-C000089-202703",
+     "amount": 114.19
+    },
+    {
+     "line": 23,
+     "date": "2027-03-11",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000089-202703",
+     "amount": -114.19
+    },
+    {
+     "line": 24,
+     "date": "2027-03-31",
+     "type": "payment_out",
+     "reference": "REINSURANCE_PREMIUM_CEDED-202703",
+     "amount": -10962.18
+    },
+    {
+     "line": 25,
+     "date": "2027-03-31",
+     "type": "receipt",
+     "reference": "REINSURANCE_COMMISSION-202703",
+     "amount": 1096.22
+    },
+    {
+     "line": 26,
+     "date": "2027-03-31",
+     "type": "payment_out",
+     "reference": "EXPENSES-202703",
+     "amount": -25540.0
+    }
+   ],
+   "cash_book": [
+    {
+     "date": "2027-03-01",
+     "type": "dd_credit",
+     "reference": "BACS-2027-03",
+     "amount": 22165.1,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-01",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000021-202703",
+     "amount": -240.73,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-01",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000089-202703",
+     "amount": -114.19,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-31",
+     "type": "direct_credit",
+     "reference": "",
+     "amount": 114.19,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-31",
+     "type": "bank_charge",
+     "reference": "CHARGES-202703",
+     "amount": -46.8,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-11",
+     "type": "dd_credit",
+     "reference": "LKFP-C000089-202703",
+     "amount": 114.19,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-11",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000089-202703",
+     "amount": -114.19,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-31",
+     "type": "payment_out",
+     "reference": "REINSURANCE_PREMIUM_CEDED-202703",
+     "amount": -10962.18,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-31",
+     "type": "receipt",
+     "reference": "REINSURANCE_COMMISSION-202703",
+     "amount": 1096.22,
+     "reversed": false
+    },
+    {
+     "date": "2027-03-31",
+     "type": "payment_out",
+     "reference": "EXPENSES-202703",
+     "amount": -25540.0,
+     "reversed": false
+    }
+   ]
+  },
+  "queue": {
+   "as_of": "2027-03-31",
+   "open": [
+    {
+     "id": "T000003",
+     "kind": "arrears_case",
+     "ref": "AC000002",
+     "subject": "P-C000021",
+     "owner": "credit_control",
+     "owner_type": "agent",
+     "opened": "2027-02-01",
+     "opened_round": 2,
+     "due": "2027-03-03",
+     "due_moved": 0,
+     "closed": null,
+     "closed_round": null,
+     "outcome": null,
+     "amount": 240.73,
+     "label": "Missed premium",
+     "days_open": 58,
+     "on_time": null
+    }
+   ],
+   "oldest_open": {
+    "id": "T000003",
+    "kind": "arrears_case",
+    "ref": "AC000002",
+    "subject": "P-C000021",
+    "owner": "credit_control",
+    "owner_type": "agent",
+    "opened": "2027-02-01",
+    "opened_round": 2,
+    "due": "2027-03-03",
+    "due_moved": 0,
+    "closed": null,
+    "closed_round": null,
+    "outcome": null,
+    "amount": 240.73,
+    "label": "Missed premium",
+    "days_open": 58,
+    "on_time": null
+   },
+   "last_30_days": [
+    {
+     "id": "T000003",
+     "kind": "arrears_case",
+     "ref": "AC000002",
+     "subject": "P-C000021",
+     "owner": "credit_control",
+     "owner_type": "agent",
+     "opened": "2027-02-01",
+     "opened_round": 2,
+     "due": "2027-03-03",
+     "due_moved": 0,
+     "closed": null,
+     "closed_round": null,
+     "outcome": null,
+     "amount": 240.73,
+     "label": "Missed premium",
+     "days_open": 58,
+     "on_time": null
+    },
+    {
+     "id": "T000004",
+     "kind": "month_end_close",
+     "ref": "M2027-02",
+     "subject": null,
+     "owner": "finance",
+     "owner_type": "agent",
+     "opened": "2027-02-28",
+     "opened_round": 2,
+     "due": "2027-03-03",
+     "due_moved": 0,
+     "closed": "2027-03-01",
+     "closed_round": 2,
+     "outcome": "closed",
+     "amount": null,
+     "label": "Close the month",
+     "days_open": 1,
+     "on_time": true
+    },
+    {
+     "id": "T000005",
+     "kind": "arrears_case",
+     "ref": "AC000003",
+     "subject": "P-C000089",
+     "owner": "credit_control",
+     "owner_type": "agent",
+     "opened": "2027-03-01",
+     "opened_round": 3,
+     "due": "2027-03-31",
+     "due_moved": 0,
+     "closed": "2027-03-01",
+     "closed_round": 3,
+     "outcome": "arrangement",
+     "amount": 114.19,
+     "label": "Missed premium",
+     "days_open": 0,
+     "on_time": true
+    },
+    {
+     "id": "T000006",
+     "kind": "month_end_close",
+     "ref": "M2027-03",
+     "subject": null,
+     "owner": "finance",
+     "owner_type": "agent",
+     "opened": "2027-03-31",
+     "opened_round": 3,
+     "due": "2027-04-05",
+     "due_moved": 0,
+     "closed": "2027-04-01",
+     "closed_round": 3,
+     "outcome": "closed",
+     "amount": null,
+     "label": "Close the month",
+     "days_open": 1,
+     "on_time": true
+    }
+   ],
+   "by_owner": {
+    "finance": {
+     "tickets": 3,
+     "open": 0,
+     "on_time": 3,
+     "late": 0,
+     "owner_type": "agent"
+    },
+    "credit_control": {
+     "tickets": 3,
+     "open": 1,
+     "on_time": 2,
+     "late": 0,
+     "owner_type": "agent"
+    }
+   },
+   "rounds": [
+    {
+     "round": 1,
+     "date": "2027-01-01",
+     "opened": 1,
+     "closed": 1,
+     "open": 0,
+     "oldest_days": 0,
+     "due": 0,
+     "due_met": 0,
+     "people_opened": 0
+    },
+    {
+     "round": 2,
+     "date": "2027-02-01",
+     "opened": 3,
+     "closed": 2,
+     "open": 1,
+     "oldest_days": 27,
+     "due": 0,
+     "due_met": 0,
+     "people_opened": 0
+    },
+    {
+     "round": 3,
+     "date": "2027-03-01",
+     "opened": 2,
+     "closed": 2,
+     "open": 1,
+     "oldest_days": 58,
+     "due": 1,
+     "due_met": 1,
+     "people_opened": 0
+    }
+   ],
+   "total_tickets": 6,
+   "method": "docs/back-office-pattern.md"
+  },
   "method": "docs/collections.md"
  },
  "intake": {
@@ -606,7 +1007,7 @@
  "ledger": {
   "verified": true,
   "entries": 1754,
-  "head_hash": "086134442f65fe568e2b38f19bc44b0612dbee850dd4178a4e57fbd7551b8a73",
+  "head_hash": "c6414c5e9b1d8c88d0a0e9a775b86171badbc44ac68bf65f37db554b4cce468f",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
  "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-20 --applicants-per-month 50",
@@ -649,7 +1050,7 @@
    {
     "check": "in_force_matches_book",
     "passed": true,
-    "detail": "110 against 110"
+    "detail": "110 against 110 at the last month-end (110 now)"
    },
    {
     "check": "decisions_match_ledger",
