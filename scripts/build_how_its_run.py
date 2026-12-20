@@ -160,6 +160,16 @@ def cards(models: dict[str, str]) -> list[dict]:
          "human": "The Chief Finance Officer signs any month whose close doesn't pass every check. A Finance manager decides money nobody could match for 30 days. Both simulated and labelled.",
          "code": [REPO + "engine/insurer/agents/collections.py", REPO + "engine/insurer/money.py", REPO + "engine/insurer/sim/bank.py", REPO + "docs/collections.md"],
          "tests": [REPO + "engine/tests/test_collections.py", REPO + "gateway/test/ops.test.js"]},
+        {"id": "analytics", "name": "Company data and the monthly commentary", "version": models["staff"] + " writes, " + models["checker"] + " checks",
+         "served_by": "Fixed rules build the figures; open-weights AI writes the commentary, with the rules' version as the fallback", "agent": "finance",
+         "purpose": "Each night: one row of figures per simulated month, each with a published definition, checked against the books; then a short board commentary on the month.",
+         "inputs": ["The decision ledger and the month's published figures", "Company-level figures only: nothing about any visitor"],
+         "sources": ["fca_col", "ons_life"],
+         "assumptions": ["Every figure is worked out from the ledger, so the same seed gives the same figures", "The five-year view runs the same company on, under three seeds"],
+         "limits": ["The number rule checks numbers, not words: misleading wording with correct numbers is left to the checker model", "Simulated company: no real customers or money"],
+         "human": "None needed to run it. Changing what a published measure means goes to David under the change reviewer.",
+         "code": [REPO + "engine/insurer/analytics.py", REPO + "gateway/src/analytics.js", REPO + "site/js/analytics.js", REPO + "docs/analytics.md"],
+         "tests": [REPO + "engine/tests/test_analytics.py", REPO + "gateway/test/analytics.test.js", REPO + "tests/test_analytics_matches_engine.py"]},
         {"id": "back_office", "name": "Reserving, solvency and investment", "version": "actuarial " + AGENTS["actuarial"].version,
          "served_by": rules, "agent": "actuarial",
          "purpose": "Each night, one simulated month on the whole book: reserves, the solvency ratio, investments matched to liabilities, quarterly returns and an audit sample.",
@@ -184,7 +194,7 @@ def cards(models: dict[str, str]) -> list[dict]:
 
 
 REPORT = {"pricing": "pricing", "underwriting": "underwriting", "health_reading": "live-ai", "onboarding": "operations",
-          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "back_office": "reserving",
+          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "analytics": "analytics", "back_office": "reserving",
           "checkers": "checkers"}
 
 

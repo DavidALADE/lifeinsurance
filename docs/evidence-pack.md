@@ -35,13 +35,18 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 * **1058 of 1058** problems planted by the simulated bank handled as intended (0 wrongly); **3 of 3** errors planted in the books stopped the month-end close until the CFO signed.
 * Limitation: a simulated bank; lapses still follow two missed payments until section 14 adds support first.
 
+## 5b. Company data
+* 46 measures a month, each with a published definition, built from the decision ledger; the dataset agrees with the books on every check in every run. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/analytics.md).
+* The AI's monthly commentary is shown only if every number in it is in the dataset and a second AI agrees: **180 of 180** planted wrong figures caught by the number rule.
+* Anyone can recompute the headline figures from the published CSV: `python scripts/recompute_analytics.py`.
+
 ## 6. Controls
 * **12 of 12** planted errors caught by the automatic checks, second line and internal audit; no false alarm on a clean month. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/checkers.md).
 * Every decision is in a hash-chained ledger; anyone can replay it.
 
 ## 7. Live AI
 * Open-weights models (Google Gemma for work, Alibaba Qwen for checks) on a free allowance: **£0**. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/live-ai.md).
-* Free text is treated as data; real-looking personal data is refused; caps and a kill switch hold. 77 of 77 gateway tests pass.
+* Free text is treated as data; real-looking personal data is refused; caps and a kill switch hold. 82 of 82 gateway tests pass.
 
 ## Known limitations, stated plainly
 * Everything is simulated: no real customers, claims or money.

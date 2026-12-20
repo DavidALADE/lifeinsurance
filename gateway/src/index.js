@@ -27,6 +27,7 @@
 //   GET  /api/closures/summary   how policies have ended, refunds and the lapse rate (no names)
 //   GET  /api/book/export        section 8: visitors' policies, anonymised, for the nightly back-office run
 //   GET  /api/ops/checks         section 8: overnight checks of the back office's results, last 30 nights
+//   GET  /api/analytics          section 16: the checked monthly commentary and the live website's daily totals
 //   GET  /api/feed?limit=50      section 9: recent decisions across the company, each linking to its record (no names)
 
 import { ALLOWED_ORIGINS, LIMITS, MODELS } from "./config.js";
@@ -42,6 +43,7 @@ import * as cl from "./claims.js";
 import * as cz from "./closure.js";
 import { exportBook } from "./book.js";
 import * as ops from "./ops.js";
+import * as analytics from "./analytics.js";
 import { feed } from "./feed.js";
 import * as cr from "./change-review.js";
 
@@ -206,6 +208,7 @@ async function route(request, env, now) {
     return cachedJson(db, `changes|${limit}`, () => cr.list(db, limit));
   }
   if (request.method === "GET" && path === "/api/ops/checks") return cachedJson(db, "checks", () => ops.checks(db));
+  if (request.method === "GET" && path === "/api/analytics") return cachedJson(db, "analytics", () => analytics.summary(db));
   if (request.method === "GET" && path === "/api/book/export") {
     const [status, out] = await exportBook(db, now);
     return json(out, status);
@@ -303,5 +306,5 @@ export async function cleanUp(env, now = new Date()) {
 export default {
   fetch: (request, env) => handle(request, env),
   // 03:17 UTC: clear old visitor records, then check the back office's night (it publishes by about 02:30).
-  scheduled: (event, env, ctx) => ctx.waitUntil(cleanUp(env).finally(() => ops.checkNight(env))),
+  scheduled: (event, env, ctx) => ctx.waitUntil(cleanUp(env).finally(() => ops.checkNight(env)).finally(() => analytics.writeCommentary(env))),
 };

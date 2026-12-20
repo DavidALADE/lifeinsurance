@@ -73,7 +73,17 @@ def run_nightly(policies: list[dict[str, Any]], launch: str, today: str, seed: i
         "risk": reports.get("risk"), "audit": reports.get("audit"),
         "summary": summary, "monthly": company.monthly,
         "collections": collections_desk(company),
+        "analytics": analytics_pack(company),
     }
+
+
+def analytics_pack(company) -> dict[str, Any]:
+    """Section 16: the monthly dataset, its totals, the check that it agrees with the books, and a rules-written
+    commentary on the latest month (the gateway's AI commentary is checked against these same rows)."""
+    from .. import analytics as A
+    rows = A.monthly_dataset(company)
+    return {"rows": rows, "totals": A.totals(rows), "reconciliation": A.reconcile(company, rows),
+            "commentary_rules": A.rules_commentary(rows), "method": "docs/analytics.md"}
 
 
 def collections_desk(company) -> dict[str, Any]:

@@ -298,6 +298,39 @@ def collections(runs, quick: bool) -> dict:
                                           "gate_a": gate_a(list(company.ledger))["passed"]}}
 
 
+def analytics(runs) -> dict:
+    """Section 16: the monthly dataset agrees with the books in every run, the CSV alone recomputes the totals, and the
+    commentary rule passes the rules-written commentary every month and stops planted wrong numbers."""
+    from insurer import analytics as A
+    from scripts.recompute_analytics import compare, recompute
+    import csv
+    import io
+    out = {}
+    for k, r in runs.items():
+        if k not in ("base", "seed_7", "seed_42"):
+            continue
+        rows = A.monthly_dataset(r["company"])
+        checks = A.reconcile(r["company"], rows)
+        csv_rows = list(csv.DictReader(io.StringIO(A.to_csv(rows))))
+        rule_ok = planted = caught = 0
+        rng = random.Random(16)
+        for i in range(1, len(rows) + 1):
+            text = A.rules_commentary(rows[:i])
+            rule_ok += A.check_commentary(text, rows[:i])["passed"]
+            # Plant one wrong figure: a real measure from this month, moved by 3% to 30%, written as the commentary would.
+            m = rng.choice([x for x in A.MEASURES if x["unit"] in ("count", "gbp", "ratio") and rows[i - 1][x["id"]]])
+            v = rows[i - 1][m["id"]] * (1 + rng.choice([-1, 1]) * rng.uniform(0.03, 0.3))
+            wrong = A._fmt(v, m["unit"])
+            if not A.check_commentary(f"{text} {m['label']} was {wrong}.", rows[:i])["passed"]:
+                caught += 1
+            planted += 1
+        out[k] = {"months": len(rows), "measures": len(A.IDS), "reconciliation": [c["check"] for c in checks if not c["passed"]],
+                  "checks": len(checks), "recompute_differences": compare(recompute(csv_rows), A.totals(rows)),
+                  "rules_commentary_passes": rule_ok, "planted_numbers": planted, "planted_caught": caught,
+                  "totals": A.totals(rows)}
+    return {"runs": out, "measures": len(A.IDS)}
+
+
 # ---- writing -------------------------------------------------------------------------------------------------------
 BENCH = {
     "pricing": ("Principle 3 (development, implementation and use: testing against outcomes, sensitivity); Principle 4 (validation)",
@@ -311,6 +344,8 @@ BENCH = {
     "operations": ("Principle 3 (testing)", "Not actuarial work"),
     "collections": ("Principle 3 (testing, with planted problems); Principle 4 (an independent hidden list); Principle 5 (CFO and Finance manager sign-offs)",
                     "Not actuarial work"),
+    "analytics": ("Principle 3 (testing: reconciliation to the books, planted wrong numbers); Principle 4 (an independent checker model); Principle 5 (rules fallback)",
+                  "Data (definitions, reconciliation); Communication (figures traceable to their source)"),
     "live-ai": ("Principle 1 (model inventory: AI models identified, versions pinned); Principle 5 (fallback to rules, caps)", "Not actuarial work"),
 }
 
@@ -564,6 +599,41 @@ Unpaid Direct Debits by the bank's reason, base run: {', '.join(f'{k} {v}' for k
   amount, and its catch rate is not measured yet.
 """
         reports.append(("collections", co_md))
+    if "analytics" in R:
+        AN = R["analytics"]["runs"]
+        rname = {"base": "Base (seed 1)", "seed_7": "Seed 7", "seed_42": "Seed 42"}
+        an_md = head("company data and analytics", "Monthly dataset, reconciliation and the commentary number rule",
+                     "engine/insurer/analytics.py", "analytics", note) + f"""
+## What it does
+Each night the engine builds one row per simulated month and {R['analytics']['measures']} measures, straight from the
+decision ledger, with a published definition for each. The Company data page draws it, and a short commentary on the
+month is written by Gemma and checked before it is shown. How it works: [docs/analytics.md](../analytics.md).
+
+## The dataset agrees with the books
+{table(['Run', 'Months', 'Reconciliation checks passed', 'CSV recomputes the totals'],
+       [[rname[k], v['months'], f"{v['checks'] - len(v['reconciliation'])} of {v['checks']}", 'yes' if not v['recompute_differences'] else 'NO: ' + '; '.join(v['recompute_differences'])] for k, v in AN.items()])}
+
+The checks: a row for every month; applications equal the cases received; premiums equal the Finance agent's journals;
+claims equal the claims register; policies in force equal the book; decisions and sign-offs equal the ledger.
+`scripts/recompute_analytics.py` adds the CSV's columns up with only Python's standard library.
+
+## The commentary number rule
+Every number in a commentary must be a figure in the dataset. For each month of each run, the rules-written
+commentary was checked, then one wrong figure was planted in it: a real measure for that month moved by 3% to 30%.
+
+{table(['Run', 'Months', 'Rules commentary passed', 'Wrong figures planted', 'Caught'],
+       [[rname[k], v['months'], v['rules_commentary_passes'], v['planted_numbers'], v['planted_caught']] for k, v in AN.items()])}
+
+A planted figure can slip through only if it happens to equal another figure in the same two months. The rule then
+lets it pass, and the independent checker model (Qwen) is the second line. Gateway tests: a draft with a number not in
+the dataset never reaches the checker, and the rules commentary is shown instead.
+
+## Limits
+* The rule checks numbers, not words: a draft can still mislead with correct numbers. That is the checker's job, and its
+  catch rate on misleading drafts is not measured yet.
+* The five-year view on the page uses 50 applicants a month, as the nightly run does; the other reports here use 100.
+"""
+        reports.append(("analytics", an_md))
     for name, md in reports + [("operations", op_md), ("pricing", pricing_md), ("underwriting", uw_md), ("claims", cl_md), ("customer-service", cs_md),
                      ("reserving", rs_md), ("checkers", ck_md), ("live-ai", ai_md)]:
         (out / f"{name}.md").write_text(md)
@@ -575,6 +645,10 @@ Unpaid Direct Debits by the bank's reason, base run: {', '.join(f'{k} {v}' for k
         coll_row = (f"| [Collections and the money trail](collections.md) | {cb['planted']['handled_right'] + cb['planted']['parked_safely']}/"
                     f"{cb['planted']['planted']} planted problems handled ({cb['planted']['wrong']} wrongly); "
                     f"{R['collections']['book_errors']['caught_and_signed']}/{R['collections']['book_errors']['planted']} book errors stopped the close |\n")
+    if "analytics" in R:
+        ab = R["analytics"]["runs"]["base"]
+        coll_row += (f"| [Company data and analytics](analytics.md) | {ab['checks'] - len(ab['reconciliation'])}/{ab['checks']} checks against the books; "
+                     f"{ab['planted_caught']}/{ab['planted_numbers']} planted wrong figures caught |\n")
     index = f"""# Validation reports
 
 One report per model, regenerated by `python scripts/validate.py` (about 15 minutes; fixed seeds).
@@ -621,6 +695,14 @@ def write_pack(path: Path, R: dict) -> None:
                      f"* **{cb['planted']['handled_right'] + cb['planted']['parked_safely']} of {cb['planted']['planted']}** problems planted by the simulated bank handled as intended ({cb['planted']['wrong']} wrongly); "
                      f"**{be['caught_and_signed']} of {be['planted']}** errors planted in the books stopped the month-end close until the CFO signed.\n"
                      f"* Limitation: a simulated bank; lapses still follow two missed payments until section 14 adds support first.\n\n")
+    if "analytics" in R:
+        ab = R["analytics"]["runs"]["base"]
+        caught = sum(x["planted_caught"] for x in R["analytics"]["runs"].values())
+        planted = sum(x["planted_numbers"] for x in R["analytics"]["runs"].values())
+        coll_pack += (f"## 5b. Company data\n"
+                      f"* {R['analytics']['measures']} measures a month, each with a published definition, built from the decision ledger; the dataset agrees with the books on every check in every run. [Report]({REPO}{v}analytics.md).\n"
+                      f"* The AI's monthly commentary is shown only if every number in it is in the dataset and a second AI agrees: **{caught} of {planted}** planted wrong figures caught by the number rule.\n"
+                      f"* Anyone can recompute the headline figures from the published CSV: `python scripts/recompute_analytics.py`.\n\n")
     md = f"""# Evidence pack: an AI-run life insurer
 
 Larkfield Life is a fictional UK life insurer run by AI agents, with people in the loop only where we chose to keep
@@ -702,7 +784,7 @@ def main(argv=None) -> int:
     R = {"pricing": pricing(runs), "underwriting": underwriting(runs["base"]), "claims": claims(),
          "customer_service": customer_service(runs["base"]), "reserving": reserving(stress),
          "checkers": checkers(runs["base"]), "live_ai": live_ai(args.gateway, gw), "operations": operations(gw),
-         "collections": collections(runs, args.quick),
+         "collections": collections(runs, args.quick), "analytics": analytics(runs),
          "settings": {"years": years, "applicants_per_month": apps, "quick": args.quick}}
     if args.quick:
         import tempfile

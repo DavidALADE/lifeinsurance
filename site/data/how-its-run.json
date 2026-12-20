@@ -416,6 +416,43 @@
    "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/collections.md"
   },
   {
+   "id": "analytics",
+   "name": "Company data and the monthly commentary",
+   "version": "@cf/google/gemma-4-26b-a4b-it writes, @cf/qwen/qwen3.8-27b checks",
+   "served_by": "Fixed rules build the figures; open-weights AI writes the commentary, with the rules' version as the fallback",
+   "agent": "finance",
+   "purpose": "Each night: one row of figures per simulated month, each with a published definition, checked against the books; then a short board commentary on the month.",
+   "inputs": [
+    "The decision ledger and the month's published figures",
+    "Company-level figures only: nothing about any visitor"
+   ],
+   "sources": [
+    "fca_col",
+    "ons_life"
+   ],
+   "assumptions": [
+    "Every figure is worked out from the ledger, so the same seed gives the same figures",
+    "The five-year view runs the same company on, under three seeds"
+   ],
+   "limits": [
+    "The number rule checks numbers, not words: misleading wording with correct numbers is left to the checker model",
+    "Simulated company: no real customers or money"
+   ],
+   "human": "None needed to run it. Changing what a published measure means goes to David under the change reviewer.",
+   "code": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/analytics.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/gateway/src/analytics.js",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/site/js/analytics.js",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/analytics.md"
+   ],
+   "tests": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_analytics.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/gateway/test/analytics.test.js",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/tests/test_analytics_matches_engine.py"
+   ],
+   "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/analytics.md"
+  },
+  {
    "id": "back_office",
    "name": "Reserving, solvency and investment",
    "version": "actuarial 2.1.0",

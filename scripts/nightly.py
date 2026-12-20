@@ -11,6 +11,8 @@
    each agent did: counts, top reasons, its latest decisions and their sign-offs, for the How it's run page).
    latest.json includes the Collections desk (section 13): the month's Direct Debits, unpaid items by reason,
    arrears, the bank reconciliation, suspense and the month-end close pack.
+   Section 16 adds ops/analytics.json (the monthly dataset with its data dictionary, totals, reconciliation and a
+   rules-written commentary) and ops/analytics.csv (the same rows, one per simulated month).
 
 Everything written to ops/ is public. It holds no names, dates of birth, contact or bank details: the export
 never contained them.
@@ -27,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engine"))
 
 from insurer.ledger import Ledger, verify_file  # noqa: E402
+from insurer.analytics import MEASURES, to_csv  # noqa: E402
 from insurer.sim.activity import agent_activity  # noqa: E402
 from insurer.sim.nightly import run_nightly  # noqa: E402
 
@@ -91,10 +94,17 @@ def main(argv=None) -> int:
                         "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."}
     report["replay"] = (f"cd engine && python -m insurer nightly --book ../ops/book.json --launch {args.launch} "
                         f"--today {args.today} --applicants-per-month {args.applicants_per_month}")
-    ok = check.ok and g["A"]["passed"] and g["B"]["status"] != "failed"
+    ok = (check.ok and g["A"]["passed"] and g["B"]["status"] != "failed"
+          and all(c["passed"] for c in report["analytics"]["reconciliation"]))
     report["ok"] = ok
+    an = report.pop("analytics")
+    report["analytics"] = {k: v for k, v in an.items() if k != "rows"}  # the rows are in analytics.json and .csv
     (ops / "latest.json").write_text(json.dumps(report, indent=1))
     (ops / "history" / f"{args.today}.json").write_text(json.dumps({k: v for k, v in report.items() if k != "monthly"}, indent=1))
+
+    (ops / "analytics.json").write_text(json.dumps({"night": report["night"], "date": args.today, "dictionary": MEASURES, **an},
+                                                   separators=(",", ":")))
+    (ops / "analytics.csv").write_text(to_csv(an["rows"]))
 
     activity = agent_activity(Ledger(args.ledger))
     (ops / "agents.json").write_text(json.dumps({"night": report["night"], "date": args.today, **activity}, separators=(",", ":")))
@@ -103,6 +113,7 @@ def main(argv=None) -> int:
     nights.append({"date": args.today, "night": report["night"], "simulated_month": report["simulated_month"], "ok": ok,
                    "export_ok": intake["export_ok"], "visitor_policies": report["book"]["visitor_policies"],
                    "solvency_ratio": report["solvency_ratio"], "gate_a": g["A"]["passed"], "gate_b": g["B"]["status"],
+                   "analytics_agrees_with_books": all(c["passed"] for c in an["reconciliation"]),
                    "books": ((report.get("collections") or {}).get("month") or {}).get("close", {}).get("status")})
     nights.sort(key=lambda n: n["date"])
     (ops / "nights.json").write_text(json.dumps(nights, indent=1))
