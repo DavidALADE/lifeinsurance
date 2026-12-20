@@ -289,7 +289,7 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
     for key, kind in (("reinsurance_premium_ceded", "out"), ("reinsurance_commission", "in"), ("claims_paid", "out"),
                       ("reinsurance_recoveries", "in"), ("premium_refunds", "out"), ("expenses", "out")):
         amt, ref = j.get(key, 0.0), f"{key.upper()}-{tag}"
-        if not amt:
+        if not amt or (key == "expenses" and fin.get("suppliers_paid_by_run")):  # section 18: paid in the weekly runs
             continue
         mt.book(end, "payment_out" if kind == "out" else "receipt", amt, ref)
         (mt.bank.pay_out if kind == "out" else mt.bank.receive)(end, abs(amt), ref,
@@ -299,8 +299,9 @@ def pay_and_close(company, fin: dict[str, Any], col: dict[str, Any], rec: dict[s
         gl(company, end, f"{memo} {month}", [("1000", amt), (account, -amt)], "finance.payment", key,
            f"{key.upper()}-{tag}")
     by = fin.get("expenses_by_kind") or {"running": -j.get("expenses", 0.0)}
-    gl(company, end, f"Expenses paid {month}", [(EXPENSE_ACCOUNTS[k], v) for k, v in by.items()]
-       + [("1000", j.get("expenses", 0.0))], "finance.payment", "expenses", f"EXPENSES-{tag}")
+    if not fin.get("suppliers_paid_by_run"):
+        gl(company, end, f"Expenses paid {month}", [(EXPENSE_ACCOUNTS[k], v) for k, v in by.items()]
+           + [("1000", j.get("expenses", 0.0))], "finance.payment", "expenses", f"EXPENSES-{tag}")
     # Lapsed policies: arrears written off (a life policy's unpaid premiums are not a debt).
     written_off = 0.0
     for pid in fin["lapses"]:

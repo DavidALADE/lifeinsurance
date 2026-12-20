@@ -14,8 +14,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 2.43,
-    "end_solvency": 4.506,
+    "min_solvency": 2.428,
+    "end_solvency": 4.503,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -28,8 +28,8 @@
     "deaths": 16,
     "expected_on_starting_basis": 31.98,
     "actual_to_expected": 0.5,
-    "min_solvency": 4.622,
-    "end_solvency": 5.165,
+    "min_solvency": 4.615,
+    "end_solvency": 5.16,
     "basis_changes": 3,
     "end_basis": "ONS-2023-25-BUY+MS0.6841",
     "gate_a": true,
@@ -42,8 +42,8 @@
     "deaths": 24,
     "expected_on_starting_basis": 31.71,
     "actual_to_expected": 0.757,
-    "min_solvency": 2.974,
-    "end_solvency": 3.724,
+    "min_solvency": 2.973,
+    "end_solvency": 3.722,
     "basis_changes": 3,
     "end_basis": "ONS-2023-25-BUY+MS0.8334",
     "gate_a": true,
@@ -56,7 +56,7 @@
     "deaths": 44,
     "expected_on_starting_basis": 30.03,
     "actual_to_expected": 1.465,
-    "min_solvency": 0.926,
+    "min_solvency": 0.928,
     "end_solvency": 1.867,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS1.2815",
@@ -70,8 +70,8 @@
     "deaths": 26,
     "expected_on_starting_basis": 30.79,
     "actual_to_expected": 0.844,
-    "min_solvency": 2.59,
-    "end_solvency": 4.771,
+    "min_solvency": 2.588,
+    "end_solvency": 4.768,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
@@ -84,8 +84,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 3.312,
-    "end_solvency": 4.4,
+    "min_solvency": 3.302,
+    "end_solvency": 4.394,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -409,16 +409,16 @@
   "valuation": {
    "reserves_net_gbp": 16332.03,
    "risk_margin_gbp": 439373.79,
-   "other_liabilities_gbp": 483.79,
-   "scr_gbp": 3456646.45,
-   "assets_gbp": 15877297.48,
-   "own_funds_gbp": 15421107.87,
-   "solvency_ratio": 4.461
+   "other_liabilities_gbp": 24761.79,
+   "scr_gbp": 3460964.74,
+   "assets_gbp": 15909527.68,
+   "own_funds_gbp": 15429060.07,
+   "solvency_ratio": 4.458
   },
   "scr_components": {
    "mortality": 887410.85,
    "catastrophe": 1010981.25,
-   "interest_rate": 2110949.78,
+   "interest_rate": 2115268.06,
    "operational": 489.96
   },
   "reconciliation_difference_gbp": 0.0,
@@ -443,8 +443,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 2.43,
-    "end_solvency": 4.506,
+    "min_solvency": 2.428,
+    "end_solvency": 4.503,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -457,7 +457,7 @@
     "deaths": 44,
     "expected_on_starting_basis": 30.03,
     "actual_to_expected": 1.465,
-    "min_solvency": 0.926,
+    "min_solvency": 0.928,
     "end_solvency": 1.867,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS1.2815",
@@ -471,8 +471,8 @@
     "deaths": 26,
     "expected_on_starting_basis": 30.79,
     "actual_to_expected": 0.844,
-    "min_solvency": 2.59,
-    "end_solvency": 4.771,
+    "min_solvency": 2.588,
+    "end_solvency": 4.768,
     "basis_changes": 5,
     "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
@@ -485,8 +485,8 @@
     "deaths": 28,
     "expected_on_starting_basis": 30.44,
     "actual_to_expected": 0.92,
-    "min_solvency": 3.312,
-    "end_solvency": 4.4,
+    "min_solvency": 3.302,
+    "end_solvency": 4.394,
     "basis_changes": 4,
     "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
@@ -1453,10 +1453,10 @@
      "claims_paid_gbp": 9600000,
      "first_time_collection_rate": 0.9927,
      "complaints_opened": 1350,
-     "decisions": 33918,
-     "sign_offs": 3468,
+     "decisions": 34490,
+     "sign_offs": 3764,
      "in_force_at_end": 3632,
-     "lowest_solvency_ratio": 2.43
+     "lowest_solvency_ratio": 2.428
     }
    },
    "seed_7": {
@@ -1467,7 +1467,7 @@
     "recompute_differences": [],
     "rules_commentary_passes": 60,
     "planted_numbers": 60,
-    "planted_caught": 59,
+    "planted_caught": 60,
     "totals": {
      "months": 60,
      "applications": 6000,
@@ -1476,10 +1476,10 @@
      "claims_paid_gbp": 3950000,
      "first_time_collection_rate": 0.9928,
      "complaints_opened": 1296,
-     "decisions": 33813,
-     "sign_offs": 3448,
+     "decisions": 34388,
+     "sign_offs": 3755,
      "in_force_at_end": 3684,
-     "lowest_solvency_ratio": 4.622
+     "lowest_solvency_ratio": 4.615
     }
    },
    "seed_42": {
@@ -1499,10 +1499,10 @@
      "claims_paid_gbp": 8400000,
      "first_time_collection_rate": 0.993,
      "complaints_opened": 1308,
-     "decisions": 33742,
-     "sign_offs": 3520,
+     "decisions": 34321,
+     "sign_offs": 3818,
      "in_force_at_end": 3632,
-     "lowest_solvency_ratio": 2.974
+     "lowest_solvency_ratio": 2.973
     }
    }
   },
@@ -1512,105 +1512,531 @@
   "runs": {
    "base": {
     "months": 60,
-    "journals": 2467,
+    "journals": 2955,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 15433660.29,
+    "final_own_funds_gbp": 15441612.49,
     "profit_by_year": {
-     "2027": 463719.46,
-     "2028": 536604.15,
-     "2029": 1320252.98,
-     "2030": 3616454.84,
-     "2031": 4496628.86
+     "2027": 464523.29,
+     "2028": 537011.77,
+     "2029": 1321077.14,
+     "2030": 3627571.19,
+     "2031": 4491429.1
     },
-    "lowest_bank_gbp": -47672.61
+    "lowest_bank_gbp": -35899.57,
+    "payables": {
+     "invoices": 500,
+     "by_status": {
+      "paid": 475,
+      "rejected": 15,
+      "disputed": 5,
+      "approved": 5
+     },
+     "approved_by_agent": 209,
+     "payment_runs": 68,
+     "held_in_runs": 0,
+     "approver_also_paid": 0,
+     "signed": {
+      "invoice_over_5k": 267,
+      "supplier_bank_change": 4,
+      "large_claim_second_signature": 13,
+      "invoice_exception": 12
+     },
+     "years": {
+      "2027": {
+       "budget_gbp": 388084.0,
+       "approved_gbp": 388084.0,
+       "difference": 0.0
+      },
+      "2028": {
+       "budget_gbp": 422424.0,
+       "approved_gbp": 422424.0,
+       "difference": 0.0
+      },
+      "2029": {
+       "budget_gbp": 456714.0,
+       "approved_gbp": 456714.0,
+       "difference": 0.0
+      },
+      "2030": {
+       "budget_gbp": 493718.0,
+       "approved_gbp": 485912.8,
+       "difference": -0.0158
+      },
+      "2031": {
+       "budget_gbp": 521582.0,
+       "approved_gbp": 529387.2,
+       "difference": 0.015
+      }
+     },
+     "planted": {
+      "planted": 24,
+      "handled": 24,
+      "still_waiting": 0,
+      "paid_to_fraudster": 0,
+      "by_kind": {
+       "duplicate": {
+        "planted": 12,
+        "handled": 12
+       },
+       "bank_change": {
+        "planted": 4,
+        "handled": 4
+       },
+       "over_contract": {
+        "planted": 5,
+        "handled": 5
+       },
+       "uncontracted": {
+        "planted": 3,
+        "handled": 3
+       }
+      }
+     },
+     "misses": []
+    }
    },
    "seed_7": {
     "months": 60,
-    "journals": 2384,
+    "journals": 2872,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 18323890.88,
+    "final_own_funds_gbp": 18331270.81,
     "profit_by_year": {
-     "2027": 542179.98,
-     "2028": 1283287.21,
-     "2029": 2715889.31,
-     "2030": 4097101.53,
-     "2031": 4685432.85
+     "2027": 545031.03,
+     "2028": 1281600.66,
+     "2029": 2716604.8,
+     "2030": 4100139.08,
+     "2031": 4687895.24
     },
-    "lowest_bank_gbp": -110602.15
+    "lowest_bank_gbp": -100316.15,
+    "payables": {
+     "invoices": 501,
+     "by_status": {
+      "paid": 475,
+      "rejected": 11,
+      "disputed": 10,
+      "approved": 5
+     },
+     "approved_by_agent": 199,
+     "payment_runs": 68,
+     "held_in_runs": 0,
+     "approver_also_paid": 0,
+     "signed": {
+      "invoice_over_5k": 271,
+      "invoice_exception": 25,
+      "supplier_bank_change": 6,
+      "large_claim_second_signature": 5
+     },
+     "years": {
+      "2027": {
+       "budget_gbp": 382446.0,
+       "approved_gbp": 380381.6,
+       "difference": -0.0054
+      },
+      "2028": {
+       "budget_gbp": 428486.0,
+       "approved_gbp": 430550.4,
+       "difference": 0.0048
+      },
+      "2029": {
+       "budget_gbp": 455068.0,
+       "approved_gbp": 455068.0,
+       "difference": 0.0
+      },
+      "2030": {
+       "budget_gbp": 492822.0,
+       "approved_gbp": 492822.0,
+       "difference": 0.0
+      },
+      "2031": {
+       "budget_gbp": 525920.0,
+       "approved_gbp": 525920.0,
+       "difference": 0.0
+      }
+     },
+     "planted": {
+      "planted": 26,
+      "handled": 26,
+      "still_waiting": 0,
+      "paid_to_fraudster": 0,
+      "by_kind": {
+       "duplicate": {
+        "planted": 6,
+        "handled": 6
+       },
+       "over_contract": {
+        "planted": 10,
+        "handled": 10
+       },
+       "bank_change": {
+        "planted": 5,
+        "handled": 5
+       },
+       "uncontracted": {
+        "planted": 5,
+        "handled": 5
+       }
+      }
+     },
+     "misses": []
+    }
    },
    "seed_42": {
     "months": 60,
-    "journals": 2403,
+    "journals": 2891,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 15137357.85,
+    "final_own_funds_gbp": 15144984.64,
     "profit_by_year": {
-     "2027": 368699.58,
-     "2028": 953773.28,
-     "2029": 1682318.18,
-     "2030": 2401645.8,
-     "2031": 4730921.01
+     "2027": 369543.74,
+     "2028": 954180.6,
+     "2029": 1682963.87,
+     "2030": 2404979.36,
+     "2031": 4733317.07
     },
-    "lowest_bank_gbp": -43088.93
+    "lowest_bank_gbp": -32156.93,
+    "payables": {
+     "invoices": 504,
+     "by_status": {
+      "paid": 475,
+      "disputed": 7,
+      "rejected": 17,
+      "approved": 5
+     },
+     "approved_by_agent": 209,
+     "payment_runs": 68,
+     "held_in_runs": 0,
+     "approver_also_paid": 0,
+     "signed": {
+      "invoice_over_5k": 271,
+      "invoice_exception": 9,
+      "supplier_bank_change": 7,
+      "large_claim_second_signature": 11
+     },
+     "years": {
+      "2027": {
+       "budget_gbp": 381756.0,
+       "approved_gbp": 381756.0,
+       "difference": 0.0
+      },
+      "2028": {
+       "budget_gbp": 421810.0,
+       "approved_gbp": 421810.0,
+       "difference": 0.0
+      },
+      "2029": {
+       "budget_gbp": 457942.0,
+       "approved_gbp": 457942.0,
+       "difference": 0.0
+      },
+      "2030": {
+       "budget_gbp": 488618.0,
+       "approved_gbp": 488618.0,
+       "difference": 0.0
+      },
+      "2031": {
+       "budget_gbp": 522594.0,
+       "approved_gbp": 522594.0,
+       "difference": 0.0
+      }
+     },
+     "planted": {
+      "planted": 30,
+      "handled": 30,
+      "still_waiting": 0,
+      "paid_to_fraudster": 0,
+      "by_kind": {
+       "over_contract": {
+        "planted": 7,
+        "handled": 7
+       },
+       "duplicate": {
+        "planted": 15,
+        "handled": 15
+       },
+       "bank_change": {
+        "planted": 6,
+        "handled": 6
+       },
+       "uncontracted": {
+        "planted": 2,
+        "handled": 2
+       }
+      }
+     },
+     "misses": []
+    }
    },
    "deaths_plus_25": {
     "months": 60,
-    "journals": 2490,
+    "journals": 2978,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 10071383.81,
+    "final_own_funds_gbp": 10079261.98,
     "profit_by_year": {
-     "2027": 361897.0,
-     "2028": -437205.19,
-     "2029": -295053.34,
-     "2030": 853728.53,
-     "2031": 4588016.81
+     "2027": 362700.81,
+     "2028": -436793.04,
+     "2029": -294298.18,
+     "2030": 864747.3,
+     "2031": 4582905.09
     },
-    "lowest_bank_gbp": -113110.07
+    "lowest_bank_gbp": -97572.07,
+    "payables": {
+     "invoices": 500,
+     "by_status": {
+      "paid": 475,
+      "rejected": 15,
+      "disputed": 5,
+      "approved": 5
+     },
+     "approved_by_agent": 209,
+     "payment_runs": 68,
+     "held_in_runs": 0,
+     "approver_also_paid": 0,
+     "signed": {
+      "invoice_over_5k": 267,
+      "supplier_bank_change": 4,
+      "large_claim_second_signature": 21,
+      "invoice_exception": 12
+     },
+     "years": {
+      "2027": {
+       "budget_gbp": 388076.0,
+       "approved_gbp": 388076.0,
+       "difference": 0.0
+      },
+      "2028": {
+       "budget_gbp": 423852.0,
+       "approved_gbp": 423852.0,
+       "difference": 0.0
+      },
+      "2029": {
+       "budget_gbp": 457856.0,
+       "approved_gbp": 457856.0,
+       "difference": 0.0
+      },
+      "2030": {
+       "budget_gbp": 490292.0,
+       "approved_gbp": 482585.6,
+       "difference": -0.0157
+      },
+      "2031": {
+       "budget_gbp": 522058.0,
+       "approved_gbp": 529764.4,
+       "difference": 0.0148
+      }
+     },
+     "planted": {
+      "planted": 24,
+      "handled": 24,
+      "still_waiting": 0,
+      "paid_to_fraudster": 0,
+      "by_kind": {
+       "duplicate": {
+        "planted": 12,
+        "handled": 12
+       },
+       "bank_change": {
+        "planted": 4,
+        "handled": 4
+       },
+       "over_contract": {
+        "planted": 5,
+        "handled": 5
+       },
+       "uncontracted": {
+        "planted": 3,
+        "handled": 3
+       }
+      }
+     },
+     "misses": []
+    }
    },
    "deaths_minus_20": {
     "months": 60,
-    "journals": 2413,
+    "journals": 2901,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 16849095.45,
+    "final_own_funds_gbp": 16857074.24,
     "profit_by_year": {
-     "2027": 463719.46,
-     "2028": 534976.2,
-     "2029": 1800774.31,
-     "2030": 3942652.61,
-     "2031": 5106972.87
+     "2027": 464523.29,
+     "2028": 535383.78,
+     "2029": 1801562.7,
+     "2030": 3953692.38,
+     "2031": 5101912.09
     },
-    "lowest_bank_gbp": -47672.61
+    "lowest_bank_gbp": -35899.57,
+    "payables": {
+     "invoices": 500,
+     "by_status": {
+      "paid": 475,
+      "rejected": 15,
+      "disputed": 5,
+      "approved": 5
+     },
+     "approved_by_agent": 209,
+     "payment_runs": 68,
+     "held_in_runs": 0,
+     "approver_also_paid": 0,
+     "signed": {
+      "invoice_over_5k": 268,
+      "supplier_bank_change": 4,
+      "large_claim_second_signature": 12,
+      "invoice_exception": 11
+     },
+     "years": {
+      "2027": {
+       "budget_gbp": 388084.0,
+       "approved_gbp": 388084.0,
+       "difference": 0.0
+      },
+      "2028": {
+       "budget_gbp": 422424.0,
+       "approved_gbp": 422424.0,
+       "difference": 0.0
+      },
+      "2029": {
+       "budget_gbp": 456816.0,
+       "approved_gbp": 456816.0,
+       "difference": 0.0
+      },
+      "2030": {
+       "budget_gbp": 489414.0,
+       "approved_gbp": 481718.0,
+       "difference": -0.0157
+      },
+      "2031": {
+       "budget_gbp": 521226.0,
+       "approved_gbp": 528922.0,
+       "difference": 0.0148
+      }
+     },
+     "planted": {
+      "planted": 24,
+      "handled": 24,
+      "still_waiting": 0,
+      "paid_to_fraudster": 0,
+      "by_kind": {
+       "duplicate": {
+        "planted": 12,
+        "handled": 12
+       },
+       "bank_change": {
+        "planted": 4,
+        "handled": 4
+       },
+       "over_contract": {
+        "planted": 5,
+        "handled": 5
+       },
+       "uncontracted": {
+        "planted": 3,
+        "handled": 3
+       }
+      }
+     },
+     "misses": []
+    }
    },
    "rates_2021": {
     "months": 60,
-    "journals": 2431,
+    "journals": 2919,
     "all_checks_agree": 60,
     "trial_balance_balances": 60,
     "bridge_adds_up": 60,
     "own_funds_equal": 60,
-    "final_own_funds_gbp": 11312537.13,
+    "final_own_funds_gbp": 11308473.77,
     "profit_by_year": {
-     "2027": -181937.02,
-     "2028": -1219610.18,
-     "2029": 1785538.45,
-     "2030": 2405220.11,
-     "2031": 3523325.77
+     "2027": -182700.12,
+     "2028": -1224451.21,
+     "2029": 1786953.74,
+     "2030": 2412418.74,
+     "2031": 3516252.62
     },
-    "lowest_bank_gbp": -47672.61
+    "lowest_bank_gbp": -35899.57,
+    "payables": {
+     "invoices": 500,
+     "by_status": {
+      "paid": 475,
+      "rejected": 15,
+      "disputed": 5,
+      "approved": 5
+     },
+     "approved_by_agent": 209,
+     "payment_runs": 68,
+     "held_in_runs": 0,
+     "approver_also_paid": 0,
+     "signed": {
+      "invoice_over_5k": 267,
+      "supplier_bank_change": 4,
+      "large_claim_second_signature": 13,
+      "invoice_exception": 12
+     },
+     "years": {
+      "2027": {
+       "budget_gbp": 388084.0,
+       "approved_gbp": 388084.0,
+       "difference": 0.0
+      },
+      "2028": {
+       "budget_gbp": 422424.0,
+       "approved_gbp": 422424.0,
+       "difference": 0.0
+      },
+      "2029": {
+       "budget_gbp": 456714.0,
+       "approved_gbp": 456714.0,
+       "difference": 0.0
+      },
+      "2030": {
+       "budget_gbp": 493718.0,
+       "approved_gbp": 485912.8,
+       "difference": -0.0158
+      },
+      "2031": {
+       "budget_gbp": 521582.0,
+       "approved_gbp": 529387.2,
+       "difference": 0.015
+      }
+     },
+     "planted": {
+      "planted": 24,
+      "handled": 24,
+      "still_waiting": 0,
+      "paid_to_fraudster": 0,
+      "by_kind": {
+       "duplicate": {
+        "planted": 12,
+        "handled": 12
+       },
+       "bank_change": {
+        "planted": 4,
+        "handled": 4
+       },
+       "over_contract": {
+        "planted": 5,
+        "handled": 5
+       },
+       "uncontracted": {
+        "planted": 3,
+        "handled": 3
+       }
+      }
+     },
+     "misses": []
+    }
    }
   },
   "planted": {

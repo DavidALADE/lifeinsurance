@@ -105,7 +105,34 @@ def finance_desk(company) -> dict[str, Any] | None:
                          "close": m.get("close", {}).get("status"), "journals": m["journals"]} for m in b.months[-24:]],
             "months_checked": len(b.months),
             "months_all_agree": sum(all(v["agrees"] for v in m["checks"].values()) and m["bridge_agrees"] for m in b.months),
+            "payables": payables_desk(company),
             "method": "docs/finance.md"}
+
+
+def payables_desk(company) -> dict[str, Any] | None:
+    """Section 18: suppliers, this month's invoices and what happened to each, the payment runs, bank detail
+    requests and how the planted problems were handled. Every supplier is fictional; bank details are demo values."""
+    from ..payables import score_planted
+    d = company.payables
+    if d is None or not d.months:
+        return None
+    last = d.months[-1]
+    month = last["month"][1:]
+    year = month[:4]
+    mask = lambda x: ("ending " + x[-4:]) if x else None  # noqa: E731
+    inv = [{"number": i["number"], "supplier": i["supplier"], "what": i["what"], "date": i["date"], "amount": i["amount"],
+            "status": i["status"], "approved_by": i.get("approved_by"), "due": i["due"], "paid_on": i.get("paid_on"),
+            "check": i["check"].get("why"), "reasons": None}
+           for i in d.invoices.values() if i["received"][:7] == month or (i["status"] in ("pending",) and i["received"][:7] < month)]
+    return {"month": last,
+            "suppliers": [{"supplier_id": c["supplier_id"], "name": c["name"], "what": c["what"], "category": c["category"],
+                           "basis": c["basis"], "rate": c["rate"], "bank_details": mask(c["bank_details"])}
+                          for c in d.contracts.values()],
+            "invoices": inv, "runs": d.runs[-8:],
+            "requests": [{"request_id": r["request_id"], "supplier_id": r["supplier_id"], "received": r["received"],
+                          "status": r["status"], "decided_by": r.get("decided_by")} for r in list(d.requests.values())[-10:]],
+            "budget_year": {"year": year, "budget_gbp": d.budget.get(year, {}), "approved_gbp": d.approved.get(year, {})},
+            "owed_gbp": d.outstanding(), "planted": score_planted(company), "history": d.months[-12:]}
 
 
 def collections_desk(company) -> dict[str, Any]:

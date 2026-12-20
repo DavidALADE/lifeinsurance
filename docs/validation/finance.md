@@ -1,7 +1,7 @@
 # Validation report: the general ledger and monthly accounts
 
 **Model:** Double-entry ledger, sub-ledger checks and the month-end close  
-**Version:** engine/insurer/books.py, finance 1.3.0  
+**Version:** engine/insurer/books.py, finance 1.4.0  
 **Regenerate:** `python scripts/validate.py` (fixed seeds; figures reproduce exactly)  
 **Benchmarks (our reading):** SS1/23 Principle 3 (testing: every month against every record, planted posting errors); Principle 4 (independent records: the bank, the claims register, the actuarial valuation); Principle 5 (the CFO signs a failed close). TAS 100: Data (the ledger agrees with its sources); Communication (every figure traced to its journals).
 
@@ -16,12 +16,12 @@ summarises. Any difference stops the month-end close. How it works, the chart of
 ## Every month, every run
 | Run | Months | Journals | Every check agrees | Trial balance balances | Bridge adds up | Own funds equal the Actuarial agent's |
 | --- | --- | --- | --- | --- | --- | --- |
-| Base (seed 1) | 60 | 2467 | 60 | 60 | 60 | 60 |
-| Seed 7 | 60 | 2384 | 60 | 60 | 60 | 60 |
-| Seed 42 | 60 | 2403 | 60 | 60 | 60 | 60 |
-| Deaths +25% | 60 | 2490 | 60 | 60 | 60 | 60 |
-| Deaths −20% | 60 | 2413 | 60 | 60 | 60 | 60 |
-| Gilt curves from Jan 2021 | 60 | 2431 | 60 | 60 | 60 | 60 |
+| Base (seed 1) | 60 | 2955 | 60 | 60 | 60 | 60 |
+| Seed 7 | 60 | 2872 | 60 | 60 | 60 | 60 |
+| Seed 42 | 60 | 2891 | 60 | 60 | 60 | 60 |
+| Deaths +25% | 60 | 2978 | 60 | 60 | 60 | 60 |
+| Deaths −20% | 60 | 2901 | 60 | 60 | 60 | 60 |
+| Gilt curves from Jan 2021 | 60 | 2919 | 60 | 60 | 60 | 60 |
 
 The checks: trial balance; bank account against the bank statement; cash and gilts against the investment records;
 premiums receivable against the arrears on every policy and the arrears control account; claims and refunds owed
@@ -29,7 +29,7 @@ against the claims register; claims this month against the register; suspense ag
 against the treaty bordereau; expenses against the expense schedule; technical provisions against the actuarial
 valuation; own funds against the Actuarial agent's, to the penny.
 
-Profit by simulated year, base run: 2027 £463,719, 2028 £536,604, 2029 £1,320,253, 2030 £3,616,455, 2031 £4,496,629.
+Profit by simulated year, base run: 2027 £464,523, 2028 £537,012, 2029 £1,321,077, 2030 £3,627,571, 2031 £4,491,429.
 
 ## Planted posting errors
 One error of each kind was planted in a one-year run (seed 3). The company never reads the hidden list.
@@ -51,4 +51,40 @@ Gate A (every sign-off before the step it guards): passed. Ledger tests: 8 passe
 * Cash sits in two accounts (the bank and the investment manager) and the simulation nets the transfers between
   them, so either can show below nil; together they are the company's cash.
 * The correcting entry for a planted error comes from the hidden list, standing in for the person's investigation.
-* No tax yet (section 21), and suppliers are paid in the month (section 18 adds invoices and a payment run).
+* No tax yet (section 21).
+
+## Paying money out (section 18)
+Eight fictional suppliers' contracts split the published expense formula; the Payables agent checks each invoice
+against the contract and the budget, approval limits send larger ones to a Finance manager (over £5,000) or the CFO
+(over £25,000), and the Finance agent pays what falls due each Friday, only to the bank details on file. How it works:
+[docs/finance.md](../finance.md#paying-money-out-build-plan-section-18).
+
+| Run | Invoices | Approved by the agent | Signed by a person | Payment runs | Approved and paid by the same agent | Paid to a fraudster |
+| --- | --- | --- | --- | --- | --- | --- |
+| Base (seed 1) | 500 | 209 | 279 | 68 | 0 | 0 |
+| Seed 7 | 501 | 199 | 296 | 68 | 0 | 0 |
+| Seed 42 | 504 | 209 | 280 | 68 | 0 | 0 |
+
+Planted problems (the suppliers' hidden list):
+
+| Run | Planted | Handled right | Duplicates | Over contract | No contract | Bank details (fraud) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Base (seed 1) | 24 | 24 | 12/12 | 5/5 | 3/3 | 4/4 |
+| Seed 7 | 26 | 26 | 6/6 | 10/10 | 5/5 | 5/5 |
+| Seed 42 | 30 | 30 | 15/15 | 7/7 | 2/2 | 6/6 |
+
+Yearly expenses against the formula (approved invoices against the budget), base run:
+
+| Year | Budget (formula) | Approved | Difference |
+| --- | --- | --- | --- |
+| 2027 | £388,084 | £388,084 | 0.0% |
+| 2028 | £422,424 | £422,424 | 0.0% |
+| 2029 | £456,714 | £456,714 | 0.0% |
+| 2030 | £493,718 | £485,913 | -1.6% |
+| 2031 | £521,582 | £529,387 | 1.5% |
+
+Largest yearly difference in any run: 1.6% (target: within 5%).
+Differences come from a disputed invoice whose corrected copy arrives in the next year.
+
+Claims over £250,000 signed twice (Claims manager, then a Senior claims handler), base run:
+13. A test checks the two signers are different people.

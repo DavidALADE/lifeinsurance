@@ -73,7 +73,11 @@ def gate_a(entries: list[dict[str, Any]]) -> dict[str, Any]:
               "underwriting_referral": {"case.quoted", "case.closed"}, "claim_decision": {"claim.settled"},
               "complaint_rejection": {"complaint.closed"}, "regulatory_return": {"return.filed"}, "basis_change": {"basis.changed"},
               "month_end_close": {"books.closed"}, "suspense_decision": {"suspense.refunded"},
-              "lapse_flagged_customer": {"credit.lapsed"}, "credit_control_exception": {"credit.support"}}
+              "lapse_flagged_customer": {"credit.lapsed"}, "credit_control_exception": {"credit.support"},
+              "invoice_exception": {"invoice.approved", "invoice.rejected"},
+              "invoice_over_5k": {"invoice.approved", "invoice.rejected"},
+              "invoice_over_25k": {"invoice.approved", "invoice.rejected"}, "supplier_bank_change": {"supplier.bank_change_decided"},
+              "large_claim_second_signature": {"claim.settled"}}
     # Section 14: no policy lapses for missed premiums without a credit control record the second line agreed with.
     for cid, es in by_case.items():
         for s in (e for e in es if e["event"] == "policy.status" and e["payload"]["status"] == "lapsed"

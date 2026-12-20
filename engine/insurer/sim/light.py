@@ -28,19 +28,24 @@ from ..orchestrator import Orchestrator
 from ..queue import WorkQueue
 from ..credit import CreditDesk, credit_month
 from ..books import Books
+from ..payables import PayablesDesk, payables_month, payment_runs
 from ..money import MoneyTrail, collection_run, pay_and_close, reconcile_and_explain
 from .bank import SimulatedBank
 from .payers import PayerBehaviour
 from .markets import RateScenario
 from .regulator import review_new_filings
+from .suppliers import SupplierWorld
 from .world import World
 
 
-def simulated_humans(company: Company, accepts) -> int:
-    """Sign every waiting gate as the agent proposed. Returns how many were signed."""
+PAYABLES_GATES = ("invoice_exception", "invoice_over_5k", "invoice_over_25k", "supplier_bank_change")
+
+
+def simulated_humans(company: Company, accepts, gates=None) -> int:
+    """Sign every waiting gate as the agent proposed (or only the gates named). Returns how many were signed."""
     n = 0
     o = company.orchestrator
-    for item in list(o.pending_reviews()):
+    for item in (list(o.pending_reviews()) if gates is None else []):
         gate = GATES[item["gate"]]
         name = f"Simulated {gate.signer_role}"
         uw = item.get("underwriting") or {}
@@ -53,9 +58,25 @@ def simulated_humans(company: Company, accepts) -> int:
                      actor_type="simulated_human")
         company.quote_decision(o.cases[item["case_id"]], accepts)
         n += 1
-    for r in [r for r in company.reviews.values() if r.status == "pending"]:
+    # A claim over £250,000 opens its second signature when the first is given: the second Claims person signs it in
+    # the same round (and nothing else opened by a signature moves forward a round).
+    n += _sign_company_reviews(company, gates)
+    if gates is None:
+        n += _sign_company_reviews(company, ("large_claim_second_signature",))
+    return n
+
+
+def _sign_company_reviews(company: Company, gates) -> int:
+    n = 0
+    for r in [r for r in company.reviews.values() if r.status == "pending" and (gates is None or r.gate in gates)]:
         role = GATES[r.gate].signer_role
-        company.review(r.review_id, f"Simulated {role}", role, approve=True, note="simulated",
+        approve, note = True, "simulated"
+        if r.gate == "invoice_exception":  # section 18: the Finance manager reads the agent's finding
+            approve = r.proposal.get("recommend") == "approve"
+        elif r.gate == "supplier_bank_change":  # called back on the number on file: only the real supplier confirms
+            approve = bool(company.payables.call_back(r.subject_id)) if company.payables.call_back else False
+            note = "simulated: called back on the number on file; " + ("confirmed" if approve else "the supplier knew nothing of it")
+        company.review(r.review_id, f"Simulated {role}", role, approve=approve, note=note,
                        actor_type="simulated_human")
         n += 1
     return n
@@ -82,6 +103,9 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
     company.credit = CreditDesk(behaviour=PayerBehaviour(seed=seed))
     company.queue = WorkQueue()
     company.books = Books(plant=dict(plant_posting_errors or {}), month=start[:7])
+    suppliers = SupplierWorld(seed=seed)
+    company.payables = PayablesDesk(contracts=suppliers.contract_file(), call_back=suppliers.call_back,
+                                    disputed=suppliers.disputed, world=suppliers)
     company.books.post(start, "Share capital paid in", [("1010", INITIAL_CAPITAL_GBP), ("3000", -INITIAL_CAPITAL_GBP)],
                        "company.opened", "orchestrator", "capital", "CAPITAL")
 
@@ -115,8 +139,13 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
         col = collection_run(company, payer)
         rec = reconcile_and_explain(company, col["results"])
         cc = credit_month(company, col, rec, payer)
+        payables_month(company, suppliers)
+        if humans:  # the Finance manager and CFO work through the month's approvals and call-backs
+            simulated_humans(company, world.accepts_quote, gates=PAYABLES_GATES)
+        out = payment_runs(company)
         fin = company.collect(col["paid"], claims_paid=[a for a, _ in pay], refunds=[r for _, r in pay],
-                              cleared=rec["cleared"], money=rec["money"], amounts=col["amounts"], lapses=cc["lapses"])
+                              cleared=rec["cleared"], money=rec["money"], amounts=col["amounts"], lapses=cc["lapses"],
+                              supplier_payments=out["paid_gbp"])
         acc: dict[str, Any] = {}
 
         def before_close():  # section 17: invest and value, then the ledger's month-end and its checks

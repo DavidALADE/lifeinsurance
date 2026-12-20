@@ -26,7 +26,7 @@ whether the basis is consistent with the world it prices, not with real claims e
 | Same, seed 42 | 4100 | 24 | 31.71 | 0.757 | 297% | 3 | pass | passed |
 | Deaths 25% above ONS | 4124 | 44 | 30.03 | 1.465 | 93% | 5 | pass | failed |
 | Deaths 20% below ONS | 4099 | 26 | 30.79 | 0.844 | 259% | 5 | pass | passed |
-| Gilt curves from Jan 2021 (includes the 2022 gilt shock) | 4118 | 28 | 30.44 | 0.92 | 331% | 4 | pass | passed |
+| Gilt curves from Jan 2021 (includes the 2022 gilt shock) | 4118 | 28 | 30.44 | 0.92 | 330% | 4 | pass | passed |
 
 The risk appetite is 150%; the regulator's minimum is 100%. Solvency fell BELOW 100% in at least one run.
 

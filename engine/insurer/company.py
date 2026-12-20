@@ -79,6 +79,7 @@ class Company:
     credit: Any = None  # credit control (section 14): set by the simulation, see insurer/credit.py
     queue: Any = None  # the team's work queue (section 15): set by the simulation, see insurer/queue.py
     books: Any = None  # the general ledger (section 17): set by the simulation, see insurer/books.py
+    payables: Any = None  # suppliers and the payment run (section 18): set by the simulation, see insurer/payables.py
 
     def __post_init__(self):
         self.orchestrator.today = self.start
@@ -199,7 +200,7 @@ class Company:
 
     # ---- 2. collections ------------------------------------------------------
     def collect(self, paid: dict[str, bool | None], claims_paid=(), refunds=(), cleared=(), money=None,
-                amounts=None, lapses=None) -> dict[str, Any]:
+                amounts=None, lapses=None, supplier_payments=None) -> dict[str, Any]:
         """paid: True collected, False unpaid, None nothing due (a payment holiday). lapses: decided by credit
         control (section 14); without it the old two-missed-payments rule applies (no credit control run)."""
         pols = self.in_force()
@@ -217,6 +218,7 @@ class Company:
             "new_policies": sum(1 for p in pols if p["issued_month"] == self.month_index),
             **({"arrears_cleared": sorted(cleared), "money": money} if money is not None else {}),
             **({"lapses": sorted(lapses)} if lapses is not None else {}),
+            **({"supplier_payments_gbp": supplier_payments} if supplier_payments is not None else {}),
         })
         out = res.output
         for p in pols:
@@ -303,6 +305,17 @@ class Company:
 
     _pending_payments: list = field(default_factory=list)
 
+    def _settle_or_second(self, r: Review, reviewer: str, claim_id: str, amount: float, refund: float) -> None:
+        """Section 18: a claim payment over £250,000 also needs a second Claims person, when the company runs the
+        section 18 controls (with a payables desk)."""
+        from .limits import LIMITS
+        if self.payables is not None and amount > LIMITS.claim_auto_pay_max:
+            self._open_review("large_claim_second_signature", r.subject_id, "claims",
+                              {"claim_id": claim_id, "amount_gbp": amount, "premium_refund_gbp": refund,
+                               "first_signed_by": reviewer, "claim_proposal": r.proposal})
+        else:
+            self._settle_claim(claim_id, amount, refund)
+
     def _owe(self, amount: float, refund: float, ref: str) -> None:
         """A claim or premium refund agreed: paid in the month's payment run; owed in the ledger until then."""
         self._pending_payments.append((amount, refund))
@@ -370,6 +383,8 @@ class Company:
             "policies": self.in_force(), "assets_gbp": sum(self.assets.values()), "assets": dict(self.assets),
             "curve": self.curve, "basis": self.orchestrator.basis,
             **({"other_liabilities_gbp": self.books.other_liabilities()} if self.books is not None else {}),
+            "claims_outstanding_gbp": round(sum(c.get("amount_gbp", 0.0) for c in self.claims.values()
+                                                if c["status"] == "open"), 2),
             "experience": {"actual_deaths": self.actual_deaths, "expected_deaths": self.expected_deaths}}).output
 
     def review_basis(self) -> dict[str, Any]:
@@ -476,6 +491,8 @@ class Company:
                 raise ReviewError("a deliberate or reckless finding needs a claim flagged GP_DISCUSSED_BEFORE_APPLYING")
             if not note.strip():
                 raise ReviewError("a deliberate or reckless finding needs a note giving the reasons")
+        if r.gate == "large_claim_second_signature" and reviewer == p["first_signed_by"]:
+            raise ReviewError("the second signature must come from a different person")
         r.status = "approved" if approve else "rejected"
         from .queue import review_closed
         review_closed(self, r, approve)
@@ -487,9 +504,20 @@ class Company:
                 self.claims[p["claim_id"]]["decision"] = "avoid_keep_premiums"
                 self._settle_claim(p["claim_id"], 0.0, 0.0)
             elif approve:
-                self._settle_claim(p["claim_id"], p["amount_gbp"], p["premium_refund_gbp"])
+                self._settle_or_second(r, reviewer, p["claim_id"], p["amount_gbp"], p["premium_refund_gbp"])
             else:  # the person overrules the agent in the family's favour
-                self._settle_claim(p["claim_id"], self.claims[p["claim_id"]]["sum_assured"], 0.0)
+                self._settle_or_second(r, reviewer, p["claim_id"], self.claims[p["claim_id"]]["sum_assured"], 0.0)
+        elif r.gate == "large_claim_second_signature":
+            if approve:
+                self._settle_claim(p["claim_id"], p["amount_gbp"], p["premium_refund_gbp"])
+            else:  # sent back: the Claims manager looks again
+                self._open_review("claim_decision", r.subject_id, "claims", p["claim_proposal"])
+        elif r.gate in ("invoice_exception", "invoice_over_5k", "invoice_over_25k"):
+            from .payables import decide_invoice
+            decide_invoice(self, r, reviewer, approve)
+        elif r.gate == "supplier_bank_change":
+            from .payables import decide_bank_change
+            decide_bank_change(self, r, reviewer, approve)
         elif r.gate == "complaint_rejection" and p.get("complaint_id"):
             self._close_complaint(p["complaint_id"], upheld=not approve)
         elif r.gate == "vulnerable_customer" and p.get("complaint_id") and p.get("intent") == "complaint":

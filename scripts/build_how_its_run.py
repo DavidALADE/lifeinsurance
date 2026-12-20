@@ -188,10 +188,20 @@ def cards(models: dict[str, str]) -> list[dict]:
          "sources": ["boe"],
          "assumptions": ["Premiums recognised when billed; unpaid premiums carried with a full allowance",
                          "Reserves are the Actuarial agent's, net of reinsurance; the treaty settles each month"],
-         "limits": ["Simplified accounts, not IFRS 17 or Solvency UK (section 21 adds simplified versions)", "No suppliers' invoices or tax yet (sections 18 and 21)"],
+         "limits": ["Simplified accounts, not IFRS 17 or Solvency UK (section 21 adds simplified versions)", "No tax yet (section 21)"],
          "human": "The Chief Finance Officer signs any month where the ledger disagrees with a record. Simulated and labelled.",
          "code": [REPO + "engine/insurer/books.py", REPO + "engine/insurer/money.py", REPO + "docs/finance.md"],
          "tests": [REPO + "engine/tests/test_books.py"]},
+        {"id": "payables", "name": "Paying suppliers", "version": "payables " + AGENTS["payables"].version + ", finance " + AGENTS["finance"].version,
+         "served_by": rules, "agent": "payables",
+         "purpose": "Checks every supplier invoice against its contract and the budget, approves it within the agent's limit or sends it to a person, and pays what falls due each Friday, only to the bank details on file.",
+         "inputs": ["Invoices from eight fictional suppliers", "The contract file: prices, bank details and phone numbers", "The yearly budget (the published expense formula)"],
+         "sources": [],
+         "assumptions": ["The suppliers' prices split the published expense formula", "Planted problem rates (duplicates, over-contract, no contract, bank-detail fraud) are illustrative"],
+         "limits": ["Fictional suppliers and a simulated bank", "Expenses are recognised when an invoice is approved"],
+         "human": "A Finance manager signs invoices over £5,000 and decides anything outside a contract; the CFO signs over £25,000. A Finance manager calls a supplier back on the number on file before any bank details change. A claim over £250,000 is signed by a second Claims person. All simulated and labelled.",
+         "code": [REPO + "engine/insurer/agents/payables.py", REPO + "engine/insurer/payables.py", REPO + "engine/insurer/sim/suppliers.py", REPO + "docs/finance.md"],
+         "tests": [REPO + "engine/tests/test_payables.py"]},
         {"id": "analytics", "name": "Company data and the monthly commentary", "version": models["staff"] + " writes, " + models["checker"] + " checks",
          "served_by": "Fixed rules build the figures; open-weights AI writes the commentary, with the rules' version as the fallback", "agent": "finance",
          "purpose": "Each night: one row of figures per simulated month, each with a published definition, checked against the books; then a short board commentary on the month.",
@@ -226,7 +236,7 @@ def cards(models: dict[str, str]) -> list[dict]:
 
 
 REPORT = {"pricing": "pricing", "underwriting": "underwriting", "health_reading": "live-ai", "onboarding": "operations",
-          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "finance": "finance", "credit_control": "credit-control", "analytics": "analytics", "back_office": "reserving",
+          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "finance": "finance", "payables": "finance", "credit_control": "credit-control", "analytics": "analytics", "back_office": "reserving",
           "checkers": "checkers"}
 
 

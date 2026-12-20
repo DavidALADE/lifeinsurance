@@ -67,7 +67,7 @@ def ctx(inputs, provider=None):
 # ---- the company has all thirteen agents ---------------------------------------
 
 def test_every_agent_has_owner_and_version():
-    assert len(AGENTS) == 15  # the blueprint's thirteen plus Collections (section 13) and Credit Control (14)
+    assert len(AGENTS) == 16  # the blueprint's thirteen plus Collections (13), Credit Control (14) and Payables (18)
     for name, cls in AGENTS.items():
         assert cls.name == name and cls.version and cls.owner
 

@@ -68,5 +68,15 @@ GATES = MappingProxyType({
              "FCA ICOBS 2.7 and Consumer Duty: a customer showing signs of difficulty never loses cover without a person"),
         Gate("credit_control_exception", "Credit control manager",
              "Support beyond the published rules (a holiday over 3 months, or a second within 12 months)"),
+        Gate("invoice_over_5k", "Finance manager",
+             "Approval limits: a supplier invoice over £5,000 is signed by a Finance manager"),
+        Gate("invoice_over_25k", "Chief Finance Officer",
+             "Approval limits: a supplier invoice over £25,000 is signed by the CFO"),
+        Gate("invoice_exception", "Finance manager",
+             "An invoice outside its contract or budget, or from a business with no contract, is decided by a person"),
+        Gate("supplier_bank_change", "Finance manager",
+             "Mandate fraud: a supplier's bank details change only after a call back on the number on file"),
+        Gate("large_claim_second_signature", "Senior claims handler",
+             "Four eyes: a claim over £250,000 is signed by a second Claims person, not the one who decided it"),
     ]
 })

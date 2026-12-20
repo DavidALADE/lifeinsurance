@@ -98,6 +98,63 @@ Each must stop the close. When the Chief Finance Officer (simulated) signs the f
 posted and the next month starts clean. In the simulation, the correcting entry comes from the hidden list, standing in
 for the person's investigation.
 
+## Paying money out (build plan section 18)
+
+The code is [`engine/insurer/payables.py`](../engine/insurer/payables.py), the Payables agent
+[`engine/insurer/agents/payables.py`](../engine/insurer/agents/payables.py) and the simulated suppliers
+[`engine/insurer/sim/suppliers.py`](../engine/insurer/sim/suppliers.py). The tests are
+[`engine/tests/test_payables.py`](../engine/tests/test_payables.py).
+
+**Suppliers and the budget.** Eight fictional suppliers hold contracts that split the published expense formula
+(£20,000 a month, £4 per policy a month, £150 per new policy) between them, so the formula stays the size of the
+yearly budget:
+
+| Supplier (fictional) | For | Price |
+| --- | --- | --- |
+| Fernhill Cloud Services | Hosting and software | £7,500 a month |
+| Osier House Lettings | Office rent and service charge | £6,000 a month |
+| Kestrel Professional Services | Compliance, legal and actuarial support | £6,500 a month |
+| Tamar Policy Systems | Policy administration system | £2.60 per policy a month |
+| Wyvern Print and Post | Letters printed and posted | £0.90 per policy a month |
+| Bacsline Bureau | Direct Debit bureau | £0.50 per policy a month |
+| Harbour Lane Marketing | Marketing for new policies | £120 per new policy |
+| Clearview Medical Evidence | Medical evidence and identity checks | £30 per new policy |
+
+Monthly fees are invoiced on the first working day; per-policy work at month end. Terms are 30 days.
+
+**Checking an invoice** (Payables agent, published rules, no model):
+
+1. No contract with the supplier: a Finance manager decides, with a recommendation not to pay.
+2. Already received (the same number, or the same work for the same period at the same amount): rejected as a duplicate.
+3. More than the contract allows (its rate times the quantity, beyond 1% or £1): a Finance manager decides, with a
+   recommendation to dispute it. A disputed invoice is replaced by a corrected one from the supplier.
+4. Over 105% of the category's budget so far this year: a Finance manager decides.
+5. Approval limits: within the contract and budget the agent approves up to £5,000; over £5,000 a Finance manager
+   signs; over £25,000 the Chief Finance Officer.
+
+An approved invoice is owed: the ledger posts the expense and the amount owed to suppliers (account 2400).
+
+**The weekly payment run.** Every Friday the Finance agent pays each approved invoice that falls due by the next
+Friday, only to the bank details on the contract file. The bank pays it and the cash book records it, one line per
+invoice, so the month-end bank reconciliation matches each payment. Segregation of duties: the Payables agent or a
+person approves; only the Finance agent releases payment, and it holds any line it approved itself, any line not
+approved, or any line not going to the details on file.
+
+**Changing bank details.** A request to pay a supplier somewhere new (by email, in the simulation) is never acted on
+by an agent. A Finance manager calls the supplier back on the number already on file, never one given in the
+request. Only if the real supplier confirms do the details change. This is the standard defence against mandate fraud.
+
+**Large claims.** A claim payment over £250,000 needs a second Claims person (a Senior claims handler) after the
+Claims manager, and the two must be different people. A claim waiting for a signature is reserved at the amount
+proposed, net of reinsurance, so own funds never count money that is about to be paid out.
+
+**Planted problems.** The simulated suppliers plant duplicate invoices, invoices over contract, invoices from
+businesses with no contract, and requests to change bank details (most fraudulent, a few genuine). The company never
+reads the hidden list; validation compares it with what was done, and counts any payment made to a fraudster's details.
+
+**Checks added to the month-end close.** The amount owed to suppliers in the ledger agrees with the approved, unpaid
+invoices; the month's expenses agree with the invoices approved in the month.
+
 ## Simplifications, stated
 
 * Premiums are recognised when billed. Unpaid premiums are carried as a receivable with a full allowance, because a
@@ -110,7 +167,9 @@ for the person's investigation.
   The Investment agent manages the two together, and the simulation nets the transfers between them rather than
   making them, so either can show below nil (the bank account in the early months, while premiums are small; the
   investment manager's cash later, as premiums build up at the bank). Together they are the company's cash.
-* Expenses are paid in the month they arise. Section 18 adds suppliers, invoices, approval limits and a payment run.
+* Expenses are recognised when an invoice is approved, not when the work is done. In the simulation people sign
+  within the month, so the difference is small.
+* The suppliers' planted problem rates are illustrative, not measured.
 * No tax yet: section 21 adds it.
 
 ## How to check it yourself
