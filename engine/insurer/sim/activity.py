@@ -20,6 +20,7 @@ GATE_AGENT = {
     "health_based_adverse_decision": "underwriting", "vulnerable_customer": "customer_service",
     "complaint_rejection": "customer_service", "claim_decision": "claims", "regulatory_return": "regulatory_reporting",
     "basis_change": "actuarial", "month_end_close": "finance", "suspense_decision": "finance",
+    "lapse_flagged_customer": "credit_control", "credit_control_exception": "credit_control",
 }
 MAX_TEXT = 400
 OWN_SUBJECT = {"suspense_decision"}
@@ -53,6 +54,7 @@ def agent_activity(entries: Iterable[dict[str, Any]], recent: int = 20, signed: 
             a["owner"] = owner
         return a
 
+    review_owner: dict = {}
     for e in entries:
         ev, p = e["event"], e.get("payload") or {}
         if ev == "market.update":
@@ -73,7 +75,8 @@ def agent_activity(entries: Iterable[dict[str, Any]], recent: int = 20, signed: 
             last[(e["case_id"], e["actor"])] = rec
             last[(None, e["actor"])] = rec
         elif ev == "gate.opened":
-            owner = GATE_AGENT.get(p.get("gate"))
+            owner = p.get("agent") or GATE_AGENT.get(p.get("gate"))  # the agent is named on gates since section 14
+            review_owner[p.get("review_id")] = owner
             # A gate on its own subject (an old suspense item) belongs to the agent's latest decision.
             rec = last.get((e["case_id"], owner)) or (last.get((None, owner)) if p.get("gate") in OWN_SUBJECT else None)
             if rec is not None and p.get("gate") in OWN_SUBJECT:
@@ -90,7 +93,7 @@ def agent_activity(entries: Iterable[dict[str, Any]], recent: int = 20, signed: 
             rv = reviewers.setdefault(role, Counter())
             rv["approved" if ev == "human.review" and p.get("approve") else "not_approved"] += 1
             rv["simulated" if e.get("actor_type") == "simulated_human" else "people"] += 1
-            rec = last.get((e["case_id"], GATE_AGENT.get(p.get("gate"))))
+            rec = last.get((e["case_id"], review_owner.get(p.get("review_id")) or GATE_AGENT.get(p.get("gate"))))
             for s in (rec or {}).get("sign_offs", []):
                 if s["gate"] == p.get("gate") and s["signed_by"] is None:
                     s.update(signed_by=e["actor"], approved=bool(p.get("approve")) and ev == "human.review",

@@ -91,6 +91,17 @@ MEASURES: list[dict[str, Any]] = [
     _m("unexplained_lines", "collections", "Unexplained bank lines", "count", "Bank or book entries nobody could explain.", MONEY),
     _m("books_closed", "collections", "Books closed", "flag",
        "1 when every month-end check passed (or the Chief Finance Officer signed the close), else 0.", MONEY),
+    # Back office teams: Credit control (section 14)
+    _m("arrears_cases_opened", "credit", "Arrears cases opened", "count", "Missed premiums that opened a credit control case (credit.opened).", LEDGER),
+    _m("arrears_letters", "credit", "Letters sent", "count", "Credit control letters sent (credit.letter): day 1, 7 and 21, and replies.", LEDGER),
+    _m("difficulty_flags", "credit", "Signs of difficulty spotted", "count", "Cases newly flagged as showing financial difficulty or vulnerability (credit.flag).", LEDGER),
+    _m("support_agreed", "credit", "Support agreed", "count", "Payment holidays, new Direct Debits, lower cover and spread payments agreed (credit.support).", LEDGER),
+    _m("payment_holidays", "credit", "Payment holidays agreed", "count", "Support agreed that was a payment holiday.", LEDGER),
+    _m("arrears_saved", "credit", "Cases ending with cover kept", "count",
+       "Cases closed paid up, paid on the second try, or with support agreed (credit.closed).", LEDGER),
+    _m("credit_lapses", "credit", "Lapses after the full process", "count",
+       "Policies credit control lapsed after letters, an offer of support and the second line's check (credit.lapsed).", LEDGER),
+    _m("reinstatements", "credit", "Policies restarted", "count", "Lapsed policies restarted within 6 months (credit.reinstated).", LEDGER),
 ]
 
 IDS = [m["id"] for m in MEASURES]
@@ -124,6 +135,7 @@ def monthly_dataset(company) -> list[dict[str, Any]]:
         reviews = [e for e in entries if e["event"] == "human.review"]
         impl = Counter(e["payload"].get("implementation") for e in dec)
         mm = money_months.get(month["month"], {})
+        support = [e["payload"].get("terms") or {} for e in entries if e["event"] == "credit.support"]
         reasons = Counter({REASONS.get(k, k): v for k, v in (mm.get("unpaid_by_reason") or {}).items()})
         in_force = month["in_force"]
         apps = ev["case.submitted"]
@@ -158,6 +170,11 @@ def monthly_dataset(company) -> list[dict[str, Any]]:
             "suspense_items": (mm.get("suspense") or {}).get("items"),
             "unexplained_lines": len((mm.get("reconciliation") or {}).get("unexplained", [])) if mm else None,
             "books_closed": (1 if (mm.get("close") or {}).get("status", "").startswith("closed") else 0) if mm else None,
+            "arrears_cases_opened": ev["credit.opened"], "arrears_letters": ev["credit.letter"], "difficulty_flags": ev["credit.flag"],
+            "support_agreed": len(support), "payment_holidays": sum(1 for t in support if t.get("option") == "payment_holiday"),
+            "arrears_saved": sum(1 for e in entries if e["event"] == "credit.closed"
+                                 and e["payload"].get("outcome") in ("paid_up", "arrangement", "represented")),
+            "credit_lapses": ev["credit.lapsed"], "reinstatements": ev["credit.reinstated"],
         }
         rows.append(row)
     return rows

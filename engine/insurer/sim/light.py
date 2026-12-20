@@ -1,4 +1,4 @@
-"""Run the company: all thirteen agents on synthetic customers, month by month,
+"""Run the company: every agent on synthetic customers, month by month,
 with fake money.
 
 Light run (no `rates`): fixed illustrative yields, a few months.
@@ -25,8 +25,10 @@ from ..limits import GATES
 from ..models.config import ModelConfig
 from ..agents.underwriting import simulated_referral
 from ..orchestrator import Orchestrator
+from ..credit import CreditDesk, credit_month
 from ..money import MoneyTrail, collection_run, pay_and_close, reconcile_and_explain
 from .bank import SimulatedBank
+from .payers import PayerBehaviour
 from .markets import RateScenario
 from .regulator import review_new_filings
 from .world import World
@@ -73,6 +75,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
                     payload={"basis": o.basis, "signed_by": "Chief Actuary (simulated)" if humans else None})
     world = World(seed=seed, start=start, mortality_scale=mortality_scale, applicant_mix=applicants)
     company.money = MoneyTrail(SimulatedBank(seed=seed), plant_book_error=set(plant_book_errors))
+    company.credit = CreditDesk(behaviour=PayerBehaviour(seed=seed))
 
     def payer(pid):  # what the bank's simulation knows about the payer; None for a visitor's policy
         p = company.policies[pid]
@@ -101,9 +104,11 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
         pay = company.take_payments()
         col = collection_run(company, payer)
         rec = reconcile_and_explain(company, col["results"])
+        cc = credit_month(company, col, rec, payer)
         fin = company.collect(col["paid"], claims_paid=[a for a, _ in pay], refunds=[r for _, r in pay],
-                              cleared=rec["cleared"], money=rec["money"])
+                              cleared=rec["cleared"], money=rec["money"], amounts=col["amounts"], lapses=cc["lapses"])
         pay_and_close(company, fin, col, rec)
+        company.money.months[-1]["credit"] = cc["summary"]
         inv = company.invest()
         act = company.value()
         risk = company.oversee(act)
@@ -147,7 +152,10 @@ def _desk_line(m: dict[str, Any]) -> dict[str, Any]:
     """The month's collections figures for the monthly table (the full detail is in company.money.months)."""
     return {"collected_first_time_rate": m["collected_first_time_rate"], "unpaid": m["unpaid"],
             "arrears_gbp": m["arrears"]["gbp"], "lapses": m["lapses"],
-            "unexplained": len(m["reconciliation"]["unexplained"]), "close": m["close"]["status"]}
+            "unexplained": len(m["reconciliation"]["unexplained"]), "close": m["close"]["status"],
+            "arrears_cases_opened": m.get("credit", {}).get("opened", 0),
+            "saved": sum(m.get("credit", {}).get(f"closed_{k}", 0) for k in ("paid_up", "arrangement", "represented")),
+            "payment_holidays": m.get("credit", {}).get("support_payment_holiday", 0)}
 
 
 def summary(company: Company) -> dict[str, Any]:

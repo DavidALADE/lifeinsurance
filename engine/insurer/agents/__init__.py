@@ -1,8 +1,9 @@
-"""All agents: the thirteen from the blueprint, plus Collections (build plan section 13)."""
+"""All agents: the thirteen from the blueprint, plus Collections (build plan section 13) and Credit Control (14)."""
 
 from .actuarial import ActuarialAgent
 from .claims import ClaimsAgent
 from .collections import CollectionsAgent
+from .credit_control import CreditControlAgent
 from .customer_service import CustomerServiceAgent
 from .finance import FinanceAgent
 from .internal_audit import InternalAuditAgent
@@ -18,6 +19,6 @@ from .underwriting import UnderwritingAgent
 AGENTS = {
     a.name: a
     for a in (SalesAgent, MedicalIntakeAgent, UnderwritingAgent, PricingAgent, OnboardingAgent,
-              CustomerServiceAgent, ClaimsAgent, InvestmentAgent, ActuarialAgent, FinanceAgent, CollectionsAgent,
+              CustomerServiceAgent, ClaimsAgent, InvestmentAgent, ActuarialAgent, FinanceAgent, CollectionsAgent, CreditControlAgent,
               RiskComplianceAgent, RegulatoryReportingAgent, InternalAuditAgent)
 }

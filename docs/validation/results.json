@@ -9,85 +9,85 @@
   "runs": {
    "base": {
     "months": 60,
-    "policies_written": 4108,
-    "in_force": 3562,
-    "deaths": 18,
-    "expected_on_starting_basis": 31.06,
-    "actual_to_expected": 0.58,
-    "min_solvency": 3.298,
-    "end_solvency": 5.072,
-    "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS0.7348",
+    "policies_written": 4118,
+    "in_force": 3632,
+    "deaths": 28,
+    "expected_on_starting_basis": 30.44,
+    "actual_to_expected": 0.92,
+    "min_solvency": 2.431,
+    "end_solvency": 4.506,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
     "gate_b": "passed"
    },
    "seed_7": {
     "months": 60,
-    "policies_written": 4147,
-    "in_force": 3609,
-    "deaths": 29,
-    "expected_on_starting_basis": 30.7,
-    "actual_to_expected": 0.945,
-    "min_solvency": 4.198,
-    "end_solvency": 4.307,
+    "policies_written": 4126,
+    "in_force": 3684,
+    "deaths": 16,
+    "expected_on_starting_basis": 31.98,
+    "actual_to_expected": 0.5,
+    "min_solvency": 4.622,
+    "end_solvency": 5.165,
     "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS1.0543",
+    "end_basis": "ONS-2023-25-BUY+MS0.6841",
     "gate_a": true,
     "gate_b": "passed"
    },
    "seed_42": {
     "months": 60,
-    "policies_written": 4091,
-    "in_force": 3540,
-    "deaths": 32,
-    "expected_on_starting_basis": 31.07,
-    "actual_to_expected": 1.03,
-    "min_solvency": 1.728,
-    "end_solvency": 3.785,
-    "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS1.0249",
+    "policies_written": 4100,
+    "in_force": 3632,
+    "deaths": 24,
+    "expected_on_starting_basis": 31.71,
+    "actual_to_expected": 0.757,
+    "min_solvency": 2.974,
+    "end_solvency": 3.724,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS0.8334",
     "gate_a": true,
     "gate_b": "passed"
    },
    "deaths_plus_25": {
     "months": 60,
-    "policies_written": 4107,
-    "in_force": 3504,
-    "deaths": 38,
-    "expected_on_starting_basis": 30.38,
-    "actual_to_expected": 1.251,
-    "min_solvency": 1.878,
-    "end_solvency": 2.069,
-    "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS1.2270",
+    "policies_written": 4124,
+    "in_force": 3609,
+    "deaths": 44,
+    "expected_on_starting_basis": 30.03,
+    "actual_to_expected": 1.465,
+    "min_solvency": 0.926,
+    "end_solvency": 1.867,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS1.2815",
     "gate_a": true,
-    "gate_b": "passed"
+    "gate_b": "failed"
    },
    "deaths_minus_20": {
     "months": 60,
-    "policies_written": 4134,
-    "in_force": 3601,
-    "deaths": 23,
-    "expected_on_starting_basis": 30.91,
-    "actual_to_expected": 0.744,
-    "min_solvency": 4.059,
-    "end_solvency": 4.899,
-    "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS0.7666",
+    "policies_written": 4099,
+    "in_force": 3610,
+    "deaths": 26,
+    "expected_on_starting_basis": 30.79,
+    "actual_to_expected": 0.844,
+    "min_solvency": 2.59,
+    "end_solvency": 4.772,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
     "gate_b": "passed"
    },
    "rates_2021": {
     "months": 60,
-    "policies_written": 4108,
-    "in_force": 3562,
-    "deaths": 18,
-    "expected_on_starting_basis": 31.06,
-    "actual_to_expected": 0.58,
-    "min_solvency": 3.665,
-    "end_solvency": 4.623,
-    "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS0.7348",
+    "policies_written": 4118,
+    "in_force": 3632,
+    "deaths": 28,
+    "expected_on_starting_basis": 30.44,
+    "actual_to_expected": 0.92,
+    "min_solvency": 3.312,
+    "end_solvency": 4.4,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
     "gate_b": "passed"
    }
@@ -401,93 +401,93 @@
   "vulnerable_found": 7,
   "vulnerable_missed": 0,
   "vulnerable_false_alarms": 0,
-  "complaints": 1347,
+  "complaints": 1350,
   "complaints_late": 0,
   "deadline_days": 56
  },
  "reserving": {
   "valuation": {
-   "reserves_net_gbp": 0.0,
-   "risk_margin_gbp": 315964.31,
-   "scr_gbp": 3216887.37,
-   "assets_gbp": 16873458.24,
-   "own_funds_gbp": 16557493.93,
-   "solvency_ratio": 5.147
+   "reserves_net_gbp": 16332.03,
+   "risk_margin_gbp": 439373.79,
+   "scr_gbp": 3456646.45,
+   "assets_gbp": 15877297.48,
+   "own_funds_gbp": 15421591.66,
+   "solvency_ratio": 4.461
   },
   "scr_components": {
-   "mortality": 0.0,
-   "catastrophe": 980400.0,
-   "interest_rate": 2236487.37,
-   "operational": 0.0
+   "mortality": 887410.85,
+   "catastrophe": 1010981.25,
+   "interest_rate": 2110949.78,
+   "operational": 489.96
   },
-  "reconciliation_difference_gbp": -0.0,
+  "reconciliation_difference_gbp": 0.0,
   "assets_match_ledger": true,
   "asset_weights": {
-   "gilts_short": 0.131,
-   "gilts_medium": 0.382,
-   "gilts_long": 0.487
+   "gilts_short": 0.119,
+   "gilts_medium": 0.387,
+   "gilts_long": 0.494
   },
   "liability_weights": {
-   "gilts_short": 0.133,
-   "gilts_medium": 0.384,
-   "gilts_long": 0.483
+   "gilts_short": 0.123,
+   "gilts_medium": 0.386,
+   "gilts_long": 0.491
   },
-  "asset_duration_years": 13.95,
-  "liability_duration_years": 13.9,
+  "asset_duration_years": 14.1,
+  "liability_duration_years": 14.04,
   "stress": {
    "base": {
     "months": 60,
-    "policies_written": 4108,
-    "in_force": 3562,
-    "deaths": 18,
-    "expected_on_starting_basis": 31.06,
-    "actual_to_expected": 0.58,
-    "min_solvency": 3.298,
-    "end_solvency": 5.072,
-    "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS0.7348",
+    "policies_written": 4118,
+    "in_force": 3632,
+    "deaths": 28,
+    "expected_on_starting_basis": 30.44,
+    "actual_to_expected": 0.92,
+    "min_solvency": 2.431,
+    "end_solvency": 4.506,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
     "gate_b": "passed"
    },
    "deaths_plus_25": {
     "months": 60,
-    "policies_written": 4107,
-    "in_force": 3504,
-    "deaths": 38,
-    "expected_on_starting_basis": 30.38,
-    "actual_to_expected": 1.251,
-    "min_solvency": 1.878,
-    "end_solvency": 2.069,
-    "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS1.2270",
+    "policies_written": 4124,
+    "in_force": 3609,
+    "deaths": 44,
+    "expected_on_starting_basis": 30.03,
+    "actual_to_expected": 1.465,
+    "min_solvency": 0.926,
+    "end_solvency": 1.867,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS1.2815",
     "gate_a": true,
-    "gate_b": "passed"
+    "gate_b": "failed"
    },
    "deaths_minus_20": {
     "months": 60,
-    "policies_written": 4134,
-    "in_force": 3601,
-    "deaths": 23,
-    "expected_on_starting_basis": 30.91,
-    "actual_to_expected": 0.744,
-    "min_solvency": 4.059,
-    "end_solvency": 4.899,
-    "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS0.7666",
+    "policies_written": 4099,
+    "in_force": 3610,
+    "deaths": 26,
+    "expected_on_starting_basis": 30.79,
+    "actual_to_expected": 0.844,
+    "min_solvency": 2.59,
+    "end_solvency": 4.772,
+    "basis_changes": 5,
+    "end_basis": "ONS-2023-25-BUY+MS0.9126",
     "gate_a": true,
     "gate_b": "passed"
    },
    "rates_2021": {
     "months": 60,
-    "policies_written": 4108,
-    "in_force": 3562,
-    "deaths": 18,
-    "expected_on_starting_basis": 31.06,
-    "actual_to_expected": 0.58,
-    "min_solvency": 3.665,
-    "end_solvency": 4.623,
-    "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS0.7348",
+    "policies_written": 4118,
+    "in_force": 3632,
+    "deaths": 28,
+    "expected_on_starting_basis": 30.44,
+    "actual_to_expected": 0.92,
+    "min_solvency": 3.312,
+    "end_solvency": 4.4,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.9757",
     "gate_a": true,
     "gate_b": "passed"
    }
@@ -566,8 +566,8 @@
   "clean_month_quiet": true
  },
  "live_ai": {
-  "gateway_tests": 82,
-  "gateway_tests_passed": 82,
+  "gateway_tests": 85,
+  "gateway_tests_passed": 85,
   "injection_tests": [
    [
     true,
@@ -673,7 +673,7 @@
    ],
    [
     true,
-    "missed payments: a reminder and a month's grace; two in a row and the cover lapses"
+    "section 14: a missed payment opens an arrears case with letters and 30 days' grace; cover lapses only after it"
    ],
    [
     true,
@@ -690,6 +690,18 @@
    [
     true,
     "section 13: a failed payment carries the bank's reason; a cancelled instruction stops later collections"
+   ],
+   [
+    true,
+    "section 14: a payment holiday keeps cover going; what was missed is collected over 12 months"
+   ],
+   [
+    true,
+    "section 14: a longer holiday waits for a Credit control manager; a flagged customer's lapse for the Customer care lead"
+   ],
+   [
+    true,
+    "section 14: a lapsed policy restarts within 6 months by paying what's owed"
    ]
   ],
   "parity": "4 passed"
@@ -698,23 +710,80 @@
   "runs": {
    "base": {
     "months": 60,
-    "direct_debits": 115419,
-    "collected_first_time": 0.9928,
-    "lowest_month": 0.9891,
+    "direct_debits": 116554,
+    "collected_first_time": 0.9933,
+    "lowest_month": 0.9886,
     "unpaid_by_reason": {
-     "Refer to payer": 540,
-     "Instruction cancelled": 271,
-     "Account closed": 54
+     "Refer to payer": 566,
+     "Instruction cancelled": 243,
+     "Account closed": 41
     },
-    "lapses": 244,
-    "policies_written": 4108,
-    "lapses_per_100_policy_years": 2.54,
+    "lapses": 79,
+    "policies_written": 4118,
+    "lapses_per_100_policy_years": 0.81,
     "closed_clean": 60,
     "bank_equals_books": true,
     "arrears_agree": true,
     "planted": {
-     "planted": 1058,
-     "handled_right": 1058,
+     "planted": 872,
+     "handled_right": 871,
+     "parked_safely": 1,
+     "wrong": 0,
+     "by_kind": {
+      "bank_charge": {
+       "planted": 60,
+       "handled_right": 60,
+       "parked_safely": 0
+      },
+      "arrears_no_reference": {
+       "planted": 193,
+       "handled_right": 192,
+       "parked_safely": 1
+      },
+      "duplicate_payment": {
+       "planted": 216,
+       "handled_right": 216,
+       "parked_safely": 0
+      },
+      "arrears_transfer": {
+       "planted": 158,
+       "handled_right": 158,
+       "parked_safely": 0
+      },
+      "guarantee_claim": {
+       "planted": 119,
+       "handled_right": 119,
+       "parked_safely": 0
+      },
+      "unknown_sender": {
+       "planted": 126,
+       "handled_right": 126,
+       "parked_safely": 0
+      }
+     }
+    },
+    "misses": [],
+    "suspense_refunds_signed": 123
+   },
+   "seed_7": {
+    "months": 60,
+    "direct_debits": 117027,
+    "collected_first_time": 0.9936,
+    "lowest_month": 0.9896,
+    "unpaid_by_reason": {
+     "Refer to payer": 566,
+     "Instruction cancelled": 244,
+     "Account closed": 38
+    },
+    "lapses": 71,
+    "policies_written": 4126,
+    "lapses_per_100_policy_years": 0.73,
+    "closed_clean": 60,
+    "bank_equals_books": true,
+    "arrears_agree": true,
+    "planted": {
+     "planted": 882,
+     "handled_right": 882,
      "parked_safely": 0,
      "wrong": 0,
      "by_kind": {
@@ -723,61 +792,71 @@
        "handled_right": 60,
        "parked_safely": 0
       },
-      "arrears_no_reference": {
-       "planted": 292,
-       "handled_right": 292,
+      "guarantee_claim": {
+       "planted": 122,
+       "handled_right": 122,
        "parked_safely": 0
       },
       "duplicate_payment": {
-       "planted": 206,
-       "handled_right": 206,
+       "planted": 231,
+       "handled_right": 231,
+       "parked_safely": 0
+      },
+      "arrears_no_reference": {
+       "planted": 188,
+       "handled_right": 188,
        "parked_safely": 0
       },
       "arrears_transfer": {
-       "planted": 256,
-       "handled_right": 256,
-       "parked_safely": 0
-      },
-      "guarantee_claim": {
-       "planted": 131,
-       "handled_right": 131,
+       "planted": 177,
+       "handled_right": 177,
        "parked_safely": 0
       },
       "unknown_sender": {
-       "planted": 113,
-       "handled_right": 113,
+       "planted": 104,
+       "handled_right": 104,
        "parked_safely": 0
       }
      }
     },
     "misses": [],
-    "suspense_refunds_signed": 111
+    "suspense_refunds_signed": 102
    },
-   "seed_7": {
+   "seed_42": {
     "months": 60,
-    "direct_debits": 116149,
-    "collected_first_time": 0.9937,
-    "lowest_month": 0.9872,
+    "direct_debits": 114862,
+    "collected_first_time": 0.9935,
+    "lowest_month": 0.9879,
     "unpaid_by_reason": {
-     "Refer to payer": 478,
-     "Instruction cancelled": 267,
-     "Account closed": 41
+     "Instruction cancelled": 242,
+     "Refer to payer": 516,
+     "Account closed": 50
     },
-    "lapses": 245,
-    "policies_written": 4147,
-    "lapses_per_100_policy_years": 2.53,
+    "lapses": 80,
+    "policies_written": 4100,
+    "lapses_per_100_policy_years": 0.84,
     "closed_clean": 60,
     "bank_equals_books": true,
     "arrears_agree": true,
     "planted": {
-     "planted": 979,
-     "handled_right": 978,
-     "parked_safely": 1,
+     "planted": 876,
+     "handled_right": 876,
+     "parked_safely": 0,
      "wrong": 0,
      "by_kind": {
       "bank_charge": {
        "planted": 60,
        "handled_right": 60,
+       "parked_safely": 0
+      },
+      "unknown_sender": {
+       "planted": 130,
+       "handled_right": 130,
+       "parked_safely": 0
+      },
+      "duplicate_payment": {
+       "planted": 227,
+       "handled_right": 227,
        "parked_safely": 0
       },
       "guarantee_claim": {
@@ -785,87 +864,20 @@
        "handled_right": 116,
        "parked_safely": 0
       },
-      "duplicate_payment": {
-       "planted": 244,
-       "handled_right": 244,
-       "parked_safely": 0
-      },
       "arrears_transfer": {
-       "planted": 213,
-       "handled_right": 213,
+       "planted": 172,
+       "handled_right": 172,
        "parked_safely": 0
       },
       "arrears_no_reference": {
-       "planted": 229,
-       "handled_right": 228,
-       "parked_safely": 1
-      },
-      "unknown_sender": {
-       "planted": 117,
-       "handled_right": 117,
+       "planted": 171,
+       "handled_right": 171,
        "parked_safely": 0
       }
      }
     },
     "misses": [],
-    "suspense_refunds_signed": 115
-   },
-   "seed_42": {
-    "months": 60,
-    "direct_debits": 113836,
-    "collected_first_time": 0.9933,
-    "lowest_month": 0.9889,
-    "unpaid_by_reason": {
-     "Instruction cancelled": 254,
-     "Refer to payer": 533,
-     "Account closed": 42
-    },
-    "lapses": 249,
-    "policies_written": 4091,
-    "lapses_per_100_policy_years": 2.62,
-    "closed_clean": 60,
-    "bank_equals_books": true,
-    "arrears_agree": true,
-    "planted": {
-     "planted": 1005,
-     "handled_right": 1004,
-     "parked_safely": 1,
-     "wrong": 0,
-     "by_kind": {
-      "bank_charge": {
-       "planted": 60,
-       "handled_right": 60,
-       "parked_safely": 0
-      },
-      "unknown_sender": {
-       "planted": 107,
-       "handled_right": 107,
-       "parked_safely": 0
-      },
-      "duplicate_payment": {
-       "planted": 238,
-       "handled_right": 238,
-       "parked_safely": 0
-      },
-      "guarantee_claim": {
-       "planted": 124,
-       "handled_right": 124,
-       "parked_safely": 0
-      },
-      "arrears_transfer": {
-       "planted": 232,
-       "handled_right": 232,
-       "parked_safely": 0
-      },
-      "arrears_no_reference": {
-       "planted": 244,
-       "handled_right": 243,
-       "parked_safely": 1
-      }
-     }
-    },
-    "misses": [],
-    "suspense_refunds_signed": 106
+    "suspense_refunds_signed": 119
    }
   },
   "book_errors": {
@@ -875,11 +887,470 @@
    "gate_a": true
   }
  },
+ "credit_control": {
+  "runs": {
+   "base": {
+    "cases": 807,
+    "outcomes": {
+     "arrangement": 367,
+     "paid_up": 83,
+     "cancelled": 117,
+     "lapsed": 80,
+     "represented": 153,
+     "open": 7
+    },
+    "gaps": {
+     "all": {
+      "cases": 683,
+      "saved": 603,
+      "lapsed": 80,
+      "saved_rate": 0.8829
+     },
+     "flagged": {
+      "no sign shown": {
+       "cases": 565,
+       "saved": 486,
+       "lapsed": 79,
+       "saved_rate": 0.8602
+      },
+      "showed difficulty": {
+       "cases": 118,
+       "saved": 117,
+       "lapsed": 1,
+       "saved_rate": 0.9915
+      }
+     },
+     "age_band": {
+      "10s": {
+       "cases": 3,
+       "saved": 2,
+       "lapsed": 1,
+       "saved_rate": 0.6667
+      },
+      "20s": {
+       "cases": 69,
+       "saved": 62,
+       "lapsed": 7,
+       "saved_rate": 0.8986
+      },
+      "30s": {
+       "cases": 139,
+       "saved": 121,
+       "lapsed": 18,
+       "saved_rate": 0.8705
+      },
+      "40s": {
+       "cases": 203,
+       "saved": 184,
+       "lapsed": 19,
+       "saved_rate": 0.9064
+      },
+      "50s": {
+       "cases": 177,
+       "saved": 156,
+       "lapsed": 21,
+       "saved_rate": 0.8814
+      },
+      "60s": {
+       "cases": 92,
+       "saved": 78,
+       "lapsed": 14,
+       "saved_rate": 0.8478
+      }
+     },
+     "imd_quintile": {
+      "Q1": {
+       "cases": 156,
+       "saved": 137,
+       "lapsed": 19,
+       "saved_rate": 0.8782
+      },
+      "Q2": {
+       "cases": 153,
+       "saved": 133,
+       "lapsed": 20,
+       "saved_rate": 0.8693
+      },
+      "Q3": {
+       "cases": 164,
+       "saved": 141,
+       "lapsed": 23,
+       "saved_rate": 0.8598
+      },
+      "Q4": {
+       "cases": 92,
+       "saved": 84,
+       "lapsed": 8,
+       "saved_rate": 0.913
+      },
+      "Q5": {
+       "cases": 118,
+       "saved": 108,
+       "lapsed": 10,
+       "saved_rate": 0.9153
+      }
+     },
+     "reason": {
+      "0 refer to payer": {
+       "cases": 514,
+       "saved": 466,
+       "lapsed": 48,
+       "saved_rate": 0.9066
+      },
+      "1 instruction cancelled": {
+       "cases": 112,
+       "saved": 94,
+       "lapsed": 18,
+       "saved_rate": 0.8393
+      },
+      "B account closed": {
+       "cases": 38,
+       "saved": 29,
+       "lapsed": 9,
+       "saved_rate": 0.7632
+      },
+      "no instruction": {
+       "cases": 19,
+       "saved": 14,
+       "lapsed": 5,
+       "saved_rate": 0.7368
+      }
+     }
+    },
+    "letters": 1989,
+    "support": {
+     "payment_holiday": 92,
+     "spread_arrears": 38,
+     "reduce_cover": 23,
+     "new_mandate": 133,
+     "move_date": 81
+    },
+    "flags": 118,
+    "lapses": 80,
+    "lapses_rechecked_agree": 80,
+    "lapse_without_letters": 0,
+    "reinstated": 16,
+    "reinstatement_refused": 0,
+    "signed": {
+     "credit_control_exception": 7,
+     "lapse_flagged_customer": 1
+    },
+    "gate_a": true,
+    "closes_clean": 60,
+    "months": 60
+   },
+   "seed_7": {
+    "cases": 796,
+    "outcomes": {
+     "represented": 136,
+     "arrangement": 369,
+     "cancelled": 118,
+     "lapsed": 71,
+     "paid_up": 93,
+     "ended": 1,
+     "open": 8
+    },
+    "gaps": {
+     "all": {
+      "cases": 669,
+      "saved": 598,
+      "lapsed": 71,
+      "saved_rate": 0.8939
+     },
+     "flagged": {
+      "no sign shown": {
+       "cases": 557,
+       "saved": 486,
+       "lapsed": 71,
+       "saved_rate": 0.8725
+      },
+      "showed difficulty": {
+       "cases": 112,
+       "saved": 112,
+       "lapsed": 0,
+       "saved_rate": 1.0
+      }
+     },
+     "age_band": {
+      "10s": {
+       "cases": 4,
+       "saved": 3,
+       "lapsed": 1,
+       "saved_rate": 0.75
+      },
+      "20s": {
+       "cases": 55,
+       "saved": 53,
+       "lapsed": 2,
+       "saved_rate": 0.9636
+      },
+      "30s": {
+       "cases": 111,
+       "saved": 96,
+       "lapsed": 15,
+       "saved_rate": 0.8649
+      },
+      "40s": {
+       "cases": 223,
+       "saved": 205,
+       "lapsed": 18,
+       "saved_rate": 0.9193
+      },
+      "50s": {
+       "cases": 177,
+       "saved": 155,
+       "lapsed": 22,
+       "saved_rate": 0.8757
+      },
+      "60s": {
+       "cases": 99,
+       "saved": 86,
+       "lapsed": 13,
+       "saved_rate": 0.8687
+      }
+     },
+     "imd_quintile": {
+      "Q1": {
+       "cases": 126,
+       "saved": 116,
+       "lapsed": 10,
+       "saved_rate": 0.9206
+      },
+      "Q2": {
+       "cases": 162,
+       "saved": 142,
+       "lapsed": 20,
+       "saved_rate": 0.8765
+      },
+      "Q3": {
+       "cases": 145,
+       "saved": 128,
+       "lapsed": 17,
+       "saved_rate": 0.8828
+      },
+      "Q4": {
+       "cases": 131,
+       "saved": 117,
+       "lapsed": 14,
+       "saved_rate": 0.8931
+      },
+      "Q5": {
+       "cases": 105,
+       "saved": 95,
+       "lapsed": 10,
+       "saved_rate": 0.9048
+      }
+     },
+     "reason": {
+      "0 refer to payer": {
+       "cases": 509,
+       "saved": 464,
+       "lapsed": 45,
+       "saved_rate": 0.9116
+      },
+      "1 instruction cancelled": {
+       "cases": 109,
+       "saved": 91,
+       "lapsed": 18,
+       "saved_rate": 0.8349
+      },
+      "B account closed": {
+       "cases": 36,
+       "saved": 31,
+       "lapsed": 5,
+       "saved_rate": 0.8611
+      },
+      "no instruction": {
+       "cases": 15,
+       "saved": 12,
+       "lapsed": 3,
+       "saved_rate": 0.8
+      }
+     }
+    },
+    "letters": 1983,
+    "support": {
+     "payment_holiday": 96,
+     "new_mandate": 140,
+     "move_date": 74,
+     "reduce_cover": 14,
+     "spread_arrears": 45
+    },
+    "flags": 112,
+    "lapses": 71,
+    "lapses_rechecked_agree": 71,
+    "lapse_without_letters": 0,
+    "reinstated": 15,
+    "reinstatement_refused": 1,
+    "signed": {
+     "credit_control_exception": 6
+    },
+    "gate_a": true,
+    "closes_clean": 60,
+    "months": 60
+   },
+   "seed_42": {
+    "cases": 757,
+    "outcomes": {
+     "lapsed": 81,
+     "arrangement": 331,
+     "paid_up": 89,
+     "cancelled": 111,
+     "represented": 130,
+     "open": 15
+    },
+    "gaps": {
+     "all": {
+      "cases": 631,
+      "saved": 550,
+      "lapsed": 81,
+      "saved_rate": 0.8716
+     },
+     "flagged": {
+      "no sign shown": {
+       "cases": 521,
+       "saved": 441,
+       "lapsed": 80,
+       "saved_rate": 0.8464
+      },
+      "showed difficulty": {
+       "cases": 110,
+       "saved": 109,
+       "lapsed": 1,
+       "saved_rate": 0.9909
+      }
+     },
+     "age_band": {
+      "10s": {
+       "cases": 1,
+       "saved": 1,
+       "lapsed": 0,
+       "saved_rate": 1.0
+      },
+      "20s": {
+       "cases": 50,
+       "saved": 47,
+       "lapsed": 3,
+       "saved_rate": 0.94
+      },
+      "30s": {
+       "cases": 135,
+       "saved": 115,
+       "lapsed": 20,
+       "saved_rate": 0.8519
+      },
+      "40s": {
+       "cases": 168,
+       "saved": 146,
+       "lapsed": 22,
+       "saved_rate": 0.869
+      },
+      "50s": {
+       "cases": 160,
+       "saved": 143,
+       "lapsed": 17,
+       "saved_rate": 0.8938
+      },
+      "60s": {
+       "cases": 117,
+       "saved": 98,
+       "lapsed": 19,
+       "saved_rate": 0.8376
+      }
+     },
+     "imd_quintile": {
+      "Q1": {
+       "cases": 149,
+       "saved": 130,
+       "lapsed": 19,
+       "saved_rate": 0.8725
+      },
+      "Q2": {
+       "cases": 121,
+       "saved": 105,
+       "lapsed": 16,
+       "saved_rate": 0.8678
+      },
+      "Q3": {
+       "cases": 135,
+       "saved": 119,
+       "lapsed": 16,
+       "saved_rate": 0.8815
+      },
+      "Q4": {
+       "cases": 113,
+       "saved": 97,
+       "lapsed": 16,
+       "saved_rate": 0.8584
+      },
+      "Q5": {
+       "cases": 113,
+       "saved": 99,
+       "lapsed": 14,
+       "saved_rate": 0.8761
+      }
+     },
+     "reason": {
+      "0 refer to payer": {
+       "cases": 460,
+       "saved": 418,
+       "lapsed": 42,
+       "saved_rate": 0.9087
+      },
+      "1 instruction cancelled": {
+       "cases": 113,
+       "saved": 89,
+       "lapsed": 24,
+       "saved_rate": 0.7876
+      },
+      "B account closed": {
+       "cases": 46,
+       "saved": 33,
+       "lapsed": 13,
+       "saved_rate": 0.7174
+      },
+      "no instruction": {
+       "cases": 12,
+       "saved": 10,
+       "lapsed": 2,
+       "saved_rate": 0.8333
+      }
+     }
+    },
+    "letters": 1888,
+    "support": {
+     "move_date": 66,
+     "new_mandate": 125,
+     "payment_holiday": 71,
+     "reduce_cover": 22,
+     "spread_arrears": 47
+    },
+    "flags": 110,
+    "lapses": 81,
+    "lapses_rechecked_agree": 81,
+    "lapse_without_letters": 0,
+    "reinstated": 13,
+    "reinstatement_refused": 2,
+    "signed": {
+     "credit_control_exception": 3,
+     "lapse_flagged_customer": 1
+    },
+    "gate_a": true,
+    "closes_clean": 60,
+    "months": 60
+   }
+  },
+  "scripted": "22 passed",
+  "ombudsman": {
+   "decisions": 5,
+   "at_least_as_good": 5
+  }
+ },
  "analytics": {
   "runs": {
    "base": {
     "months": 60,
-    "measures": 46,
+    "measures": 54,
     "reconciliation": [],
     "checks": 7,
     "recompute_differences": [],
@@ -889,20 +1360,20 @@
     "totals": {
      "months": 60,
      "applications": 6000,
-     "policies_issued": 4108,
-     "premiums_collected_gbp": 27769670.17,
-     "claims_paid_gbp": 6800000,
-     "first_time_collection_rate": 0.9925,
-     "complaints_opened": 1347,
-     "decisions": 32034,
-     "sign_offs": 3408,
-     "in_force_at_end": 3562,
-     "lowest_solvency_ratio": 3.298
+     "policies_issued": 4118,
+     "premiums_collected_gbp": 28555009.27,
+     "claims_paid_gbp": 9600000,
+     "first_time_collection_rate": 0.9927,
+     "complaints_opened": 1350,
+     "decisions": 33918,
+     "sign_offs": 3468,
+     "in_force_at_end": 3632,
+     "lowest_solvency_ratio": 2.431
     }
    },
    "seed_7": {
     "months": 60,
-    "measures": 46,
+    "measures": 54,
     "reconciliation": [],
     "checks": 7,
     "recompute_differences": [],
@@ -912,20 +1383,20 @@
     "totals": {
      "months": 60,
      "applications": 6000,
-     "policies_issued": 4147,
-     "premiums_collected_gbp": 26594805.8,
-     "claims_paid_gbp": 12130195.98,
-     "first_time_collection_rate": 0.9932,
-     "complaints_opened": 1276,
-     "decisions": 32066,
-     "sign_offs": 3439,
-     "in_force_at_end": 3609,
-     "lowest_solvency_ratio": 4.198
+     "policies_issued": 4126,
+     "premiums_collected_gbp": 27657909.64,
+     "claims_paid_gbp": 3950000,
+     "first_time_collection_rate": 0.9928,
+     "complaints_opened": 1296,
+     "decisions": 33813,
+     "sign_offs": 3448,
+     "in_force_at_end": 3684,
+     "lowest_solvency_ratio": 4.622
     }
    },
    "seed_42": {
     "months": 60,
-    "measures": 46,
+    "measures": 54,
     "reconciliation": [],
     "checks": 7,
     "recompute_differences": [],
@@ -935,19 +1406,19 @@
     "totals": {
      "months": 60,
      "applications": 6000,
-     "policies_issued": 4091,
-     "premiums_collected_gbp": 29621612.51,
-     "claims_paid_gbp": 12500000,
-     "first_time_collection_rate": 0.9927,
-     "complaints_opened": 1307,
-     "decisions": 32032,
-     "sign_offs": 3459,
-     "in_force_at_end": 3540,
-     "lowest_solvency_ratio": 1.728
+     "policies_issued": 4100,
+     "premiums_collected_gbp": 27361425.34,
+     "claims_paid_gbp": 8400000,
+     "first_time_collection_rate": 0.993,
+     "complaints_opened": 1308,
+     "decisions": 33742,
+     "sign_offs": 3520,
+     "in_force_at_end": 3632,
+     "lowest_solvency_ratio": 2.974
     }
    }
   },
-  "measures": 46
+  "measures": 54
  },
  "settings": {
   "years": 5,

@@ -19,6 +19,7 @@ from ..limits import LIMITS
 from .base import Agent, AgentContext
 
 MIN_GROUP = 30
+LAPSE_LETTER_DAYS = (1, 7, 21)  # build plan section 14: letters before any lapse (read from the ledger)
 GAP_RATIO = 2.0
 GAP_ABS = 0.05
 
@@ -71,11 +72,13 @@ def rule_alerts(m: dict) -> list[dict]:
 
 class RiskComplianceAgent(Agent):
     name = "risk_compliance"
-    version = "1.1.0"
+    version = "1.2.0"
     owner = "SMF4 Chief Risk Officer / SMF16 Compliance Oversight"
     model_capable = True
 
     def run(self, case, ctx: AgentContext):
+        if ctx.inputs.get("task") == "check_lapse":
+            return self._check_lapse(ctx.inputs)
         m = ctx.inputs["metrics"]
         alerts = [{**a, "source": "rules"} for a in rule_alerts(m)]
         prompt = (f"Metrics (JSON):\n{json.dumps(m, sort_keys=True)}\n\n"
@@ -88,3 +91,38 @@ class RiskComplianceAgent(Agent):
         reasons += [f"ALERT_{a['severity'].upper()}_{a['area'].upper().replace(':', '_')}" for a in alerts] \
             or ["NO_ALERTS"]
         return self.result({"month": m.get("month"), "alerts": alerts, "summary": summary}, reasons, model=model)
+
+    def _check_lapse(self, inp):
+        """Section 14: the second line confirms each lapse from the ledger, not from the Credit Control Agent's
+        own account of the case."""
+        out = check_lapse_from_ledger(inp["entries"], inp["policy_id"], inp["arrears_case"])
+        reasons = ["LAPSE_CHECK_AGREES"] if out["agrees"] else ["LAPSE_CHECK_DISAGREES"] + [
+            "PROBLEM_" + p.split(":")[0].upper().replace(" ", "_").replace("'", "") for p in out["problems"]]
+        return self.result(out, reasons)
+
+
+def check_lapse_from_ledger(entries: list[dict], policy_id: str, case_id: str) -> dict:
+    """The second line's own reading of the record: what was sent and offered on this arrears case, and whether a
+    sign of difficulty is open without the Customer care lead's signature. It reads only the ledger."""
+    mine = [e for e in entries if e["case_id"] == policy_id and e["payload"].get("arrears_case") == case_id]
+    days = {e["payload"]["day"] for e in mine if e["event"] == "credit.letter"}
+    offered = any(e["event"] == "credit.letter" and e["payload"].get("letter") in ("CC_DAY7_SUPPORT", "CC_NO_WRITE_OFF")
+                  for e in mine)
+    flags = {f for e in mine if e["event"] == "credit.flag" for f in e["payload"]["flags"]}
+    agreed = any(e["event"] == "credit.support" and e["payload"].get("granted") is True for e in mine)
+    signed = any(e["event"] == "human.review" and e["payload"].get("gate") == "lapse_flagged_customer"
+                 and e["payload"].get("approve") for e in entries if e["case_id"] == policy_id
+                 and e["payload"].get("arrears_case", case_id) == case_id)
+    problems = []
+    if not set(LAPSE_LETTER_DAYS) <= days:
+        problems.append("letters missing: " + ", ".join(f"day {d}" for d in LAPSE_LETTER_DAYS if d not in days))
+    if not offered:
+        problems.append("support not offered")
+    if agreed:
+        problems.append("support was agreed")
+    if flags and not signed:
+        problems.append("sign of difficulty open without the Customer care lead's signature")
+    return {"case": case_id, "agrees": not problems, "problems": problems, "letters": sorted(days),
+            "flags": sorted(flags)}
+
+

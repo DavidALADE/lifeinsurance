@@ -43,6 +43,10 @@ SOURCES = {
                 "url": "https://www.fca.org.uk/publication/financial-lives/financial-lives-cost-of-living-jan-2024-recontact-survey-findings.pdf"},
     "bacs_codes": {"name": "Bacs unpaid Direct Debit (ARUDD) reason codes",
                    "url": "https://www.accesspaysuite.com/blog/arudd-reason-codes/"},
+    "icobs27": {"name": "FCA Handbook ICOBS 2.7: not cancelling solely for missed premiums without considering support",
+                "url": "https://www.handbook.fca.org.uk/handbook/ICOBS/2/7.html"},
+    "fg21": {"name": "FCA FG21/1: guidance for firms on the fair treatment of vulnerable customers",
+             "url": "https://www.fca.org.uk/publications/finalised-guidance/guidance-firms-fair-treatment-vulnerable-customers"},
     "dd_guarantee": {"name": "The Direct Debit Guarantee", "url": "https://www.directdebit.co.uk/direct-debit-explained/direct-debit-guarantee/"},
     "data_readme": {"name": "Every dataset, its file hash and how to rebuild it", "url": REPO + "engine/insurer/data/README.md"},
 }
@@ -140,14 +144,28 @@ def cards(models: dict[str, str]) -> list[dict]:
          "code": [REPO + "site/js/claims.js", REPO + "engine/insurer/agents/claims.py", REPO + "gateway/src/claims.js"],
          "tests": [REPO + "gateway/test/claims.test.js", REPO + "gateway/test/ombudsman.test.js", REPO + "docs/ombudsman-test-set.md"]},
         {"id": "closure", "name": "How a policy ends", "version": site_version("closure.js"), "served_by": rules, "agent": "onboarding",
-         "purpose": "Cancellation (a full refund within 30 days), lapse after two missed payments, expiry at the end of the term.",
+         "purpose": "Cancellation (a full refund within 30 days), lapse only through credit control, expiry at the end of the term.",
          "inputs": ["Payment history", "Dates", "The customer's reason for cancelling, from a fixed list"],
          "sources": [],
-         "assumptions": ["A month's grace after the first missed payment"],
+         "assumptions": ["The policy has no cash value, so cancelling after 30 days refunds nothing"],
          "limits": ["Time can be moved forward on a policy with a labelled demonstration control"],
          "human": "None. Anyone who cancels because they can't afford it is passed to the Customer care lead.",
          "code": [REPO + "site/js/closure.js", REPO + "gateway/src/closure.js"],
          "tests": [REPO + "gateway/test/closure.test.js"]},
+        {"id": "credit_control", "name": "Credit control: missed premiums and customers who are struggling",
+         "version": "credit control " + AGENTS["credit_control"].version + ", website " + site_version("closure.js"),
+         "served_by": "Published rules; open-weights AI may add a sign of difficulty when reading a reply, never remove one", "agent": "credit_control",
+         "purpose": "A missed premium never ends a policy on its own. It opens a case: act on the bank's reason, letters on day 1, 7 and 21 of a 30-day grace period with cover carrying on, support with no fees (a payment holiday of up to 3 months, a new Direct Debit, lower cover), and a lapse only when the record is complete and the second line agrees. A lapsed policy can be restarted within 6 months.",
+         "inputs": ["The bank's unpaid report and reason code", "The customer's replies and messages", "The policy's payment history"],
+         "sources": ["icobs27", "fg21", "fca_col", "bacs_codes"],
+         "assumptions": ["How simulated customers reply (rates in docs/credit-control.md) is illustrative",
+                         "A re-presented Direct Debit is paid about a third of the time (illustrative)"],
+         "limits": ["Simulated customers and a simulated bank", "Letters only: no phone calls in the simulation",
+                    "Lower cover in the simulation halves cover and premium; a real reduction is repriced"],
+         "human": "The Customer care lead signs before any customer showing signs of difficulty loses cover. A Credit control manager decides a holiday over 3 months or a second within 12 months; the AI never refuses support. An Underwriter decides a restart after 3 months where health has changed. Simulated and labelled, or the visitor.",
+         "code": [REPO + "engine/insurer/agents/credit_control.py", REPO + "engine/insurer/credit.py", REPO + "engine/insurer/sim/payers.py",
+                  REPO + "site/js/closure.js", REPO + "docs/credit-control.md"],
+         "tests": [REPO + "engine/tests/test_credit_control.py", REPO + "gateway/test/closure.test.js", REPO + "tests/test_closure_matches_engine.py"]},
         {"id": "collections", "name": "Collections and the money trail", "version": "collections " + AGENTS["collections"].version
          + ", finance " + AGENTS["finance"].version, "served_by": rules, "agent": "collections",
          "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month.",
@@ -194,7 +212,7 @@ def cards(models: dict[str, str]) -> list[dict]:
 
 
 REPORT = {"pricing": "pricing", "underwriting": "underwriting", "health_reading": "live-ai", "onboarding": "operations",
-          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "analytics": "analytics", "back_office": "reserving",
+          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "credit_control": "credit-control", "analytics": "analytics", "back_office": "reserving",
           "checkers": "checkers"}
 
 

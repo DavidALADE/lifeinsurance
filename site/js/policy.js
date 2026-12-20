@@ -62,10 +62,75 @@
       p.appendChild(el("p", { "class": "note" }, ended + " Claim reference " + record.claim.id + "."));
     }
     p.appendChild(V.summary(record));
+    var help = arrearsBox();
+    if (help) p.appendChild(help);
     p.appendChild(paymentsBox());
     p.appendChild(el("h3", {}, "Your documents"));
     p.appendChild(V.documentsList(record));
     if (local) p.appendChild(el("p", { "class": "note" }, "This policy is saved in this browser only, because our online service couldn't be reached when you set it up. You can make changes here; messages need the online service."));
+  }
+
+  function round2(x) { return Math.round(x * 100) / 100; }
+
+  // Section 14: what's owed, the help on offer, and restarting cover after a lapse.
+  function arrearsBox() {
+    if (local) return null;
+    var a = record.arrears, box = el("div", { "class": "note", id: "arrears" });
+    var msg = function (r) {
+      if (!r) { errors($("acct-errors"), "Sorry, we couldn't do that just now. Please try again."); return; }
+      if (r.httpStatus !== 200) { errors($("acct-errors"), r.error); return; }
+      errors($("acct-errors"), "");
+      refresh();
+    };
+    if (record.status === "in_force" && CL.arrearsOpen(record)) {
+      box.appendChild(el("h3", {}, "A premium hasn't been paid"));
+      box.appendChild(el("p", {}, "You owe " + D.gbp(a.owed) + ". Your cover carries on until " + D.longDate(a.grace_ends) + ". Your letters about it are under \"Your documents\"."));
+      if (a.awaiting) { box.appendChild(el("p", {}, "A member of our customer care team is looking at your account before anything changes.")); return box; }
+      if (a.pending) { box.appendChild(el("p", {}, CL.LETTERS.CC_SUPPORT_REFERRED)); return box; }
+      box.appendChild(el("p", {}, "If money is tight, we can help. None of these has a fee:"));
+      var acts = el("div", { "class": "actions" });
+      var months = el("select", { id: "holiday-months", "aria-label": "Months" });
+      [1, 2, 3, 4, 5, 6].forEach(function (m) { months.appendChild(el("option", { value: String(m) }, m + " month" + (m > 1 ? "s" : "") + (m > 3 ? " (our team decides)" : ""))); });
+      months.value = "3";
+      var hol = el("button", { type: "button", "class": "btn small", id: "support-holiday" }, CL.SUPPORT.payment_holiday);
+      hol.addEventListener("click", function () { GW.arrears(auth, { action: "support", option: "payment_holiday", months: Number(months.value) }).then(msg); });
+      acts.appendChild(hol); acts.appendChild(document.createTextNode(" for ")); acts.appendChild(months);
+      box.appendChild(acts);
+      var more = el("p", { "class": "actions" });
+      (CL.payments(record).mandate !== "active" ? ["new_mandate", "spread_arrears"] : ["spread_arrears"]).forEach(function (o) {
+        var b = el("button", { type: "button", "class": "btn small secondary", id: "support-" + o }, CL.SUPPORT[o]);
+        b.addEventListener("click", function () { GW.arrears(auth, { action: "support", option: o }).then(msg); });
+        more.appendChild(b);
+      });
+      box.appendChild(more);
+      box.appendChild(el("p", { "class": "muted" }, "You can also lower your cover or shorten your term under \"Make a change\", with no health questions, or tell us what's happening under \"Messages\". MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries."));
+      return box;
+    }
+    if (record.status === "lapsed" && record.lapse && record.lapse.status === "lapsed") {
+      var pv = CL.reinstatePreview(record, today());
+      if (pv.error || pv.decision === "too_late") return null;
+      box.appendChild(el("h3", {}, "Restart your cover"));
+      box.appendChild(el("p", {}, "Your cover ended on " + D.longDate(record.lapse.on) + ". You can restart it on the same terms by paying " + D.gbp(pv.owed_gbp) + "."));
+      var q = null;
+      if (pv.decision === "needs_declaration") {
+        q = el("label", { "class": "cond-check" });
+        var cb = el("input", { type: "checkbox", id: "health-unchanged" });
+        q.appendChild(cb); q.appendChild(document.createTextNode(" My health hasn't changed since my cover ended: no new symptoms, diagnoses, tests or treatment."));
+        box.appendChild(q);
+      }
+      var go = el("button", { type: "button", "class": "btn small", id: "reinstate-go" }, "Pay " + D.gbp(pv.owed_gbp) + " and restart my cover");
+      go.addEventListener("click", function () {
+        GW.arrears(auth, { action: "reinstate", health_unchanged: q ? $("health-unchanged").checked : undefined }).then(msg);
+      });
+      var pa = el("p", { "class": "actions" }); pa.appendChild(go); box.appendChild(pa);
+      box.appendChild(el("p", { "class": "muted" }, "Demonstration: no money is taken."));
+      return box;
+    }
+    if (record.status === "lapsed" && record.lapse && record.lapse.status === "referred") {
+      box.appendChild(el("p", {}, "An underwriter is looking at your request to restart your cover."));
+      return box;
+    }
+    return null;
   }
 
   // Section 13: the payment history, newest first, and the next collection.
@@ -73,7 +138,15 @@
     var box = el("div", { id: "payments" });
     box.appendChild(el("h3", {}, "Your payments"));
     var pay = CL.payments(record);
-    if (record.status === "in_force") box.appendChild(el("p", {}, "Next Direct Debit: " + D.gbp(record.monthly_premium) + " on " + D.longDate(CL.nextDue(record)) + "."));
+    if (record.status === "in_force") {
+      var plan = record.instalments, hol = record.holiday && record.holiday.months_left > 0 ? record.holiday.months_left : 0;
+      var next = round2(record.monthly_premium + (plan && plan.left > 0 ? (plan.left === 1 ? plan.owed : plan.amount) : 0));
+      box.appendChild(el("p", {}, hol
+        ? "Payment holiday: nothing is collected on your next " + (hol > 1 ? hol + " payment dates" : "payment date") + ", from " + D.longDate(CL.nextDue(record)) + ". Your cover carries on."
+        : "Next Direct Debit: " + D.gbp(next) + " on " + D.longDate(CL.nextDue(record)) + "."));
+      if (plan && plan.left > 0) box.appendChild(el("p", {}, "This includes " + D.gbp(plan.left === 1 ? plan.owed : plan.amount) + " a month towards " +
+        D.gbp(plan.owed) + " you missed, over the next " + plan.left + " payment" + (plan.left > 1 ? "s" : "") + " we collect. There's no fee or interest."));
+    }
     if (!pay.history.length) { box.appendChild(el("p", { "class": "muted" }, "No premiums have been collected yet.")); return box; }
     var t = el("table", { "class": "examples", id: "payment-history" });
     t.innerHTML = "<thead><tr><th>Date</th><th>Amount</th><th>Result</th></tr></thead>";
@@ -82,7 +155,8 @@
       var tr = el("tr");
       tr.appendChild(el("td", {}, D.longDate(h.date)));
       tr.appendChild(el("td", {}, D.gbp(h.amount)));
-      tr.appendChild(el("td", {}, h.paid ? "Collected" : "Not paid: " + h.reason.toLowerCase()));
+      tr.appendChild(el("td", {}, h.holiday ? "Payment holiday" : h.reinstatement ? "Paid to restart cover" : h.paid ? (h.represented ? "Collected on the second try" : "Collected")
+        : "Not paid: " + h.reason.toLowerCase() + (h.represented ? " (second try)" : "")));
       tb.appendChild(tr);
     });
     t.appendChild(tb);
@@ -108,13 +182,22 @@
     waiting.forEach(function (item) {
       var box = el("div", { "class": "demo-box" });
       box.appendChild(el("h3", {}, "Demonstration: waiting for the " + item.role));
-      box.appendChild(el("p", {}, item.gate === "vulnerable_customer"
-        ? "A person looks at messages that suggest someone may need extra support. A labelled simulated " + item.role + " will reply within a minute, or you can play the " + item.role + " yourself."
-        : "A person signs any final response that rejects a complaint. A labelled simulated " + item.role + " will sign within a minute, agreeing with the agent, or you can play the " + item.role + " yourself."));
+      var WHY = {
+        vulnerable_customer: "A person looks at messages that suggest someone may need extra support.",
+        complaint_rejection: "A person signs any final response that rejects a complaint.",
+        lapse_flagged_customer: "This customer told us things are difficult, so a person decides before their cover ends. The agent proposes ending it, as the published rules allow.",
+        credit_control_exception: "A holiday over 3 months, or a second within 12 months, goes beyond the published rules, so a person decides. The agent proposes agreeing it.",
+        health_based_adverse_decision: "Restarting after 3 months with a change in health is a decision based on health data, so a person decides. The agent proposes a new application instead.",
+      };
+      var BUTTONS = {
+        complaint_rejection: [["Agree: don't uphold", true], ["Overrule: uphold the complaint", false]],
+        lapse_flagged_customer: [["Agree: end the cover", true], ["Overrule: keep it going another 30 days", false]],
+        credit_control_exception: [["Agree the request", true], ["Offer the 3 months the rules allow", false]],
+        health_based_adverse_decision: [["Agree: apply again", true], ["Overrule: restart the cover", false]],
+      };
+      box.appendChild(el("p", {}, (WHY[item.gate] || "") + " A labelled simulated " + item.role + " will act within a minute, agreeing with the agent, or you can play the " + item.role + " yourself."));
       var actions = el("p", { "class": "actions" });
-      [[item.gate === "vulnerable_customer" ? "Offer support" : "Agree: don't uphold", true],
-        [item.gate === "vulnerable_customer" ? "Offer support" : "Overrule: uphold the complaint", false]].forEach(function (o, i) {
-        if (item.gate === "vulnerable_customer" && i === 1) return;
+      (BUTTONS[item.gate] || [["Offer support", true]]).forEach(function (o) {
         var b = el("button", { type: "button", "class": "btn secondary" }, o[0]);
         b.addEventListener("click", function () {
           GW.reviewContact(auth, item.id, o[1]).then(function (r) { if (r && r.httpStatus === 200) show(r); });
@@ -138,8 +221,11 @@
 
   // ---- cancelling, and the demonstration control (section 7) ----------------------------------------------------------
   var lastEvents = null;
-  var EVENT_TEXT = { collected: "Premium collected", missed: "Premium not paid: letter sent", lapsed: "Second premium in a row missed: cover ended",
-    expired: "Policy reached its end date" };
+  var EVENT_TEXT = { collected: "Premium collected", missed: "Premium not paid: letters sent, cover carries on for 30 days",
+    represented: "Premium collected on the second try", holiday: "Payment holiday: nothing collected, cover carries on",
+    lapsed: "Grace period ended with premiums unpaid: cover ended", held: "Grace period extended: something was missing from the record",
+    held_for_care_lead: "Grace period ended: waiting for the Customer care lead before anything changes",
+    passed_to_claims: "Bank says the payer has died: no chasing, passed to claims", expired: "Policy reached its end date" };
 
   function eventsList() {
     var ul = el("ul", { id: "time-events" });
@@ -216,7 +302,7 @@
     var why = el("p", {}); var whyLabel = el("label", { "for": "fail-reason" }, "If a payment fails, the bank says: ");
     var whySel = el("select", { id: "fail-reason" });
     var WHY = { "0": "Not enough money in the account (refer to payer)", "1": "The Direct Debit was cancelled (instruction cancelled)",
-      B: "The account has closed (account closed)" };
+      "2": "The account holder has died (payer deceased)", B: "The account has closed (account closed)" };
     Object.keys(CL.REASON_CODES).forEach(function (k) { whySel.appendChild(el("option", { value: k }, WHY[k] || CL.REASON_CODES[k])); });
     why.appendChild(whyLabel); why.appendChild(whySel);
     demo.appendChild(why);

@@ -64,5 +64,9 @@ GATES = MappingProxyType({
              "The books close only when every check passes; anything left unexplained is signed by the CFO"),
         Gate("suspense_decision", "Finance manager",
              "Money nobody could match for 30 days: a person decides whether to refund it or keep looking"),
+        Gate("lapse_flagged_customer", "Customer care lead",
+             "FCA ICOBS 2.7 and Consumer Duty: a customer showing signs of difficulty never loses cover without a person"),
+        Gate("credit_control_exception", "Credit control manager",
+             "Support beyond the published rules (a holiday over 3 months, or a second within 12 months)"),
     ]
 })

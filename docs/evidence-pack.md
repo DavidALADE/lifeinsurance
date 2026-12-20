@@ -7,7 +7,7 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 ## 1. Pricing
 * **£30.77 a month** for a 30-year-old non-smoker, £250,000 over 25 years. Market examples: £6.50 to £15.00. Source: [pricing study](https://github.com/DavidALADE/lifeinsurance/blob/main/engine/docs/pricing-study.md), [report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/pricing.md).
 * Built only from open data: ONS life tables, FCA Financial Lives 2024, NHANES, Bank of England gilt curves.
-* Over a simulated five years: A/E deaths **0.58** on the starting basis (across three seeds 0.58 to 1.03); lowest solvency **330%** against a 150% appetite (lowest of any run: 173%).
+* Over a simulated five years: A/E deaths **0.92** on the starting basis (across three seeds 0.5 to 0.92); lowest solvency **243%** against a 150% appetite (lowest of any run: 93%).
 * Limitation: no real claims experience; the gap to market is published, not fudged.
 
 ## 2. Underwriting
@@ -24,19 +24,25 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 
 ## 4. Customer service
 * **31 of 32** scripted messages handled as expected; customers who may need extra care: 7 found, 0 missed. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/customer-service.md).
-* 0 of 1347 simulated complaints answered late.
+* 0 of 1350 simulated complaints answered late.
 
 ## 5. Back office
-* Books reconcile **to within a penny**; solvency stays above 100% in every stress run (lowest 188%). [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/reserving.md).
+* Books reconcile **to within a penny**; solvency stays above 100% in every stress run (lowest 93%). [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/reserving.md).
 * Every night the company runs one more simulated month on its synthetic book plus visitors' anonymised policies, and publishes the results. [How it works](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/back-office.md).
 
 ## 5a. Collections and the money trail
-* Five simulated years: **99.28%** of Direct Debits collected first time; the bank equals the books to the penny at every month-end. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/collections.md).
-* **1058 of 1058** problems planted by the simulated bank handled as intended (0 wrongly); **3 of 3** errors planted in the books stopped the month-end close until the CFO signed.
-* Limitation: a simulated bank; lapses still follow two missed payments until section 14 adds support first.
+* Five simulated years: **99.33%** of Direct Debits collected first time; the bank equals the books to the penny at every month-end. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/collections.md).
+* **872 of 872** problems planted by the simulated bank handled as intended (0 wrongly); **3 of 3** errors planted in the books stopped the month-end close until the CFO signed.
+* Limitation: a simulated bank, with illustrative reason-code shares and planted-problem rates.
+
+## 5a2. Credit control
+* No lapse on missed premiums alone (FCA ICOBS 2.7): three letters in a 30-day grace period, support offered, and a second-line check. Five simulated years: **807** arrears cases, **603** saved and **80** lapsed; every lapse confirmed by the second line on its own reading of the ledger (80 of 80). [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/credit-control.md).
+* Customers showing signs of difficulty cannot lapse without the Customer care lead's signature. Saved against lapsed is published by age, area deprivation, reason and whether difficulty was shown.
+* Ombudsman test set: **5 of 5** published decisions on lapsed life policies treated at least as well by Larkfield's rules.
+* Limitation: how simulated customers reply is illustrative, not measured.
 
 ## 5b. Company data
-* 46 measures a month, each with a published definition, built from the decision ledger; the dataset agrees with the books on every check in every run. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/analytics.md).
+* 54 measures a month, each with a published definition, built from the decision ledger; the dataset agrees with the books on every check in every run. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/analytics.md).
 * The AI's monthly commentary is shown only if every number in it is in the dataset and a second AI agrees: **180 of 180** planted wrong figures caught by the number rule.
 * Anyone can recompute the headline figures from the published CSV: `python scripts/recompute_analytics.py`.
 
@@ -46,7 +52,7 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 
 ## 7. Live AI
 * Open-weights models (Google Gemma for work, Alibaba Qwen for checks) on a free allowance: **£0**. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/live-ai.md).
-* Free text is treated as data; real-looking personal data is refused; caps and a kill switch hold. 82 of 82 gateway tests pass.
+* Free text is treated as data; real-looking personal data is refused; caps and a kill switch hold. 85 of 85 gateway tests pass.
 
 ## Known limitations, stated plainly
 * Everything is simulated: no real customers, claims or money.

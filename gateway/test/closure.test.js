@@ -52,18 +52,20 @@ test("the refund rule: every premium back within 30 days, none after", () => {
   assert.equal(CL.cancelPreview(r, "2027-04-01").refund_gbp, 0);
 });
 
-test("missed payments: a reminder and a month's grace; two in a row and the cover lapses", async () => {
+test("section 14: a missed payment opens an arrears case with letters and 30 days' grace; cover lapses only after it", async () => {
   const e = env({});
   const p = await policy(e);
   const auth = { policy_number: p.policy_number, passcode: p.passcode };
   const m1 = await call(e, "/api/account/demo-time", { ...auth, step: "month", miss_next: true });
-  assert.deepEqual(m1.body.events.map((x) => x.type), ["missed"]);
+  assert.deepEqual(m1.body.events.map((x) => x.type), ["missed", "represented"], "a one-off miss is paid when collected again on day 10");
   assert.equal(m1.body.record.status, "in_force");
-  assert.ok(keys(m1.body.record).includes("notice_missed_payment"));
+  assert.deepEqual(m1.body.record.arrears.letters.map((l) => l.letter), ["CC_DAY1_REFER", "CC_DAY7_SUPPORT"]);
+  assert.ok(keys(m1.body.record).includes("notice_arrears_letter"));
   const m2 = await call(e, "/api/account/demo-time", { ...auth, step: "month" });
-  assert.deepEqual(m2.body.events.map((x) => x.type), ["collected"], "paying again clears the missed payment");
+  assert.deepEqual(m2.body.events.map((x) => x.type), ["collected"]);
   const m3 = await call(e, "/api/account/demo-time", { ...auth, step: "year", stop_paying: true });
-  assert.deepEqual(m3.body.events.map((x) => x.type), ["missed", "lapsed"]);
+  assert.deepEqual(m3.body.events.map((x) => x.type), ["missed", "lapsed"], "the grace period ends before the next collection");
+  assert.deepEqual(m3.body.record.arrears.letters.map((l) => l.day), [1, 7, 21]);
   assert.equal(m3.body.record.status, "lapsed");
   assert.ok(keys(m3.body.record).includes("notice_lapsed"));
   assert.equal((await call(e, "/api/account/demo-time", { ...auth, step: "month" })).status, 400);
@@ -125,9 +127,70 @@ test("section 13: a failed payment carries the bank's reason; a cancelled instru
   const m1 = await call(e, "/api/account/demo-time", { ...auth, step: "month", miss_next: true, fail_reason: "1" });
   assert.deepEqual(m1.body.events.map((x) => [x.type, x.code]), [["missed", "1"]]);
   assert.deepEqual(m1.body.record.payments.history.map((h) => [h.paid, h.reason || null]), [[false, "Instruction cancelled"]]);
-  const letter = m1.body.record.notices.find((n) => n.type === "missed_payment");
-  assert.equal(letter.code, "1");
-  // Nothing more can be collected on a cancelled instruction, so the next month is missed too and the cover lapses.
+  assert.equal(m1.body.record.arrears.letters[0].letter, "CC_DAY1_CANCELLED");
+  // Nothing more can be collected on a cancelled instruction; with no reply, the grace period ends and cover lapses.
   const m2 = await call(e, "/api/account/demo-time", { ...auth, step: "month" });
   assert.deepEqual(m2.body.events.map((x) => x.type), ["lapsed"]);
+});
+
+test("section 14: a payment holiday keeps cover going; what was missed is collected over 12 months", async () => {
+  const e = env({});
+  const p = await policy(e);
+  const auth = { policy_number: p.policy_number, passcode: p.passcode };
+  await call(e, "/api/account/demo-time", { ...auth, step: "month", stop_paying: true });
+  const premium = (await call(e, "/api/policies/open", auth)).body.record.monthly_premium;
+  const h = await call(e, "/api/account/arrears", { ...auth, action: "support", option: "payment_holiday", months: 2 });
+  assert.equal(h.status, 200);
+  assert.equal(h.body.result.granted, true);
+  assert.equal(h.body.record.arrears.outcome, "arrangement");
+  const m = await call(e, "/api/account/demo-time", { ...auth, step: "month" });
+  const m2 = await call(e, "/api/account/demo-time", { ...auth, step: "month" });
+  const m3 = await call(e, "/api/account/demo-time", { ...auth, step: "month" });
+  assert.deepEqual([m, m2, m3].map((x) => x.body.events.map((y) => y.type)).flat(), ["holiday", "holiday", "collected"]);
+  const owed = Math.round(premium * 3 * 100) / 100;
+  assert.equal(m3.body.events[0].amount, Math.round((premium + Math.round((owed / 12) * 100) / 100) * 100) / 100);
+  assert.equal(m3.body.record.status, "in_force");
+});
+
+test("section 14: a longer holiday waits for a Credit control manager; a flagged customer's lapse for the Customer care lead", async () => {
+  const e = env({});
+  const p = await policy(e);
+  const auth = { policy_number: p.policy_number, passcode: p.passcode };
+  await call(e, "/api/account/demo-time", { ...auth, step: "month", stop_paying: true });
+  const long = await call(e, "/api/account/arrears", { ...auth, action: "support", option: "payment_holiday", months: 5 });
+  assert.equal(long.body.result.granted, "pending");
+  const w = await call(e, "/api/policies/open", auth, at(5));
+  assert.equal(w.body.waiting[0].role, "Credit control manager");
+  const signed = await call(e, "/api/policies/open", auth, at(60));
+  assert.equal(signed.body.record.holiday.months_left, 5);
+
+  const q = await policy(e);
+  const auth2 = { policy_number: q.policy_number, passcode: q.passcode };
+  await call(e, "/api/account/demo-time", { ...auth2, step: "month", stop_paying: true, fail_reason: "B" });
+  const msg = await call(e, "/api/account/message", { ...auth2, message: "I lost my job last month and I can't afford anything right now." });
+  assert.equal(msg.status, 200);
+  assert.deepEqual(msg.body.record.arrears.flags, ["financial"]);
+  const held = await call(e, "/api/account/demo-time", { ...auth2, step: "month" });
+  assert.deepEqual(held.body.events.map((x) => x.type), ["held_for_care_lead"]);
+  assert.equal(held.body.record.status, "in_force", "no lapse without the Customer care lead");
+  const open1 = await call(e, "/api/policies/open", auth2, at(5));
+  const care = open1.body.waiting.find((x) => x.gate === "lapse_flagged_customer");
+  assert.equal(care.role, "Customer care lead");
+  const kept = await call(e, "/api/account/review", { ...auth2, contact_id: care.id, agree: false }, at(6));
+  assert.equal(kept.body.record.status, "in_force");
+  assert.ok(kept.body.record.arrears.kept_open_by.startsWith("Visitor"));
+});
+
+test("section 14: a lapsed policy restarts within 6 months by paying what's owed", async () => {
+  const e = env({});
+  const p = await policy(e);
+  const auth = { policy_number: p.policy_number, passcode: p.passcode };
+  await call(e, "/api/account/demo-time", { ...auth, step: "month", stop_paying: true, fail_reason: "B" });
+  const lapsed = await call(e, "/api/account/demo-time", { ...auth, step: "month" });
+  assert.equal(lapsed.body.record.status, "lapsed");
+  const r = await call(e, "/api/account/arrears", { ...auth, action: "reinstate" });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.result.decision, "reinstate");
+  assert.equal(r.body.record.status, "in_force");
+  assert.ok(keys(r.body.record).includes("notice_reinstated"));
 });

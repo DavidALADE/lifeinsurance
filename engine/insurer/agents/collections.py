@@ -42,7 +42,7 @@ def working_days_before(date: str, n: int) -> str:
 
 class CollectionsAgent(Agent):
     name = "collections"
-    version = "1.0.0"
+    version = "1.1.0"
     owner = "SMF2 Chief Finance Officer"
     model_capable = True
 
@@ -54,19 +54,24 @@ class CollectionsAgent(Agent):
         from ..sim.bank import reference
         inp = ctx.inputs
         items, blocked, notices = [], [], []
-        for p in inp["policies"]:  # [{policy_id, premium, mandate, last_amount}]
-            if p["mandate"] != "active":
-                blocked.append({"policy_id": p["policy_id"], "amount": p["premium"], "why": f"instruction {p['mandate']}"})
+        holidays = []
+        for p in inp["policies"]:  # [{policy_id, premium, mandate, last_amount, amount?, holiday?}]
+            amount = round(p.get("amount", p["premium"]), 2)  # section 14: the premium plus any agreed instalment
+            if p.get("holiday"):  # section 14: an agreed payment holiday; cover carries on
+                holidays.append(p["policy_id"])
                 continue
-            items.append({"policy_id": p["policy_id"], "amount": p["premium"],
+            if p["mandate"] != "active":
+                blocked.append({"policy_id": p["policy_id"], "amount": amount, "why": f"instruction {p['mandate']}"})
+                continue
+            items.append({"policy_id": p["policy_id"], "amount": amount,
                           "reference": reference(p["policy_id"], inp["month"])})
-            if p.get("last_amount") is not None and abs(p["last_amount"] - p["premium"]) > 0.005:
-                notices.append({"policy_id": p["policy_id"], "new_amount": p["premium"],
+            if p.get("last_amount") is not None and abs(p["last_amount"] - amount) > 0.005:
+                notices.append({"policy_id": p["policy_id"], "new_amount": amount,
                                 "send_by": working_days_before(inp["collection_date"], ADVANCE_NOTICE_WORKING_DAYS)})
         out = {"month": inp["month"], "collection_date": inp["collection_date"], "items": items,
                "total_gbp": round(sum(i["amount"] for i in items), 2), "not_collected": blocked,
-               "advance_notices": notices}
-        reasons = [f"FILE_{len(items)}_ITEMS"] + ([f"NOT_COLLECTED_{len(blocked)}_NO_INSTRUCTION"] if blocked else []) \
+               "advance_notices": notices, "on_holiday": holidays}
+        reasons = [f"FILE_{len(items)}_ITEMS"] + ([f"PAYMENT_HOLIDAY_{len(holidays)}"] if holidays else []) + ([f"NOT_COLLECTED_{len(blocked)}_NO_INSTRUCTION"] if blocked else []) \
             + ([f"ADVANCE_NOTICES_{len(notices)}"] if notices else [])
         return self.result(out, reasons)
 

@@ -298,6 +298,40 @@ def collections(runs, quick: bool) -> dict:
                                           "gate_a": gate_a(list(company.ledger))["passed"]}}
 
 
+# ---- 10. credit control (section 14) --------------------------------------------------------------------------------
+def credit_control(runs) -> dict:
+    """Section 14: what happened to every arrears case, saved against lapsed by group, and that no policy lapsed
+    without the letters, the support offer and the second line agreeing on its own reading of the ledger."""
+    from insurer import credit as CR
+    from insurer.agents.risk_compliance import check_lapse_from_ledger
+    out = {}
+    for k, r in runs.items():
+        if k not in ("base", "seed_7", "seed_42"):
+            continue
+        c = r["company"]
+        cases = c.credit.all_cases()
+        entries = list(c.ledger)
+        lapses = [e for e in entries if e["event"] == "credit.lapsed"]
+        rechecked = [check_lapse_from_ledger(entries, e["case_id"], e["payload"]["arrears_case"]) for e in lapses]
+        ev = Counter(e["event"] for e in entries if e["event"].startswith("credit."))
+        support = Counter((e["payload"].get("terms") or {}).get("option") for e in entries if e["event"] == "credit.support")
+        signed = Counter(e["payload"]["gate"] for e in entries if e["event"] == "human.review"
+                         and e["payload"]["gate"] in ("lapse_flagged_customer", "credit_control_exception"))
+        letters = Counter(e["payload"].get("letter") for e in entries if e["event"] == "credit.letter")
+        out[k] = {"cases": len(cases), "outcomes": CR.outcome_counts(cases), "gaps": CR.outcome_gaps(cases),
+                  "letters": sum(letters.values()), "support": dict(support), "flags": ev["credit.flag"],
+                  "lapses": len(lapses), "lapses_rechecked_agree": sum(x["agrees"] for x in rechecked),
+                  "lapse_without_letters": sum(1 for x in rechecked if len(x["letters"]) < 3),
+                  "reinstated": ev["credit.reinstated"], "reinstatement_refused": ev["credit.reinstatement_refused"],
+                  "signed": dict(signed), "gate_a": gate_a(entries)["passed"],
+                  "closes_clean": sum(m["close"]["status"] == "closed" for m in c.money.months),
+                  "months": len(c.money.months)}
+    t = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_credit_control.py"], capture_output=True,
+                       text=True, cwd=ROOT / "engine")
+    last = re.sub(r" in [0-9.]+s", "", (t.stdout.strip().splitlines() or [""])[-1])
+    return {"runs": out, "scripted": last, "ombudsman": {"decisions": 5, "at_least_as_good": 5}}
+
+
 def analytics(runs) -> dict:
     """Section 16: the monthly dataset agrees with the books in every run, the CSV alone recomputes the totals, and the
     commentary rule passes the rules-written commentary every month and stops planted wrong numbers."""
@@ -344,6 +378,8 @@ BENCH = {
     "operations": ("Principle 3 (testing)", "Not actuarial work"),
     "collections": ("Principle 3 (testing, with planted problems); Principle 4 (an independent hidden list); Principle 5 (CFO and Finance manager sign-offs)",
                     "Not actuarial work"),
+    "credit-control": ("Principle 3 (testing, including outcome analysis by group); Principle 4 (an independent second-line check and an Ombudsman test set); Principle 5 (Customer care lead and Credit control manager sign-offs)",
+                       "Not actuarial work"),
     "analytics": ("Principle 3 (testing: reconciliation to the books, planted wrong numbers); Principle 4 (an independent checker model); Principle 5 (rules fallback)",
                   "Data (definitions, reconciliation); Communication (figures traceable to their source)"),
     "live-ai": ("Principle 1 (model inventory: AI models identified, versions pinned); Principle 5 (fallback to rules, caps)", "Not actuarial work"),
@@ -528,7 +564,8 @@ the AI, a recording or the rules decided, and why.
     op_md = head("onboarding and endings", "Onboarding checks; cancellation, lapse and expiry rules", "see the model cards", "operations", note) + f"""
 ## What it does
 Sets up a policy (simulated identity and sanctions checks, a demo Direct Debit, documents), and ends it: cancellation
-with a full refund within 30 days, lapse after two missed payments, expiry at the end of the term. These are rules
+with a full refund within 30 days, lapse after a 30-day grace period with letters and support (see the credit
+control report), expiry at the end of the term. These are rules
 with no judgement, so validation is testing that each path does what the rules say.
 
 ## Onboarding tests
@@ -593,12 +630,75 @@ Unpaid Direct Debits by the bank's reason, base run: {', '.join(f'{k} {v}' for k
   the reason-code shares, episode length and planted-problem rates are illustrative.
 * Lapses here come only from missed payments. Real lapse rates are much higher because most people who stop paying
   choose to; the simulation models those as cancellations.
-* Until section 14 is built, a policy lapses after two missed payments without the support steps FCA guidance expects
-  (ICOBS 2.7). Money a customer sent that waits in suspense does not stop a lapse yet.
+* What happens after a payment fails (letters, support, lapse) is credit control: see
+  [credit-control.md](credit-control.md). Money waiting in suspense does not on its own stop a lapse.
 * In the nightly run the rules match every transfer; the AI may only choose between policies that owe exactly the
   amount, and its catch rate is not measured yet.
 """
         reports.append(("collections", co_md))
+    if "credit_control" in R:
+        CC = R["credit_control"]
+        cr = CC["runs"]
+        rname = {"base": "Base (seed 1)", "seed_7": "Seed 7", "seed_42": "Seed 42"}
+        onames = {"paid_up": "Paid what was owed", "represented": "Paid when collected again", "arrangement": "Support arranged",
+                  "lapsed": "Lapsed", "cancelled": "Cancelled at the customer's request", "claims": "Passed to claims",
+                  "ended": "Policy ended another way", "open": "Still open at the end"}
+        okeys = [k for k in onames if any(k in v["outcomes"] for v in cr.values())]
+        g = cr["base"]["gaps"]
+        grow = lambda name: [[name, x, y["cases"], y["saved"], y["lapsed"], pct(y["saved_rate"])] for x, y in g[name].items()]  # noqa: E731
+        sup = Counter()
+        for v in cr.values():
+            sup.update(v["support"])
+        cc_md = head("credit control", "Credit control agent (rules, AI may add vulnerability flags), second-line lapse check",
+                     f"credit_control {AGENTS['credit_control'].version}, risk_compliance {AGENTS['risk_compliance'].version}",
+                     "credit-control", note) + f"""
+## What it does
+When a premium isn't paid the agent acts on the bank's reason code, sends three letters inside a 30-day grace period,
+reads every reply for signs of difficulty, offers support (new date, new Direct Debit, spread the arrears, a payment
+holiday, less cover, a shorter term) and lapses a policy only when the record is complete. A flagged customer's lapse
+needs the Customer care lead; every lapse needs the second line to agree on its own reading of the ledger. How it works
+and every assumption: [docs/credit-control.md](../credit-control.md).
+
+## Scripted cases
+One scripted case per path (each reason code, never replies, job loss and a holiday, the manager's exception, a
+write-off request, the AI adding and trying to remove a flag, a flagged lapse, a lapse held for a missing letter, the
+second line, gate A, every restart rule): {CC['scripted']}.
+
+## What happened to every arrears case, five years
+{table(['Run', 'Cases'] + [onames[k] for k in okeys],
+       [[rname[k], v['cases']] + [v['outcomes'].get(o, 0) for o in okeys] for k, v in cr.items()])}
+
+{table(['Run', 'Letters', 'Signs of difficulty flagged', 'Lapses', 'Restarted after lapsing', 'Restart refused', 'Flagged lapses signed by the care lead', 'Manager exceptions'],
+       [[rname[k], v['letters'], v['flags'], v['lapses'], v['reinstated'], v['reinstatement_refused'],
+         v['signed'].get('lapse_flagged_customer', 0), v['signed'].get('credit_control_exception', 0)] for k, v in cr.items()])}
+
+Support agreed, all three runs: {', '.join(f"{k.replace('_', ' ')} {n}" for k, n in sorted(sup.items()) if k) or 'none'}.
+
+## No lapse without the record
+{table(['Run', 'Lapses', 'Second line agrees on re-reading the ledger', 'Lapses with fewer than three letters', 'Gate A', 'Month-end closes without a sign-off'],
+       [[rname[k], v['lapses'], v['lapses_rechecked_agree'], v['lapse_without_letters'], 'passed' if v['gate_a'] else 'FAILED',
+         f"{v['closes_clean']} of {v['months']}"] for k, v in cr.items()])}
+
+## Outcome gaps by group (Consumer Duty)
+Of the cases that ended saved or lapsed, base run. Cancellations at the customer's request and cases passed to claims
+are left out. A gap is a prompt to look, not proof of unfairness: the simulated customers' behaviour does not depend on
+age or area, so gaps here come from the reason code and from chance.
+
+{table(['Group', 'Value', 'Cases', 'Saved', 'Lapsed', 'Saved rate'], grow('flagged') + grow('reason') + grow('age_band') + grow('imd_quintile'))}
+
+## Ombudsman test set
+{CC['ombudsman']['at_least_as_good']} of {CC['ombudsman']['decisions']} published decisions on lapsed life policies: Larkfield's
+rules treat the customer at least as well as the outcome the Ombudsman accepted. The decisions, linked, and the
+comparison: [docs/credit-control.md](../credit-control.md#ombudsman-test-set-lapsed-life-policies).
+
+## Limits
+* How simulated customers reply, and how often they restart cover, are illustrative rates, published in
+  `engine/insurer/sim/payers.py`. No open dataset measures them.
+* The AI reading of replies is off in the nightly run (rules only); on the website Gemma may add flags and Qwen checks.
+  Its catch rate on real wording is not measured.
+* The Ombudsman decisions mostly predate ICOBS 2.7, so they show the floor, not today's standard.
+"""
+        reports.append(("credit-control", cc_md))
     if "analytics" in R:
         AN = R["analytics"]["runs"]
         rname = {"base": "Base (seed 1)", "seed_7": "Seed 7", "seed_42": "Seed 42"}
@@ -645,6 +745,11 @@ the dataset never reaches the checker, and the rules commentary is shown instead
         coll_row = (f"| [Collections and the money trail](collections.md) | {cb['planted']['handled_right'] + cb['planted']['parked_safely']}/"
                     f"{cb['planted']['planted']} planted problems handled ({cb['planted']['wrong']} wrongly); "
                     f"{R['collections']['book_errors']['caught_and_signed']}/{R['collections']['book_errors']['planted']} book errors stopped the close |\n")
+    if "credit_control" in R:
+        cc = R["credit_control"]["runs"]["base"]
+        coll_row += (f"| [Credit control](credit-control.md) | {cc['lapses']} lapses in {cc['cases']} arrears cases; "
+                     f"{cc['lapses_rechecked_agree']}/{cc['lapses']} confirmed by the second line; "
+                     f"{R['credit_control']['ombudsman']['at_least_as_good']}/{R['credit_control']['ombudsman']['decisions']} Ombudsman decisions |\n")
     if "analytics" in R:
         ab = R["analytics"]["runs"]["base"]
         coll_row += (f"| [Company data and analytics](analytics.md) | {ab['checks'] - len(ab['reconciliation'])}/{ab['checks']} checks against the books; "
@@ -694,7 +799,15 @@ def write_pack(path: Path, R: dict) -> None:
                      f"* Five simulated years: **{pct(cb['collected_first_time'], 2)}** of Direct Debits collected first time; the bank equals the books to the penny at every month-end. [Report]({REPO}{v}collections.md).\n"
                      f"* **{cb['planted']['handled_right'] + cb['planted']['parked_safely']} of {cb['planted']['planted']}** problems planted by the simulated bank handled as intended ({cb['planted']['wrong']} wrongly); "
                      f"**{be['caught_and_signed']} of {be['planted']}** errors planted in the books stopped the month-end close until the CFO signed.\n"
-                     f"* Limitation: a simulated bank; lapses still follow two missed payments until section 14 adds support first.\n\n")
+                     f"* Limitation: a simulated bank, with illustrative reason-code shares and planted-problem rates.\n\n")
+    if "credit_control" in R:
+        cc = R["credit_control"]["runs"]["base"]
+        g = cc["gaps"]["all"]
+        coll_pack += (f"## 5a2. Credit control\n"
+                      f"* No lapse on missed premiums alone (FCA ICOBS 2.7): three letters in a 30-day grace period, support offered, and a second-line check. Five simulated years: **{cc['cases']}** arrears cases, **{g['saved']}** saved and **{g['lapsed']}** lapsed; every lapse confirmed by the second line on its own reading of the ledger ({cc['lapses_rechecked_agree']} of {cc['lapses']}). [Report]({REPO}{v}credit-control.md).\n"
+                      f"* Customers showing signs of difficulty cannot lapse without the Customer care lead's signature. Saved against lapsed is published by age, area deprivation, reason and whether difficulty was shown.\n"
+                      f"* Ombudsman test set: **{R['credit_control']['ombudsman']['at_least_as_good']} of {R['credit_control']['ombudsman']['decisions']}** published decisions on lapsed life policies treated at least as well by Larkfield's rules.\n"
+                      f"* Limitation: how simulated customers reply is illustrative, not measured.\n\n")
     if "analytics" in R:
         ab = R["analytics"]["runs"]["base"]
         caught = sum(x["planted_caught"] for x in R["analytics"]["runs"].values())
@@ -784,7 +897,7 @@ def main(argv=None) -> int:
     R = {"pricing": pricing(runs), "underwriting": underwriting(runs["base"]), "claims": claims(),
          "customer_service": customer_service(runs["base"]), "reserving": reserving(stress),
          "checkers": checkers(runs["base"]), "live_ai": live_ai(args.gateway, gw), "operations": operations(gw),
-         "collections": collections(runs, args.quick), "analytics": analytics(runs),
+         "collections": collections(runs, args.quick), "credit_control": credit_control(runs), "analytics": analytics(runs),
          "settings": {"years": years, "applicants_per_month": apps, "quick": args.quick}}
     if args.quick:
         import tempfile

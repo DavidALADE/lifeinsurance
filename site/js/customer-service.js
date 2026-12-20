@@ -24,7 +24,10 @@
   var COMPLAINT_WORDS = /\b(complain|complaint|unacceptable|disgusted|ombudsman|not happy|unhappy|furious)\b/;
   var CATEGORIES = ["double_charge", "price", "service_delay", "claim_handling", "other"];
   var COMPLAINT_DEADLINE_DAYS = 56; // FCA DISP 1.6: a final response within eight weeks
-  var SIGNERS = { vulnerable_customer: "Customer care lead", complaint_rejection: "Complaints handler" };
+  var SIGNERS = { vulnerable_customer: "Customer care lead", complaint_rejection: "Complaints handler",
+    // Section 14 (credit control): a flagged customer's lapse, support beyond the rules, a restart where health changed.
+    lapse_flagged_customer: "Customer care lead", credit_control_exception: "Credit control manager",
+    health_based_adverse_decision: "Underwriter" };
 
   function category(text) {
     var t = text.toLowerCase();

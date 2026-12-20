@@ -6,7 +6,8 @@ adds everything after a policy is issued. Each month:
 
     1. new business       sales, medical intake, underwriting, pricing, onboarding
     2. collections        Collections runs the Direct Debits through the simulated bank; money is matched,
-                          the bank reconciled and the books closed (section 13); two missed in a row lapse
+                          the bank reconciled and the books closed (section 13); Credit Control works every
+                          missed premium: letters, support, and a lapse only with a full record (section 14)
     3. customer contacts  Customer Service triages messages and handles complaints
     4. claims             Claims assesses deaths reported by the simulated world
     5. investment         Investment rebalances assets to the liabilities, inside the mandate
@@ -38,7 +39,8 @@ INITIAL_CAPITAL_GBP = 5_000_000.0  # fake money; well above the PRA minimum for 
 
 def NEW_MONEY_FIELDS() -> dict[str, Any]:
     """Section 13: each policy's Direct Debit instruction and what it owes."""
-    return {"mandate": "active", "arrears_gbp": 0.0, "last_amount": None, "unpaid_refs": []}
+    from .credit import MONEY_FIELDS
+    return {"mandate": "active", "arrears_gbp": 0.0, "last_amount": None, "unpaid_refs": [], **MONEY_FIELDS()}
 
 
 def add_months(d: date, n: int) -> date:
@@ -74,6 +76,7 @@ class Company:
     actual_deaths: int = 0
     expected_deaths: float = 0.0
     money: Any = None  # the money trail (section 13): set by the simulation, see insurer/money.py
+    credit: Any = None  # credit control (section 14): set by the simulation, see insurer/credit.py
 
     def __post_init__(self):
         self.orchestrator.today = self.start
@@ -101,7 +104,8 @@ class Company:
         r = Review(f"R{len(self.reviews) + 1:06d}", gate, subject_id, self.today, agent, proposal)
         self.reviews[r.review_id] = r
         self.ledger.append(case_id=subject_id, actor="orchestrator", actor_type="system", event="gate.opened",
-                           payload={"gate": gate, "signer_role": GATES[gate].signer_role, "review_id": r.review_id})
+                           payload={"gate": gate, "signer_role": GATES[gate].signer_role, "review_id": r.review_id,
+                                    "agent": agent})
         return r
 
     def pending_reviews(self) -> list[dict[str, Any]]:
@@ -190,26 +194,40 @@ class Company:
         self._set_policy_status(v["id"], self.VISITOR_STATUS.get(c["type"], "cancelled"), f"website: {c['type']}")
 
     # ---- 2. collections ------------------------------------------------------
-    def collect(self, paid: dict[str, bool], claims_paid=(), refunds=(), cleared=(), money=None) -> dict[str, Any]:
+    def collect(self, paid: dict[str, bool | None], claims_paid=(), refunds=(), cleared=(), money=None,
+                amounts=None, lapses=None) -> dict[str, Any]:
+        """paid: True collected, False unpaid, None nothing due (a payment holiday). lapses: decided by credit
+        control (section 14); without it the old two-missed-payments rule applies (no credit control run)."""
         pols = self.in_force()
         cleared = set(cleared)
+        # With the money trail, every policy in force at the collection is in `paid`; one restarted later in the
+        # month (section 14) had nothing collected this month.
+        default = True if amounts is None else None
+        amounts = amounts or {}
         res = self.orchestrator.run_agent(self.month_id, "finance", inputs={
             "month": self.month_id,
             "collections": [{"policy_id": p["policy_id"], "premium_gbp": p["monthly_premium_gbp"],
-                             "paid": paid.get(p["policy_id"], True), "missed_before": p["missed"]} for p in pols],
+                             "amount_gbp": amounts.get(p["policy_id"], p["monthly_premium_gbp"]),
+                             "paid": paid.get(p["policy_id"], default), "missed_before": p["missed"]} for p in pols],
             "claims_paid_gbp": list(claims_paid), "premium_refunds_gbp": list(refunds),
             "new_policies": sum(1 for p in pols if p["issued_month"] == self.month_index),
             **({"arrears_cleared": sorted(cleared), "money": money} if money is not None else {}),
+            **({"lapses": sorted(lapses)} if lapses is not None else {}),
         })
         out = res.output
         for p in pols:
-            if paid.get(p["policy_id"], True) or p["policy_id"] in cleared:
+            got = paid.get(p["policy_id"], default)
+            if got is None:
+                continue
+            if got or p["policy_id"] in cleared:
                 p["missed"] = 0
-                p["premiums_paid_gbp"] = round(p["premiums_paid_gbp"] + p["monthly_premium_gbp"], 2)
+                p["premiums_paid_gbp"] = round(p["premiums_paid_gbp"] + amounts.get(p["policy_id"], p["monthly_premium_gbp"]), 2)
             else:
                 p["missed"] += 1
         for pid in out["lapses"]:
-            self._set_policy_status(pid, "lapsed", "missed two Direct Debits in a row")
+            self._set_policy_status(pid, "lapsed", "grace period ended: premiums unpaid after letters and support "
+                                                   "(credit control)" if lapses is not None
+                                    else "missed two Direct Debits in a row")
         self.assets["cash"] += out["net_cash_flow_gbp"]
         return out
 
@@ -236,6 +254,9 @@ class Company:
             within = self.today <= pol["cancellation_window_ends"]
             self._set_policy_status(policy_id, "cancelled", "cancelled in the 30-day window" if within
                                     else "cancelled by the customer")
+        if out["vulnerable"] and self.credit is not None and policy_id in self.credit.cases:
+            from .credit import flag  # section 14: a sign of difficulty from any message reaches credit control
+            flag(self, policy_id, out["vulnerability_cues"], "message")
         if res.needs_human:
             self._open_review(res.needs_human, policy_id, "customer_service",
                               {**out, "complaint_id": next((c for c, v in self.complaints.items()
@@ -450,6 +471,15 @@ class Company:
                 self._close_complaint(p["complaint_id"], upheld=True)
             else:  # support plan agreed; the rejection itself still needs a Complaints handler
                 self._open_review("complaint_rejection", r.subject_id, "customer_service", p)
+        elif r.gate == "lapse_flagged_customer":
+            from .credit import sign_lapse
+            sign_lapse(self, r, reviewer, approve)
+        elif r.gate == "credit_control_exception":
+            from .credit import decide_exception
+            decide_exception(self, r, reviewer, approve)
+        elif r.gate == "health_based_adverse_decision" and p.get("reinstatement"):
+            from .credit import decide_reinstatement
+            decide_reinstatement(self, r, reviewer, approve)
         elif r.gate == "month_end_close":
             from .money import sign_close
             sign_close(self, r, reviewer, approve, note)

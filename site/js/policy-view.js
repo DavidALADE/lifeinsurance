@@ -36,9 +36,9 @@
     var dl = el("dl", { "class": "review" });
     [["Policy number", record.policy_number], ["Cover", "£" + record.sum_assured.toLocaleString("en-GB") + " level term life"],
       ["Monthly premium", D.gbp(record.monthly_premium)], ["Cover starts", D.longDate(record.start_date)],
-      ["Cover ends", D.longDate(record.end_date)], record.direct_debit.next_collection ? ["Next payment", D.longDate(record.direct_debit.next_collection)] : ["First payment", D.longDate(record.direct_debit.first_collection)],
+      ["Cover ends", D.longDate(record.end_date)], record.status && record.status !== "in_force" ? null : record.direct_debit.next_collection ? ["Next payment", D.longDate(record.direct_debit.next_collection)] : ["First payment", D.longDate(record.direct_debit.first_collection)],
       ["Cancel for a full refund until", D.longDate(record.cancellation_window_ends)], ["In trust", record.trust ? "Yes" : "No"]]
-      .forEach(function (r) { dl.appendChild(el("dt", {}, r[0])); dl.appendChild(el("dd", {}, r[1])); });
+      .filter(Boolean).forEach(function (r) { dl.appendChild(el("dt", {}, r[0])); dl.appendChild(el("dd", {}, r[1])); });
     return dl;
   }
 
