@@ -46,3 +46,12 @@ def test_gate_b_says_when_a_young_book_cant_be_judged_yet():
     breach = [{"event": "agent.decision", "actor": "actuarial", "case_id": "2027-01",
                "payload": {"output": {"solvency_ratio": 0.9}}}]
     assert gate_b(breach, min_years=3)["status"] == "failed"
+
+
+def test_a_night_publishes_the_collections_desk():
+    r = run_nightly([visitor(1)], LAUNCH, "2026-12-21", applicants_per_month=30)
+    c = r["collections"]
+    assert c["month"]["month"] == r["simulated_month"]
+    assert c["close_pack"]["status"] in ("closed", "needs_sign_off")
+    assert c["balances"]["bank_gbp"] == c["balances"]["books_gbp"]
+    assert c["planted_problems"]["wrong"] == 0

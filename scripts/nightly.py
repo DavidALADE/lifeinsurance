@@ -9,6 +9,8 @@
 3. Publish: ops/latest.json (the night's full report), ops/history/<date>.json (the same without the monthly
    table), ops/nights.json (one line per night, used to count unattended nights in a row) and ops/agents.json (what
    each agent did: counts, top reasons, its latest decisions and their sign-offs, for the How it's run page).
+   latest.json includes the Collections desk (section 13): the month's Direct Debits, unpaid items by reason,
+   arrears, the bank reconciliation, suspense and the month-end close pack.
 
 Everything written to ops/ is public. It holds no names, dates of birth, contact or bank details: the export
 never contained them.
@@ -100,7 +102,8 @@ def main(argv=None) -> int:
     nights = [n for n in load(ops / "nights.json", []) if n.get("date") != args.today]
     nights.append({"date": args.today, "night": report["night"], "simulated_month": report["simulated_month"], "ok": ok,
                    "export_ok": intake["export_ok"], "visitor_policies": report["book"]["visitor_policies"],
-                   "solvency_ratio": report["solvency_ratio"], "gate_a": g["A"]["passed"], "gate_b": g["B"]["status"]})
+                   "solvency_ratio": report["solvency_ratio"], "gate_a": g["A"]["passed"], "gate_b": g["B"]["status"],
+                   "books": ((report.get("collections") or {}).get("month") or {}).get("close", {}).get("status")})
     nights.sort(key=lambda n: n["date"])
     (ops / "nights.json").write_text(json.dumps(nights, indent=1))
     print(json.dumps(nights[-1], indent=2))

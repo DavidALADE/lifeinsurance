@@ -31,9 +31,10 @@ with no judgement, so validation is testing that each path does what the rules s
 | a death after the lapse isn't covered | pass |
 | the end of the term: the policy expires with a letter | pass |
 | cancelling because it's unaffordable goes to the Customer care lead the same day | pass |
+| section 13: a failed payment carries the bank's reason; a cancelled instruction stops later collections | pass |
 
 ## Website and engine agree
-Python parity tests (onboarding and endings): 3 passed.
+Python parity tests (onboarding and endings): 4 passed.
 
 ## Limits
 * Identity, sanctions and bank checks are simulated: only demo details are accepted.

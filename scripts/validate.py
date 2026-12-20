@@ -33,6 +33,7 @@ from insurer.agents.investment import MATURITY  # noqa: E402
 from insurer.agents.risk_compliance import rule_alerts  # noqa: E402
 from insurer.agents.underwriting import manual_rating  # noqa: E402
 from insurer.gates import gate_a  # noqa: E402
+from insurer.money import score_planted  # noqa: E402
 from insurer.ledger import Ledger, verify_entries  # noqa: E402
 from insurer.limits import LIMITS  # noqa: E402
 from insurer.sim.light import run_full, run_light  # noqa: E402
@@ -261,6 +262,42 @@ def operations(gw: dict) -> dict:
     return {"onboarding": gw.get("onboarding.test.js", []), "closure": gw.get("closure.test.js", []), "parity": last}
 
 
+# ---- 9. collections and the money trail (section 13) --------------------------------------------------------------
+def collections(runs, quick: bool) -> dict:
+    def figures(r):
+        c = r["company"]
+        mt, sc = c.money, score_planted(c)
+        months = mt.months
+        rates = [m["collected_first_time_rate"] for m in months if m["collected_first_time_rate"] is not None]
+        written = sum(1 for p in c.policies.values())
+        unpaid = Counter()
+        for m in months:
+            unpaid.update(m["unpaid_by_reason"])
+        return {"months": len(months), "direct_debits": sum(m["items"] for m in months),
+                "collected_first_time": round(statistics.mean(rates), 4) if rates else None,
+                "lowest_month": min(rates) if rates else None, "unpaid_by_reason": dict(unpaid),
+                "lapses": sum(m["lapses"] for m in months), "policies_written": written,
+                "lapses_per_100_policy_years": round(100 * sum(m["lapses"] for m in months)
+                                                     / max(1, sum(m["items"] for m in months) / 12), 2),
+                "closed_clean": sum(m["close"]["status"] == "closed" for m in months),
+                "bank_equals_books": abs(mt.bank.balance - mt.book_balance) < 0.005,
+                "arrears_agree": abs(sum(p["arrears_gbp"] for p in c.policies.values()) - mt.arrears_control) < 0.005,
+                "planted": {k: v for k, v in sc.items() if k != "misses"}, "misses": sc["misses"][:5],
+                "suspense_refunds_signed": sum(1 for e in c.ledger if e["event"] == "human.review"
+                                               and e["payload"]["gate"] == "suspense_decision")}
+    rows = {k: figures(r) for k, r in runs.items() if k in ("base", "seed_7", "seed_42")}
+    # Errors planted in the company's own books: each month must fail its close and need the CFO, then start clean.
+    months = ["2027-03", "2027-07", "2027-11"]
+    company, _ = run_light(months=12, applicants_per_month=20 if quick else 60, seed=3, ledger=Ledger(None),
+                           plant_book_errors=set(months))
+    by = {m["month"]: m for m in company.money.months}
+    caught = [f"M{m}" for m in months if by[f"M{m}"]["close"]["status"] == "closed_with_sign_off"
+              and by[f"M{m}"]["close"]["failed"] == ["bank_reconciled"]]
+    clean_after = all(m["close"]["status"] == "closed" for k, m in by.items() if k[1:] not in months)
+    return {"runs": rows, "book_errors": {"planted": len(months), "caught_and_signed": len(caught), "other_months_clean": clean_after,
+                                          "gate_a": gate_a(list(company.ledger))["passed"]}}
+
+
 # ---- writing -------------------------------------------------------------------------------------------------------
 BENCH = {
     "pricing": ("Principle 3 (development, implementation and use: testing against outcomes, sensitivity); Principle 4 (validation)",
@@ -272,6 +309,8 @@ BENCH = {
     "reserving": ("Principle 3 (stress and sensitivity testing); Principle 4", "Data; Assumptions; Models (reconciliation, stress testing)"),
     "checkers": ("Principle 4 (independent validation); Principle 5 (mitigants)", "Models (controls over model use)"),
     "operations": ("Principle 3 (testing)", "Not actuarial work"),
+    "collections": ("Principle 3 (testing, with planted problems); Principle 4 (an independent hidden list); Principle 5 (CFO and Finance manager sign-offs)",
+                    "Not actuarial work"),
     "live-ai": ("Principle 1 (model inventory: AI models identified, versions pinned); Principle 5 (fallback to rules, caps)", "Not actuarial work"),
 }
 
@@ -435,7 +474,7 @@ Each error is planted into a copy of a real run's records, or into a month's fig
     ai_md = head("live AI", "Open-weights models on Cloudflare Workers AI", "see the model cards", "live-ai", note) + f"""
 ## Cost
 £0. The free plan refuses calls beyond the daily allowance rather than billing them; the rules then decide.
-{('On ' + str(us.get('day')) + ' (UTC), when this report was generated: ' + str(round(us.get('neurons_estimated', 0))) + ' of a ' + str(us.get('neuron_cap')) + '-unit daily cap used; decisions served: ' + ', '.join(f"{v} by {k}" for k, v in (us.get('decisions') or {}).items()) + '. Cost per decision: £0.') if us and 'error' not in us else ('Live usage could not be read: ' + us['error'] if us else 'Live usage: not read (no gateway given).')}
+{('On ' + str(us.get('day')) + ' (UTC), when this report was generated: ' + str(round(us.get('neurons_estimated', 0))) + ' of a ' + str(us.get('neuron_cap')) + '-unit daily cap used; decisions served: ' + (', '.join(f"{v} by {k}" for k, v in (us.get('decisions') or {}).items()) or 'none yet that day') + '. Cost per decision: £0.') if us and 'error' not in us else ('Live usage could not be read: ' + us['error'] if us else 'Live usage: not read (no gateway given).')}
 
 ## Tests
 {L['gateway_tests_passed']} of {L['gateway_tests']} gateway tests pass. Those on prompt injection and real-looking data:
@@ -469,11 +508,73 @@ Python parity tests (onboarding and endings): {O['parity']}.
 ## Limits
 * Identity, sanctions and bank checks are simulated: only demo details are accepted.
 """
-    for name, md in [("operations", op_md), ("pricing", pricing_md), ("underwriting", uw_md), ("claims", cl_md), ("customer-service", cs_md),
+    reports = []
+    if "collections" in R:
+        CO = R["collections"]
+        cr = CO["runs"]
+        rname = {"base": "Base (seed 1)", "seed_7": "Seed 7", "seed_42": "Seed 42"}
+        kinds = {"arrears_no_reference": "Arrears paid by transfer, no reference", "arrears_transfer": "Arrears paid by transfer",
+                 "duplicate_payment": "Customer paid twice", "guarantee_claim": "Direct Debit Guarantee claim",
+                 "bank_charge": "Bank charges", "unknown_sender": "Money from someone who isn't a customer"}
+        b0 = cr["base"]["planted"]["by_kind"]
+        be = CO["book_errors"]
+        co_md = head("collections and the money trail", "Collections agent, Finance reconciliation and month-end close, simulated bank",
+                     f"collections {AGENTS['collections'].version}, finance {AGENTS['finance'].version}", "collections", note) + f"""
+## What it does
+Each simulated month the company collects every premium by Direct Debit through a simulated bank, posts the bank's
+unpaid items (with their Bacs reason codes) to arrears, matches money that arrives by bank transfer, reconciles the bank
+statement to the cash book line by line, and closes the month against a fixed checklist. How it works and every
+assumption: [docs/collections.md](../collections.md).
+
+## Planted problems
+The simulated bank plants the problems a real collections team meets and keeps a hidden list the company never reads.
+Validation compares the list with what the company did.
+
+{table(['Run', 'Months', 'Planted', 'Handled right', 'Held safely in suspense', 'Handled wrongly'],
+       [[rname[k], v['months'], v['planted']['planted'], v['planted']['handled_right'], v['planted']['parked_safely'], v['planted']['wrong']] for k, v in cr.items()])}
+
+By kind, base run:
+
+{table(['Problem', 'Planted', 'Handled right'], [[kinds.get(k, k), x['planted'], x['handled_right'] + x['parked_safely']] for k, x in sorted(b0.items())])}
+
+"Held safely in suspense" means two policies owed exactly the amount of a transfer with no reference, so the rules
+could not tell which, and the money waited in suspense until a Finance manager decided. That is the intended handling.
+
+## Errors in the company's own books
+A premium posted twice in the cash book was planted in {be['planted']} months of a one-year run. In
+**{be['caught_and_signed']} of {be['planted']}** the bank reconciliation failed, the close stopped and the Chief Finance
+Officer (simulated) signed it with the error listed; the entry was then reversed. Every other month closed on its own:
+{'yes' if be['other_months_clean'] else 'NO'}. Gate A (every sign-off before the step it guards): {'passed' if be['gate_a'] else 'FAILED'}.
+
+## Collections over five years
+{table(['Run', 'Direct Debits', 'Collected first time', 'Worst month', 'Lapses', 'Lapses per 100 policy-years', 'Months closed without a sign-off', 'Bank equals books'],
+       [[rname[k], v['direct_debits'], pct(v['collected_first_time'], 2), pct(v['lowest_month'], 1), v['lapses'], v['lapses_per_100_policy_years'],
+         f"{v['closed_clean']} of {v['months']}", 'yes' if v['bank_equals_books'] else 'NO'] for k, v in cr.items()])}
+
+Unpaid Direct Debits by the bank's reason, base run: {', '.join(f'{k} {v}' for k, v in sorted(cr['base']['unpaid_by_reason'].items()))}.
+
+## Limits
+* The bank is simulated. Who misses payments is calibrated to the FCA Financial Lives survey with stated assumptions;
+  the reason-code shares, episode length and planted-problem rates are illustrative.
+* Lapses here come only from missed payments. Real lapse rates are much higher because most people who stop paying
+  choose to; the simulation models those as cancellations.
+* Until section 14 is built, a policy lapses after two missed payments without the support steps FCA guidance expects
+  (ICOBS 2.7). Money a customer sent that waits in suspense does not stop a lapse yet.
+* In the nightly run the rules match every transfer; the AI may only choose between policies that owe exactly the
+  amount, and its catch rate is not measured yet.
+"""
+        reports.append(("collections", co_md))
+    for name, md in reports + [("operations", op_md), ("pricing", pricing_md), ("underwriting", uw_md), ("claims", cl_md), ("customer-service", cs_md),
                      ("reserving", rs_md), ("checkers", ck_md), ("live-ai", ai_md)]:
         (out / f"{name}.md").write_text(md)
     clean = {k: v for k, v in R.items()}
     (out / "results.json").write_text(json.dumps(clean, indent=1, default=str) + "\n")
+    coll_row = ""
+    if "collections" in R:
+        cb = R["collections"]["runs"]["base"]
+        coll_row = (f"| [Collections and the money trail](collections.md) | {cb['planted']['handled_right'] + cb['planted']['parked_safely']}/"
+                    f"{cb['planted']['planted']} planted problems handled ({cb['planted']['wrong']} wrongly); "
+                    f"{R['collections']['book_errors']['caught_and_signed']}/{R['collections']['book_errors']['planted']} book errors stopped the close |\n")
     index = f"""# Validation reports
 
 One report per model, regenerated by `python scripts/validate.py` (about 15 minutes; fixed seeds).
@@ -486,7 +587,7 @@ One report per model, regenerated by `python scripts/validate.py` (about 15 minu
 | [Customer service](customer-service.md) | {S['agree']}/{S['scripted']} scripted; vulnerable {S['vulnerable_found']} found, {S['vulnerable_missed']} missed; {S['complaints_late']} late complaints |
 | [Reserving, solvency, investment](reserving.md) | Reconciles {'to within a penny' if abs(V['reconciliation_difference_gbp']) <= 0.02 else 'NOT'}; lowest solvency under stress {pct(min(v['min_solvency'] for v in st.values()))} |
 | [Checking agents](checkers.md) | {K['caught']}/{K['planted']} planted errors caught |
-| [Onboarding and endings](operations.md) | {sum(ok for ok, _ in R['operations']['onboarding'] + R['operations']['closure'])}/{len(R['operations']['onboarding'] + R['operations']['closure'])} tests pass |
+{coll_row}| [Onboarding and endings](operations.md) | {sum(ok for ok, _ in R['operations']['onboarding'] + R['operations']['closure'])}/{len(R['operations']['onboarding'] + R['operations']['closure'])} tests pass |
 | [Live AI](live-ai.md) | £0; {L['gateway_tests_passed']}/{L['gateway_tests']} gateway tests pass |
 
 ## Benchmarks
@@ -512,6 +613,14 @@ def write_pack(path: Path, R: dict) -> None:
     P, U, C, S, V, K, L = (R[k] for k in ("pricing", "underwriting", "claims", "customer_service", "reserving", "checkers", "live_ai"))
     b = P["runs"]["base"]
     v = "docs/validation/"
+    coll_pack = ""
+    if "collections" in R:
+        cb, be = R["collections"]["runs"]["base"], R["collections"]["book_errors"]
+        coll_pack = (f"## 5a. Collections and the money trail\n"
+                     f"* Five simulated years: **{pct(cb['collected_first_time'], 2)}** of Direct Debits collected first time; the bank equals the books to the penny at every month-end. [Report]({REPO}{v}collections.md).\n"
+                     f"* **{cb['planted']['handled_right'] + cb['planted']['parked_safely']} of {cb['planted']['planted']}** problems planted by the simulated bank handled as intended ({cb['planted']['wrong']} wrongly); "
+                     f"**{be['caught_and_signed']} of {be['planted']}** errors planted in the books stopped the month-end close until the CFO signed.\n"
+                     f"* Limitation: a simulated bank; lapses still follow two missed payments until section 14 adds support first.\n\n")
     md = f"""# Evidence pack: an AI-run life insurer
 
 Larkfield Life is a fictional UK life insurer run by AI agents, with people in the loop only where we chose to keep
@@ -544,7 +653,7 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 * Books reconcile {'**to within a penny**' if abs(V['reconciliation_difference_gbp']) <= 0.02 else '**NOT**'}; solvency stays above 100% in every stress run (lowest {pct(min(x['min_solvency'] for x in V['stress'].values()))}). [Report]({REPO}{v}reserving.md).
 * Every night the company runs one more simulated month on its synthetic book plus visitors' anonymised policies, and publishes the results. [How it works]({REPO}docs/back-office.md).
 
-## 6. Controls
+{coll_pack}## 6. Controls
 * **{K['caught']} of {K['planted']}** planted errors caught by the automatic checks, second line and internal audit; no false alarm on a clean month. [Report]({REPO}{v}checkers.md).
 * Every decision is in a hash-chained ledger; anyone can replay it.
 
@@ -593,6 +702,7 @@ def main(argv=None) -> int:
     R = {"pricing": pricing(runs), "underwriting": underwriting(runs["base"]), "claims": claims(),
          "customer_service": customer_service(runs["base"]), "reserving": reserving(stress),
          "checkers": checkers(runs["base"]), "live_ai": live_ai(args.gateway, gw), "operations": operations(gw),
+         "collections": collections(runs, args.quick),
          "settings": {"years": years, "applicants_per_month": apps, "quick": args.quick}}
     if args.quick:
         import tempfile

@@ -60,5 +60,9 @@ GATES = MappingProxyType({
              "Rating basis changes are owned by the Chief Actuary and signed before use"),
         Gate("regulatory_return", "Chief Finance Officer",
              "Senior Managers attest to every regulatory return before submission"),
+        Gate("month_end_close", "Chief Finance Officer",
+             "The books close only when every check passes; anything left unexplained is signed by the CFO"),
+        Gate("suspense_decision", "Finance manager",
+             "Money nobody could match for 30 days: a person decides whether to refund it or keep looking"),
     ]
 })

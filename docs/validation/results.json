@@ -9,85 +9,85 @@
   "runs": {
    "base": {
     "months": 60,
-    "policies_written": 4152,
-    "in_force": 3812,
-    "deaths": 27,
-    "expected_on_starting_basis": 32.05,
-    "actual_to_expected": 0.842,
-    "min_solvency": 2.631,
-    "end_solvency": 4.221,
-    "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "policies_written": 4108,
+    "in_force": 3562,
+    "deaths": 18,
+    "expected_on_starting_basis": 31.06,
+    "actual_to_expected": 0.58,
+    "min_solvency": 3.298,
+    "end_solvency": 5.072,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS0.7348",
     "gate_a": true,
     "gate_b": "passed"
    },
    "seed_7": {
     "months": 60,
-    "policies_written": 4055,
-    "in_force": 3734,
-    "deaths": 24,
-    "expected_on_starting_basis": 32.72,
-    "actual_to_expected": 0.734,
-    "min_solvency": 4.173,
-    "end_solvency": 4.296,
+    "policies_written": 4147,
+    "in_force": 3609,
+    "deaths": 29,
+    "expected_on_starting_basis": 30.7,
+    "actual_to_expected": 0.945,
+    "min_solvency": 4.198,
+    "end_solvency": 4.307,
     "basis_changes": 3,
-    "end_basis": "ONS-2023-25-BUY+MS0.8706",
+    "end_basis": "ONS-2023-25-BUY+MS1.0543",
     "gate_a": true,
     "gate_b": "passed"
    },
    "seed_42": {
     "months": 60,
-    "policies_written": 4150,
-    "in_force": 3809,
-    "deaths": 36,
-    "expected_on_starting_basis": 31.76,
-    "actual_to_expected": 1.133,
-    "min_solvency": 1.148,
-    "end_solvency": 2.565,
+    "policies_written": 4091,
+    "in_force": 3540,
+    "deaths": 32,
+    "expected_on_starting_basis": 31.07,
+    "actual_to_expected": 1.03,
+    "min_solvency": 1.728,
+    "end_solvency": 3.785,
     "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS1.1783",
+    "end_basis": "ONS-2023-25-BUY+MS1.0249",
     "gate_a": true,
     "gate_b": "passed"
    },
    "deaths_plus_25": {
     "months": 60,
-    "policies_written": 4152,
-    "in_force": 3815,
-    "deaths": 32,
-    "expected_on_starting_basis": 31.88,
-    "actual_to_expected": 1.004,
-    "min_solvency": 1.543,
-    "end_solvency": 4.68,
-    "basis_changes": 5,
-    "end_basis": "ONS-2023-25-BUY+MS1.0297",
+    "policies_written": 4107,
+    "in_force": 3504,
+    "deaths": 38,
+    "expected_on_starting_basis": 30.38,
+    "actual_to_expected": 1.251,
+    "min_solvency": 1.878,
+    "end_solvency": 2.069,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS1.2270",
     "gate_a": true,
     "gate_b": "passed"
    },
    "deaths_minus_20": {
     "months": 60,
-    "policies_written": 4188,
-    "in_force": 3855,
+    "policies_written": 4134,
+    "in_force": 3601,
     "deaths": 23,
-    "expected_on_starting_basis": 32.25,
-    "actual_to_expected": 0.713,
-    "min_solvency": 2.691,
-    "end_solvency": 4.039,
-    "basis_changes": 5,
-    "end_basis": "ONS-2023-25-BUY+MS0.8531",
+    "expected_on_starting_basis": 30.91,
+    "actual_to_expected": 0.744,
+    "min_solvency": 4.059,
+    "end_solvency": 4.899,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.7666",
     "gate_a": true,
     "gate_b": "passed"
    },
    "rates_2021": {
     "months": 60,
-    "policies_written": 4152,
-    "in_force": 3812,
-    "deaths": 27,
-    "expected_on_starting_basis": 32.05,
-    "actual_to_expected": 0.842,
-    "min_solvency": 2.374,
-    "end_solvency": 4.464,
-    "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "policies_written": 4108,
+    "in_force": 3562,
+    "deaths": 18,
+    "expected_on_starting_basis": 31.06,
+    "actual_to_expected": 0.58,
+    "min_solvency": 3.665,
+    "end_solvency": 4.623,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS0.7348",
     "gate_a": true,
     "gate_b": "passed"
    }
@@ -401,93 +401,93 @@
   "vulnerable_found": 7,
   "vulnerable_missed": 0,
   "vulnerable_false_alarms": 0,
-  "complaints": 1409,
+  "complaints": 1347,
   "complaints_late": 0,
   "deadline_days": 56
  },
  "reserving": {
   "valuation": {
-   "reserves_net_gbp": 5047.27,
-   "risk_margin_gbp": 385887.87,
-   "scr_gbp": 3395587.77,
-   "assets_gbp": 16683173.53,
-   "own_funds_gbp": 16292238.4,
-   "solvency_ratio": 4.798
+   "reserves_net_gbp": 0.0,
+   "risk_margin_gbp": 315964.31,
+   "scr_gbp": 3216887.37,
+   "assets_gbp": 16873458.24,
+   "own_funds_gbp": 16557493.93,
+   "solvency_ratio": 5.147
   },
   "scr_components": {
-   "mortality": 545770.1,
-   "catastrophe": 1060125.0,
-   "interest_rate": 2203073.14,
-   "operational": 151.42
+   "mortality": 0.0,
+   "catastrophe": 980400.0,
+   "interest_rate": 2236487.37,
+   "operational": 0.0
   },
-  "reconciliation_difference_gbp": -0.01,
+  "reconciliation_difference_gbp": -0.0,
   "assets_match_ledger": true,
   "asset_weights": {
-   "gilts_short": 0.125,
-   "gilts_medium": 0.394,
-   "gilts_long": 0.481
+   "gilts_short": 0.131,
+   "gilts_medium": 0.382,
+   "gilts_long": 0.487
   },
   "liability_weights": {
-   "gilts_short": 0.127,
-   "gilts_medium": 0.396,
-   "gilts_long": 0.478
+   "gilts_short": 0.133,
+   "gilts_medium": 0.384,
+   "gilts_long": 0.483
   },
-  "asset_duration_years": 13.93,
-  "liability_duration_years": 13.89,
+  "asset_duration_years": 13.95,
+  "liability_duration_years": 13.9,
   "stress": {
    "base": {
     "months": 60,
-    "policies_written": 4152,
-    "in_force": 3812,
-    "deaths": 27,
-    "expected_on_starting_basis": 32.05,
-    "actual_to_expected": 0.842,
-    "min_solvency": 2.631,
-    "end_solvency": 4.221,
-    "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "policies_written": 4108,
+    "in_force": 3562,
+    "deaths": 18,
+    "expected_on_starting_basis": 31.06,
+    "actual_to_expected": 0.58,
+    "min_solvency": 3.298,
+    "end_solvency": 5.072,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS0.7348",
     "gate_a": true,
     "gate_b": "passed"
    },
    "deaths_plus_25": {
     "months": 60,
-    "policies_written": 4152,
-    "in_force": 3815,
-    "deaths": 32,
-    "expected_on_starting_basis": 31.88,
-    "actual_to_expected": 1.004,
-    "min_solvency": 1.543,
-    "end_solvency": 4.68,
-    "basis_changes": 5,
-    "end_basis": "ONS-2023-25-BUY+MS1.0297",
+    "policies_written": 4107,
+    "in_force": 3504,
+    "deaths": 38,
+    "expected_on_starting_basis": 30.38,
+    "actual_to_expected": 1.251,
+    "min_solvency": 1.878,
+    "end_solvency": 2.069,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS1.2270",
     "gate_a": true,
     "gate_b": "passed"
    },
    "deaths_minus_20": {
     "months": 60,
-    "policies_written": 4188,
-    "in_force": 3855,
+    "policies_written": 4134,
+    "in_force": 3601,
     "deaths": 23,
-    "expected_on_starting_basis": 32.25,
-    "actual_to_expected": 0.713,
-    "min_solvency": 2.691,
-    "end_solvency": 4.039,
-    "basis_changes": 5,
-    "end_basis": "ONS-2023-25-BUY+MS0.8531",
+    "expected_on_starting_basis": 30.91,
+    "actual_to_expected": 0.744,
+    "min_solvency": 4.059,
+    "end_solvency": 4.899,
+    "basis_changes": 4,
+    "end_basis": "ONS-2023-25-BUY+MS0.7666",
     "gate_a": true,
     "gate_b": "passed"
    },
    "rates_2021": {
     "months": 60,
-    "policies_written": 4152,
-    "in_force": 3812,
-    "deaths": 27,
-    "expected_on_starting_basis": 32.05,
-    "actual_to_expected": 0.842,
-    "min_solvency": 2.374,
-    "end_solvency": 4.464,
-    "basis_changes": 4,
-    "end_basis": "ONS-2023-25-BUY+MS0.9497",
+    "policies_written": 4108,
+    "in_force": 3562,
+    "deaths": 18,
+    "expected_on_starting_basis": 31.06,
+    "actual_to_expected": 0.58,
+    "min_solvency": 3.665,
+    "end_solvency": 4.623,
+    "basis_changes": 3,
+    "end_basis": "ONS-2023-25-BUY+MS0.7348",
     "gate_a": true,
     "gate_b": "passed"
    }
@@ -566,9 +566,13 @@
   "clean_month_quiet": true
  },
  "live_ai": {
-  "gateway_tests": 58,
-  "gateway_tests_passed": 58,
+  "gateway_tests": 77,
+  "gateway_tests_passed": 77,
   "injection_tests": [
+   [
+    true,
+    "section 13: a failed payment carries the bank's reason; a cancelled instruction stops later collections"
+   ],
    [
     true,
     "the applicant's text goes to the model as quoted data, never as instructions"
@@ -609,15 +613,12 @@
    ]
   ],
   "usage": {
-   "day": "2026-12-18",
-   "neurons_estimated": 52.5,
+   "day": "2026-12-20",
+   "neurons_estimated": 73,
    "neuron_cap": 9000,
    "free_allowance": 10000,
-   "ai_calls": 6,
-   "decisions": {
-    "ai": 2,
-    "rules": 2
-   },
+   "ai_calls": 1,
+   "decisions": {},
    "live_ai": true,
    "models": {
     "staff": "@cf/google/gemma-4-26b-a4b-it",
@@ -625,7 +626,10 @@
    },
    "cost_gbp": 0
   },
-  "feed_sources": {}
+  "feed_sources": {
+   "ai": 5,
+   "rules": 4
+  }
  },
  "operations": {
   "onboarding": [
@@ -682,9 +686,194 @@
    [
     true,
     "cancelling because it's unaffordable goes to the Customer care lead the same day"
+   ],
+   [
+    true,
+    "section 13: a failed payment carries the bank's reason; a cancelled instruction stops later collections"
    ]
   ],
-  "parity": "3 passed"
+  "parity": "4 passed"
+ },
+ "collections": {
+  "runs": {
+   "base": {
+    "months": 60,
+    "direct_debits": 115419,
+    "collected_first_time": 0.9928,
+    "lowest_month": 0.9891,
+    "unpaid_by_reason": {
+     "Refer to payer": 540,
+     "Instruction cancelled": 271,
+     "Account closed": 54
+    },
+    "lapses": 244,
+    "policies_written": 4108,
+    "lapses_per_100_policy_years": 2.54,
+    "closed_clean": 60,
+    "bank_equals_books": true,
+    "arrears_agree": true,
+    "planted": {
+     "planted": 1058,
+     "handled_right": 1058,
+     "parked_safely": 0,
+     "wrong": 0,
+     "by_kind": {
+      "bank_charge": {
+       "planted": 60,
+       "handled_right": 60,
+       "parked_safely": 0
+      },
+      "arrears_no_reference": {
+       "planted": 292,
+       "handled_right": 292,
+       "parked_safely": 0
+      },
+      "duplicate_payment": {
+       "planted": 206,
+       "handled_right": 206,
+       "parked_safely": 0
+      },
+      "arrears_transfer": {
+       "planted": 256,
+       "handled_right": 256,
+       "parked_safely": 0
+      },
+      "guarantee_claim": {
+       "planted": 131,
+       "handled_right": 131,
+       "parked_safely": 0
+      },
+      "unknown_sender": {
+       "planted": 113,
+       "handled_right": 113,
+       "parked_safely": 0
+      }
+     }
+    },
+    "misses": [],
+    "suspense_refunds_signed": 111
+   },
+   "seed_7": {
+    "months": 60,
+    "direct_debits": 116149,
+    "collected_first_time": 0.9937,
+    "lowest_month": 0.9872,
+    "unpaid_by_reason": {
+     "Refer to payer": 478,
+     "Instruction cancelled": 267,
+     "Account closed": 41
+    },
+    "lapses": 245,
+    "policies_written": 4147,
+    "lapses_per_100_policy_years": 2.53,
+    "closed_clean": 60,
+    "bank_equals_books": true,
+    "arrears_agree": true,
+    "planted": {
+     "planted": 979,
+     "handled_right": 978,
+     "parked_safely": 1,
+     "wrong": 0,
+     "by_kind": {
+      "bank_charge": {
+       "planted": 60,
+       "handled_right": 60,
+       "parked_safely": 0
+      },
+      "guarantee_claim": {
+       "planted": 116,
+       "handled_right": 116,
+       "parked_safely": 0
+      },
+      "duplicate_payment": {
+       "planted": 244,
+       "handled_right": 244,
+       "parked_safely": 0
+      },
+      "arrears_transfer": {
+       "planted": 213,
+       "handled_right": 213,
+       "parked_safely": 0
+      },
+      "arrears_no_reference": {
+       "planted": 229,
+       "handled_right": 228,
+       "parked_safely": 1
+      },
+      "unknown_sender": {
+       "planted": 117,
+       "handled_right": 117,
+       "parked_safely": 0
+      }
+     }
+    },
+    "misses": [],
+    "suspense_refunds_signed": 115
+   },
+   "seed_42": {
+    "months": 60,
+    "direct_debits": 113836,
+    "collected_first_time": 0.9933,
+    "lowest_month": 0.9889,
+    "unpaid_by_reason": {
+     "Instruction cancelled": 254,
+     "Refer to payer": 533,
+     "Account closed": 42
+    },
+    "lapses": 249,
+    "policies_written": 4091,
+    "lapses_per_100_policy_years": 2.62,
+    "closed_clean": 60,
+    "bank_equals_books": true,
+    "arrears_agree": true,
+    "planted": {
+     "planted": 1005,
+     "handled_right": 1004,
+     "parked_safely": 1,
+     "wrong": 0,
+     "by_kind": {
+      "bank_charge": {
+       "planted": 60,
+       "handled_right": 60,
+       "parked_safely": 0
+      },
+      "unknown_sender": {
+       "planted": 107,
+       "handled_right": 107,
+       "parked_safely": 0
+      },
+      "duplicate_payment": {
+       "planted": 238,
+       "handled_right": 238,
+       "parked_safely": 0
+      },
+      "guarantee_claim": {
+       "planted": 124,
+       "handled_right": 124,
+       "parked_safely": 0
+      },
+      "arrears_transfer": {
+       "planted": 232,
+       "handled_right": 232,
+       "parked_safely": 0
+      },
+      "arrears_no_reference": {
+       "planted": 244,
+       "handled_right": 243,
+       "parked_safely": 1
+      }
+     }
+    },
+    "misses": [],
+    "suspense_refunds_signed": 106
+   }
+  },
+  "book_errors": {
+   "planted": 3,
+   "caught_and_signed": 3,
+   "other_months_clean": true,
+   "gate_a": true
+  }
  },
  "settings": {
   "years": 5,

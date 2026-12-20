@@ -293,6 +293,61 @@
 
   var GATE_B = { passed: "Passed", failed: "Failed", not_yet_assessable: "Not yet" };
 
+  // ---- the Collections desk (section 13) -------------------------------------------------------------------------
+  var LINE = { dd_credit: "Direct Debits credited", dd_unpaid: "Direct Debit unpaid", direct_credit: "Bank transfer in",
+    dd_indemnity: "Direct Debit Guarantee claim", bank_charge: "Bank charges", payment_out: "Payment out", receipt: "Receipt" };
+  var ACTION = { clear_arrears: "Matched to the policy's arrears", refund_overpayment: "Paid twice: refunded",
+    suspense: "No match: held in suspense", reverse_premium: "Premium reversed; back in arrears", post_expense: "Posted as an expense" };
+  var CLOSE = { closed: "Closed: every check passed", closed_with_sign_off: "Closed with the CFO's signature", needs_sign_off: "Waiting for the CFO" };
+  var KIND = { arrears_no_reference: "Arrears paid without a reference", arrears_transfer: "Arrears paid by transfer",
+    duplicate_payment: "Customer paid twice", guarantee_claim: "Direct Debit Guarantee claim", bank_charge: "Bank charges",
+    unknown_sender: "Money from someone who isn't a customer" };
+
+  function renderCollections(c) {
+    var m = c.month || {}, rc = m.reconciliation || {}, ar = m.arrears || {}, pp = c.planted_problems || {}, close = c.close_pack || {};
+    var reasons = Object.keys(m.unpaid_by_reason || {}).map(function (k) { return esc(k) + " " + esc(m.unpaid_by_reason[k]); }).join(", ");
+    var html = "<p>Simulated month " + esc(m.month) + ", Direct Debits collected on " + esc(m.collection_date) + ". <a href=\"" + OPS + "latest.json\">Data (JSON)</a></p>";
+    html += "<div class=\"tiles\">" +
+      tile("Collected first time", m.collected_first_time_rate === null || m.collected_first_time_rate === undefined ? "–" : (Math.floor(m.collected_first_time_rate * 1000) / 10) + "%", esc(m.items) + " Direct Debits, " + gbp(m.collected_gbp) + " collected") +
+      tile("Unpaid", esc(m.unpaid), reasons || "None this month") +
+      tile("In arrears", esc(ar.policies) + " policies", gbp(ar.gbp) + " owed; " + esc(ar.cleared_this_month) + " paid up this month") +
+      tile("Lapsed this month", esc(m.lapses), "After two missed payments in a row") +
+      tile("Bank reconciliation", (rc.unexplained || []).length ? esc(rc.unexplained.length) + " unexplained" : "Nothing unexplained",
+        esc(rc.bank_lines) + " bank lines, " + esc((rc.explained || []).length) + " needed explaining") +
+      tile("Month-end close", esc(CLOSE[close.status] || close.status || "–"), "Bank " + gbp((c.balances || {}).bank_gbp) + ", books " + gbp((c.balances || {}).books_gbp)) +
+      tile("Planted problems handled", pp.planted ? esc(pp.handled_right + pp.parked_safely) + " of " + esc(pp.planted) : "–",
+        pp.planted ? (pp.wrong ? esc(pp.wrong) + " handled wrongly" : "None handled wrongly") + (pp.parked_safely ? "; " + esc(pp.parked_safely) + " held safely in suspense" : "") : "") +
+      "</div>";
+    html += "<div class=\"card\"><h3>This month's bank statement</h3><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Line</th><th>What</th><th>Amount</th><th>How it was cleared</th></tr></thead><tbody>";
+    var how = {};
+    (rc.explained || []).forEach(function (x) { how[x.line] = x; });
+    var lines = (c.statement_this_month || []).filter(function (l) { return l.type !== "dd_unpaid" && l.type !== "payment_out" && l.type !== "receipt"; });
+    html += lines.map(function (l) {
+      var h = how[l.line], cleared = h ? esc(ACTION[h.action] || h.action) + (h.policy_id ? " (" + esc(h.policy_id) + (h.matched_by ? ", by " + esc(String(h.matched_by).replace(/_/g, " ")) : "") + ")" : "")
+        : (l.type === "dd_credit" ? "Matched to the collection file" : "Matched to the books");
+      return "<tr><td>" + esc(l.line) + "</td><td>" + esc(LINE[l.type] || l.type) + (l.code ? " (code " + esc(l.code) + ")" : "") + "</td><td>" + (l.amount < 0 ? "−" : "") + gbp(Math.abs(l.amount), 2) + "</td><td>" + cleared + "</td></tr>";
+    }).join("") + "</tbody></table></div><p class=\"muted small\">Unpaid items, payments out and receipts the company arranged itself match the books one for one and are left out here. The full statement is in the data.</p></div>";
+    html += "<div class=\"grid2\"><div class=\"card\"><h3>Month-end close checklist</h3><ul>" + (close.checklist || []).map(function (k) {
+      return "<li>" + (k.passed ? "Passed" : "<strong>Failed</strong>") + " · " + plain(k.check) + ": " + esc(k.detail) + "</li>";
+    }).join("") + "</ul>" + (close.signed_by ? "<p>Signed by " + esc(close.signed_by) + ".</p>" : "") +
+      "</div><div class=\"card\"><h3>Suspense</h3><p class=\"muted small\">Money nobody could match. After 30 days a Finance manager decides whether to send it back.</p>" + ((c.suspense || []).length ? "<ul>" + c.suspense.map(function (x) {
+        return "<li>" + gbp(x.amount, 2) + " received " + esc(x.date) + (x.review_id ? ", with a Finance manager" : "") + "</li>"; }).join("") + "</ul>"
+        : "<p>Nothing in suspense.</p>") + "</div></div>";
+    var kinds = pp.by_kind || {};
+    html += "<details><summary>Planted problems: what the bank hid and what the team found</summary><table class=\"examples\"><thead><tr><th>Problem</th><th>Planted</th><th>Handled right</th></tr></thead><tbody>" +
+      Object.keys(kinds).map(function (k) {
+        return "<tr><td>" + esc(KIND[k] || k) + "</td><td>" + esc(kinds[k].planted) + "</td><td>" + esc(kinds[k].handled_right) + (kinds[k].parked_safely ? " (+" + esc(kinds[k].parked_safely) + " held in suspense)" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></details>";
+    var hist = (c.history || []).slice(-12).reverse();
+    html += "<details><summary>The last twelve simulated months</summary><div class=\"table-scroll\"><table class=\"examples\"><thead><tr><th>Month</th><th>Direct Debits</th><th>Collected first time</th><th>Unpaid</th><th>Arrears</th><th>Lapses</th><th>Unexplained</th><th>Close</th></tr></thead><tbody>" +
+      hist.map(function (h) {
+        return "<tr><td>" + esc(h.month) + "</td><td>" + esc(h.items) + "</td><td>" + pct(h.collected_first_time_rate) + "</td><td>" + esc(h.unpaid) + "</td><td>" + gbp(h.arrears.gbp) +
+          "</td><td>" + esc(h.lapses) + "</td><td>" + esc(h.reconciliation.unexplained.length) + "</td><td>" + esc(CLOSE[h.close.status] || h.close.status) + "</td></tr>";
+      }).join("") + "</tbody></table></div></details>";
+    $("collections-body").className = "";
+    $("collections-body").innerHTML = html;
+  }
+
   function renderCompany(r, nights, checks) {
     var s = r.summary || {}, g = s.gates || {}, lm = s.last_month || {}, inv = r.investments_gbp || {};
     var html = "<p>Night " + esc(r.night) + " (" + esc(r.date) + "), simulated month " + esc(r.simulated_month) +
@@ -408,6 +463,8 @@
     ]).then(function (x) {
       if (x[0]) renderCompany(x[0], x[1], x[2]);
       else $("company-body").textContent = "The first nightly run hasn't published yet. It runs every night at 02:07 UTC.";
+      if (x[0] && x[0].collections) renderCollections(x[0].collections);
+      else $("collections-body").textContent = "The Collections desk appears after the next nightly run (02:07 UTC).";
       api("/api/closures/summary").then(renderClosures).catch(function () {});
     });
   });

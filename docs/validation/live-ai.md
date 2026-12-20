@@ -8,13 +8,14 @@
 
 ## Cost
 £0. The free plan refuses calls beyond the daily allowance rather than billing them; the rules then decide.
-On 2026-12-18 (UTC), when this report was generated: 52 of a 9000-unit daily cap used; decisions served: 2 by ai, 2 by rules. Cost per decision: £0.
+On 2026-12-20 (UTC), when this report was generated: 73 of a 9000-unit daily cap used; decisions served: none yet that day. Cost per decision: £0.
 
 ## Tests
-58 of 58 gateway tests pass. Those on prompt injection and real-looking data:
+77 of 77 gateway tests pass. Those on prompt injection and real-looking data:
 
 | Test | Result |
 | --- | --- |
+| section 13: a failed payment carries the bank's reason; a cancelled instruction stops later collections | pass |
 | the applicant's text goes to the model as quoted data, never as instructions | pass |
 | documents escape what visitors type | pass |
 | only structured answers are accepted: free text cannot instruct the decision | pass |

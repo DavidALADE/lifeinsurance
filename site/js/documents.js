@@ -97,8 +97,13 @@
       var key = "notice_" + n.type + "_" + n.date + (i ? "_" + i : ""), paras, title;
       if (n.type === "missed_payment") {
         title = "We couldn't collect your premium";
-        paras = ["We tried to collect your premium of " + gbp(n.amount) + " on " + longDate(n.date) + ", but the Direct Debit wasn't paid.",
-          "Your cover carries on. We'll collect your premium again on " + longDate(n.grace_until) + ". If that payment is missed too, your cover will stop and we won't be able to pay a claim.",
+        var stopped = n.code === "1" || n.code === "B";
+        paras = ["We tried to collect your premium of " + gbp(n.amount) + " on " + longDate(n.date) + ", but the Direct Debit wasn't paid. " +
+            ({ "1": "Your bank told us the Direct Debit instruction has been cancelled.", B: "Your bank told us the account has been closed." }[n.code] ||
+              "Your bank asked us to contact you about it."),
+          stopped
+            ? "Your cover carries on for now, but we can't collect again until there's a new Direct Debit. Please send us a message from My account before " + longDate(n.grace_until) + " and we'll help you set one up. If the next premium isn't paid, your cover will stop and we won't be able to pay a claim."
+            : "Your cover carries on. We'll collect your premium again on " + longDate(n.grace_until) + ". If that payment is missed too, your cover will stop and we won't be able to pay a claim.",
           "If paying is difficult at the moment, please talk to us: you can lower your premium by reducing your cover or shortening your term under \"Make a change\". MoneyHelper (moneyhelper.org.uk) offers free, impartial help with money worries."];
       } else if (n.type === "lapsed") {
         title = "Your cover has ended";

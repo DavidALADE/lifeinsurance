@@ -25,6 +25,8 @@ from ..limits import GATES
 from ..models.config import ModelConfig
 from ..agents.underwriting import simulated_referral
 from ..orchestrator import Orchestrator
+from ..money import MoneyTrail, collection_run, pay_and_close, reconcile_and_explain
+from .bank import SimulatedBank
 from .markets import RateScenario
 from .regulator import review_new_filings
 from .world import World
@@ -58,7 +60,8 @@ def simulated_humans(company: Company, accepts) -> int:
 def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, start: str = "2027-01-01",
               models: ModelConfig | None = None, ledger: Ledger | None = None, humans: bool = True,
               mortality_scale: float = 1.0, rates: RateScenario | None = None,
-              basis: str = "ons-buyers", applicants: str = "buyers", visitors=None) -> tuple[Company, dict[str, Any]]:
+              basis: str = "ons-buyers", applicants: str = "buyers", visitors=None,
+              plant_book_errors=()) -> tuple[Company, dict[str, Any]]:
     from ..agents.pricing import BASES
     o = Orchestrator(ledger=ledger, today=start, models=models)
     o.basis = dict(BASES[basis])
@@ -69,6 +72,14 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
                     actor_type="simulated_human" if humans else "system", event="basis.adopted",
                     payload={"basis": o.basis, "signed_by": "Chief Actuary (simulated)" if humans else None})
     world = World(seed=seed, start=start, mortality_scale=mortality_scale, applicant_mix=applicants)
+    company.money = MoneyTrail(SimulatedBank(seed=seed), plant_book_error=set(plant_book_errors))
+
+    def payer(pid):  # what the bank's simulation knows about the payer; None for a visitor's policy
+        p = company.policies[pid]
+        if p.get("visitor"):
+            return None
+        return {"imd_decile": world.people[p["applicant_id"]].applicant.imd_decile}
+
     audit_rng = random.Random(seed * 31 + 7)
     # Visitors' policies (section 8) have their own, real events, so the simulated world only acts on its own people.
     synthetic = lambda: [p for p in company.in_force() if not p.get("visitor")]  # noqa: E731
@@ -87,8 +98,11 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
             simulated_humans(company, world.accepts_quote)
         review_new_filings(company)
         pay = company.take_payments()
-        fin = company.collect(world.payments(synthetic()), claims_paid=[a for a, _ in pay],
-                              refunds=[r for _, r in pay])
+        col = collection_run(company, payer)
+        rec = reconcile_and_explain(company, col["results"])
+        fin = company.collect(col["paid"], claims_paid=[a for a, _ in pay], refunds=[r for _, r in pay],
+                              cleared=rec["cleared"], money=rec["money"])
+        pay_and_close(company, fin, col, rec)
         inv = company.invest()
         act = company.value()
         risk = company.oversee(act)
@@ -106,7 +120,8 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
                                 "gilt_10y": round(company.curve[10], 5) if company.curve else None,
                                 "actual_to_expected_deaths": act["experience"]["actual_to_expected"],
                                 "basis": act["basis"],
-                                "alerts": len(risk["alerts"]), "audit_findings": len(audit["findings"])})
+                                "alerts": len(risk["alerts"]), "audit_findings": len(audit["findings"]),
+                                "collections": _desk_line(company.money.months[-1])})
         company.close_month()
     if humans:
         simulated_humans(company, world.accepts_quote)
@@ -125,6 +140,13 @@ def run_full(years: int = 5, applicants_per_month: int = 100, seed: int = 1, sta
     s["rates"] = {"kind": rates, "start": rates_start if rates == "historical" else "latest", "end": scenario.label}
     s["gates"] = {"A": gate_a(entries), "B": gate_b(entries, min_years=min(3, years))}
     return company, s
+
+
+def _desk_line(m: dict[str, Any]) -> dict[str, Any]:
+    """The month's collections figures for the monthly table (the full detail is in company.money.months)."""
+    return {"collected_first_time_rate": m["collected_first_time_rate"], "unpaid": m["unpaid"],
+            "arrears_gbp": m["arrears"]["gbp"], "lapses": m["lapses"],
+            "unexplained": len(m["reconciliation"]["unexplained"]), "close": m["close"]["status"]}
 
 
 def summary(company: Company) -> dict[str, Any]:

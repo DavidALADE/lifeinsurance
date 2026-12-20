@@ -22,6 +22,17 @@ export function ruleChecks(report, date) {
       report.audit ? `${(report.audit.findings || []).length} finding(s) in ${report.audit.cases_replayed} cases` : "missing"],
     ["visitor_book_received", !!(report.intake && report.intake.export_ok), report.intake ? `${report.intake.kept} visitor policies kept` : "missing"],
   ];
+  // Section 13: the money trail. The books must have closed (by every check, or with the CFO's signature), and the bank
+  // must equal the books to the penny.
+  const col = report.collections;
+  if (col) {
+    const close = col.close_pack || {};
+    const bal = col.balances || {};
+    checks.push(["books_closed", close.status === "closed" || (col.month && col.month.close && col.month.close.status === "closed_with_sign_off"),
+      close.status === "closed" ? "every close check passed" : `close: ${close.status || "missing"}${(close.failed || []).length ? ` (${close.failed.join(", ")})` : ""}`]);
+    checks.push(["bank_equals_books", typeof bal.bank_gbp === "number" && Math.abs(bal.bank_gbp - bal.books_gbp) < 0.005,
+      `bank £${bal.bank_gbp}, books £${bal.books_gbp}`]);
+  }
   return checks.map(([check, passed, detail]) => ({ check, passed, detail }));
 }
 
@@ -30,12 +41,26 @@ export function figures(report) {
     own_funds_gbp: report.own_funds_gbp, book: report.book, risk_alerts: (report.risk && report.risk.alerts || []).map((a) => ({
       severity: a.severity, area: a.area, finding: String(a.finding).slice(0, 200) })).slice(0, 8),
     audit: report.audit && { cases_replayed: report.audit.cases_replayed, findings: (report.audit.findings || []).length },
-    gate_b: report.summary && report.summary.gates && report.summary.gates.B && report.summary.gates.B.status };
+    gate_b: report.summary && report.summary.gates && report.summary.gates.B && report.summary.gates.B.status,
+    collections: collectionFigures(report.collections) };
+}
+
+// Company-level collections figures only (counts and totals), for the checker model.
+export function collectionFigures(col) {
+  if (!col || !col.month) return null;
+  const m = col.month;
+  return { month: m.month, items: m.items, collected_first_time_rate: m.collected_first_time_rate, unpaid: m.unpaid,
+    unpaid_by_reason: m.unpaid_by_reason, arrears: m.arrears, lapses: m.lapses, suspense: m.suspense,
+    reconciliation: { bank_lines: m.reconciliation.bank_lines, explained: m.reconciliation.explained.length,
+      unexplained: m.reconciliation.unexplained.length }, close: m.close,
+    planted_problems: col.planted_problems && { planted: col.planted_problems.planted, handled_right: col.planted_problems.handled_right,
+      parked_safely: col.planted_problems.parked_safely, wrong: col.planted_problems.wrong } };
 }
 
 const SYSTEM = `You are the independent checker for a simulated UK life insurer's overnight back-office run. You see company-level
 figures and the results of fixed rule checks. Say whether you agree the night is fit to publish, and list at most three concerns
-a Chief Risk Officer should look at (Consumer Duty outcomes, solvency, risk alerts, audit). Answer only with JSON:
+a Chief Risk Officer should look at (Consumer Duty outcomes, solvency, risk alerts, audit, and the month-end close:
+collections, arrears, lapses, the bank reconciliation and anything left in suspense). Answer only with JSON:
 {"agrees": true|false, "concerns": ["..."], "summary": "one sentence"}`;
 
 function validVerdict(j) {

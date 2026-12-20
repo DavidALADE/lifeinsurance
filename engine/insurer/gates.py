@@ -71,7 +71,8 @@ def gate_a(entries: list[dict[str, Any]]) -> dict[str, Any]:
     # ledger has one, otherwise by gate, so two reviews on the same policy (a complaint and a claim) aren't confused.
     guards = {"health_based_adverse_decision": {"case.quoted", "case.closed"}, "large_sum_assured": {"case.quoted", "case.closed"},
               "underwriting_referral": {"case.quoted", "case.closed"}, "claim_decision": {"claim.settled"},
-              "complaint_rejection": {"complaint.closed"}, "regulatory_return": {"return.filed"}, "basis_change": {"basis.changed"}}
+              "complaint_rejection": {"complaint.closed"}, "regulatory_return": {"return.filed"}, "basis_change": {"basis.changed"},
+              "month_end_close": {"books.closed"}, "suspense_decision": {"suspense.refunded"}}
     for cid, es in by_case.items():
         for g in (e for e in es if e["event"] == "gate.opened"):
             gate, rid = g["payload"]["gate"], g["payload"].get("review_id")

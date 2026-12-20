@@ -39,6 +39,11 @@ SOURCES = {
     "duty": {"name": "FCA Consumer Duty", "url": "https://www.fca.org.uk/firms/consumer-duty"},
     "fos": {"name": "Eight Financial Ombudsman decisions on non-disclosure (linked, summarised)",
             "url": REPO + "docs/ombudsman-test-set.md"},
+    "fca_col": {"name": "FCA Financial Lives cost of living recontact survey, January 2024 (who misses bills)",
+                "url": "https://www.fca.org.uk/publication/financial-lives/financial-lives-cost-of-living-jan-2024-recontact-survey-findings.pdf"},
+    "bacs_codes": {"name": "Bacs unpaid Direct Debit (ARUDD) reason codes",
+                   "url": "https://www.accesspaysuite.com/blog/arudd-reason-codes/"},
+    "dd_guarantee": {"name": "The Direct Debit Guarantee", "url": "https://www.directdebit.co.uk/direct-debit-explained/direct-debit-guarantee/"},
     "data_readme": {"name": "Every dataset, its file hash and how to rebuild it", "url": REPO + "engine/insurer/data/README.md"},
 }
 
@@ -143,6 +148,18 @@ def cards(models: dict[str, str]) -> list[dict]:
          "human": "None. Anyone who cancels because they can't afford it is passed to the Customer care lead.",
          "code": [REPO + "site/js/closure.js", REPO + "gateway/src/closure.js"],
          "tests": [REPO + "gateway/test/closure.test.js"]},
+        {"id": "collections", "name": "Collections and the money trail", "version": "collections " + AGENTS["collections"].version
+         + ", finance " + AGENTS["finance"].version, "served_by": rules, "agent": "collections",
+         "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month.",
+         "inputs": ["Every policy in force and its Direct Debit instruction", "The simulated bank's statement and unpaid report"],
+         "sources": ["fca_col", "bacs_codes", "dd_guarantee"],
+         "assumptions": ["A life premium is missed by about 0.3 of the people who miss any bill, as with rent and mortgages",
+                         "Missing bills follows the same deprivation gradient as not coping financially",
+                         "Difficulty lasts about three months; the reason-code shares and planted-problem rates are illustrative"],
+         "limits": ["A simulated bank, not a real one: no real payments", "The AI may only pick between policies that owe exactly the amount; in the nightly run the rules decide"],
+         "human": "The Chief Finance Officer signs any month whose close doesn't pass every check. A Finance manager decides money nobody could match for 30 days. Both simulated and labelled.",
+         "code": [REPO + "engine/insurer/agents/collections.py", REPO + "engine/insurer/money.py", REPO + "engine/insurer/sim/bank.py", REPO + "docs/collections.md"],
+         "tests": [REPO + "engine/tests/test_collections.py", REPO + "gateway/test/ops.test.js"]},
         {"id": "back_office", "name": "Reserving, solvency and investment", "version": "actuarial " + AGENTS["actuarial"].version,
          "served_by": rules, "agent": "actuarial",
          "purpose": "Each night, one simulated month on the whole book: reserves, the solvency ratio, investments matched to liabilities, quarterly returns and an audit sample.",
@@ -167,7 +184,7 @@ def cards(models: dict[str, str]) -> list[dict]:
 
 
 REPORT = {"pricing": "pricing", "underwriting": "underwriting", "health_reading": "live-ai", "onboarding": "operations",
-          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "back_office": "reserving",
+          "customer_service": "customer-service", "claims": "claims", "closure": "operations", "collections": "collections", "back_office": "reserving",
           "checkers": "checkers"}
 
 

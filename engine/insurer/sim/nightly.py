@@ -72,4 +72,26 @@ def run_nightly(policies: list[dict[str, Any]], launch: str, today: str, seed: i
         "investments_gbp": {k: round(v, 2) for k, v in company.assets.items()},
         "risk": reports.get("risk"), "audit": reports.get("audit"),
         "summary": summary, "monthly": company.monthly,
+        "collections": collections_desk(company),
+    }
+
+
+def collections_desk(company) -> dict[str, Any]:
+    """Section 13: what the Collections desk on How it's run shows. Synthetic policies only appear under their
+    simulation id and visitors' under their public V- id; no names or bank details exist anywhere in the run."""
+    from ..money import score_planted
+    mt = company.money
+    last = mt.months[-1] if mt.months else None
+    lines = mt.bank.statement[-200:]
+    month = last["month"][1:] if last else None
+    return {
+        "month": last, "history": mt.months[-24:],
+        "statement_this_month": [ln for ln in lines if month and ln["date"].startswith(month)],
+        "close_pack": mt.closes.get(last["month"]) if last else None,
+        "suspense": [s for s in mt.suspense if s["decision"] is None],
+        "planted_problems": score_planted(company),
+        "planted_this_month": [t for t in mt.bank.truth if month and any(
+            ln["line"] == t["line"] and ln["date"].startswith(month) for ln in lines)],
+        "balances": {"bank_gbp": mt.bank.balance, "books_gbp": mt.book_balance},
+        "method": "docs/collections.md",
     }

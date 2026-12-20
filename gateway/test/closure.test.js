@@ -116,3 +116,18 @@ test("cancelling because it's unaffordable goes to the Customer care lead the sa
   assert.equal(last.from, "care_lead");
   assert.match(last.text, /cancelled your policy because of the cost.*MoneyHelper/);
 });
+
+test("section 13: a failed payment carries the bank's reason; a cancelled instruction stops later collections", async () => {
+  const e = env({});
+  const p = await policy(e);
+  const auth = { policy_number: p.policy_number, passcode: p.passcode };
+  assert.equal((await call(e, "/api/account/demo-time", { ...auth, step: "month", miss_next: true, fail_reason: "Z" })).status, 400);
+  const m1 = await call(e, "/api/account/demo-time", { ...auth, step: "month", miss_next: true, fail_reason: "1" });
+  assert.deepEqual(m1.body.events.map((x) => [x.type, x.code]), [["missed", "1"]]);
+  assert.deepEqual(m1.body.record.payments.history.map((h) => [h.paid, h.reason || null]), [[false, "Instruction cancelled"]]);
+  const letter = m1.body.record.notices.find((n) => n.type === "missed_payment");
+  assert.equal(letter.code, "1");
+  // Nothing more can be collected on a cancelled instruction, so the next month is missed too and the cover lapses.
+  const m2 = await call(e, "/api/account/demo-time", { ...auth, step: "month" });
+  assert.deepEqual(m2.body.events.map((x) => x.type), ["lapsed"]);
+});

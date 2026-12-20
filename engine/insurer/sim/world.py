@@ -1,5 +1,5 @@
-"""The simulated world outside the company: who applies, who pays, who writes
-in, who dies, and what their medical record really says.
+"""The simulated world outside the company: who applies, who writes in,
+who dies, and what their medical record really says.
 
 The company never sees this module's hidden truth. It only learns things the
 way a real insurer would: through applications, payments, messages, death
@@ -15,8 +15,9 @@ Who dies is drawn from open data:
 
 The last step is the "rescaled to UK" choice (18 Dec 2026): US data sets how
 much each factor matters, while the English population's average death rate
-still matches the ONS table. Payment failures, quote take-up and customer
-messages are still ILLUSTRATIVE.
+still matches the ONS table. Who fails to pay is decided by the simulated bank
+(sim/bank.py, calibrated to the FCA Financial Lives survey). Quote take-up and
+customer messages are still ILLUSTRATIVE.
 """
 
 from __future__ import annotations
@@ -31,7 +32,6 @@ from ..agents.sales import age_on
 from ..data import hazard_ratios, imd_multipliers, qx
 from ..synth.population import SimPerson, buyer_population, census_population
 
-PAYMENT_FAILURE_RATE = 0.01  # per policy per month
 QUOTE_TAKE_UP = 0.7
 CONTACT_RATE = 0.03  # messages per policy per month
 
@@ -116,9 +116,6 @@ class World:
 
     def accepts_quote(self, case) -> bool:
         return self.rng.random() < QUOTE_TAKE_UP
-
-    def payments(self, policies) -> dict[str, bool]:
-        return {p["policy_id"]: self.rng.random() >= PAYMENT_FAILURE_RATE for p in policies}
 
     def contacts(self, policies) -> list[tuple[str, str, dict]]:
         out = []

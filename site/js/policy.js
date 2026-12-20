@@ -62,9 +62,34 @@
       p.appendChild(el("p", { "class": "note" }, ended + " Claim reference " + record.claim.id + "."));
     }
     p.appendChild(V.summary(record));
+    p.appendChild(paymentsBox());
     p.appendChild(el("h3", {}, "Your documents"));
     p.appendChild(V.documentsList(record));
     if (local) p.appendChild(el("p", { "class": "note" }, "This policy is saved in this browser only, because our online service couldn't be reached when you set it up. You can make changes here; messages need the online service."));
+  }
+
+  // Section 13: the payment history, newest first, and the next collection.
+  function paymentsBox() {
+    var box = el("div", { id: "payments" });
+    box.appendChild(el("h3", {}, "Your payments"));
+    var pay = CL.payments(record);
+    if (record.status === "in_force") box.appendChild(el("p", {}, "Next Direct Debit: " + D.gbp(record.monthly_premium) + " on " + D.longDate(CL.nextDue(record)) + "."));
+    if (!pay.history.length) { box.appendChild(el("p", { "class": "muted" }, "No premiums have been collected yet.")); return box; }
+    var t = el("table", { "class": "examples", id: "payment-history" });
+    t.innerHTML = "<thead><tr><th>Date</th><th>Amount</th><th>Result</th></tr></thead>";
+    var tb = el("tbody");
+    pay.history.slice(-12).reverse().forEach(function (h) {
+      var tr = el("tr");
+      tr.appendChild(el("td", {}, D.longDate(h.date)));
+      tr.appendChild(el("td", {}, D.gbp(h.amount)));
+      tr.appendChild(el("td", {}, h.paid ? "Collected" : "Not paid: " + h.reason.toLowerCase()));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    var wrap = el("div", { "class": "table-scroll" });
+    wrap.appendChild(t);
+    box.appendChild(wrap);
+    return box;
   }
 
   function renderMessages(data) {
@@ -113,7 +138,7 @@
 
   // ---- cancelling, and the demonstration control (section 7) ----------------------------------------------------------
   var lastEvents = null;
-  var EVENT_TEXT = { collected: "Premium collected", missed: "Premium missed: reminder sent", lapsed: "Second premium in a row missed: cover ended",
+  var EVENT_TEXT = { collected: "Premium collected", missed: "Premium not paid: letter sent", lapsed: "Second premium in a row missed: cover ended",
     expired: "Policy reached its end date" };
 
   function eventsList() {
@@ -188,11 +213,18 @@
     var stop = el("label", { "class": "cond-check" }); var stopBox = el("input", { type: "checkbox", id: "stop-paying" });
     stop.appendChild(stopBox); stop.appendChild(document.createTextNode(" Stop paying"));
     demo.appendChild(miss); demo.appendChild(stop);
+    var why = el("p", {}); var whyLabel = el("label", { "for": "fail-reason" }, "If a payment fails, the bank says: ");
+    var whySel = el("select", { id: "fail-reason" });
+    var WHY = { "0": "Not enough money in the account (refer to payer)", "1": "The Direct Debit was cancelled (instruction cancelled)",
+      B: "The account has closed (account closed)" };
+    Object.keys(CL.REASON_CODES).forEach(function (k) { whySel.appendChild(el("option", { value: k }, WHY[k] || CL.REASON_CODES[k])); });
+    why.appendChild(whyLabel); why.appendChild(whySel);
+    demo.appendChild(why);
     var steps = el("p", { "class": "actions" });
     [["month", "Move forward a month"], ["year", "Move forward a year"], ["end", "Move to the end of the term"]].forEach(function (s) {
       var b = el("button", { type: "button", "class": "btn small secondary", id: "time-" + s[0] }, s[1]);
       b.addEventListener("click", function () {
-        GW.demoTime(auth, s[0], { miss_next: missBox.checked, stop_paying: stopBox.checked }).then(function (r) {
+        GW.demoTime(auth, s[0], { miss_next: missBox.checked, stop_paying: stopBox.checked, fail_reason: whySel.value }).then(function (r) {
           if (!r || r.httpStatus !== 200) { errors($("acct-errors"), (r && r.error) || "Sorry, we couldn't do that just now."); return; }
           lastEvents = r.events;
           refresh();

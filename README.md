@@ -13,7 +13,7 @@ Larkfield Life looks and behaves like any UK life insurer: you can read about it
 | `site/` | The customer website: plain HTML, CSS and JavaScript, no build step |
 | `site/data/rating-basis.json` | The signed rating basis, exported from the engine (ONS life tables, England, 2023 to 2025, priced for people who buy cover; see [engine/docs/pricing-study.md](engine/docs/pricing-study.md)) |
 | `site/js/rating.js` | The price calculation, a direct port of the engine's Pricing agent |
-| `engine/` | The simulated company: thirteen AI agents, open data, the signed rating basis, the underwriting manual and the decision ledger. See [engine/README.md](engine/README.md) |
+| `engine/` | The simulated company: fourteen AI agents, open data, the signed rating basis, the underwriting manual and the decision ledger. See [engine/README.md](engine/README.md) |
 | `scripts/build_basis.py` | Re-exports the rating basis from the engine |
 | `tests/` | Checks that every website price equals the engine's price to the penny |
 | `gateway/` | The live AI gateway: a Cloudflare Worker running open-weights models (Gemma 4 for staff, Qwen 3 for checkers) within the free allowance, with caps, recordings and a rules fallback. See [gateway/README.md](gateway/README.md) |

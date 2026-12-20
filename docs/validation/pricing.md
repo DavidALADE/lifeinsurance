@@ -21,14 +21,14 @@ whether the basis is consistent with the world it prices, not with real claims e
 
 | Run | Policies written | Deaths | Expected | A/E | Lowest solvency | Basis changes | Gate A | Gate B |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Base: 5 years, gilt curves from Jan 2016 | 4152 | 27 | 32.05 | 0.842 | 263% | 4 | pass | passed |
-| Same, seed 7 | 4055 | 24 | 32.72 | 0.734 | 417% | 3 | pass | passed |
-| Same, seed 42 | 4150 | 36 | 31.76 | 1.133 | 115% | 4 | pass | passed |
-| Deaths 25% above ONS | 4152 | 32 | 31.88 | 1.004 | 154% | 5 | pass | passed |
-| Deaths 20% below ONS | 4188 | 23 | 32.25 | 0.713 | 269% | 5 | pass | passed |
-| Gilt curves from Jan 2021 (includes the 2022 gilt shock) | 4152 | 27 | 32.05 | 0.842 | 237% | 4 | pass | passed |
+| Base: 5 years, gilt curves from Jan 2016 | 4108 | 18 | 31.06 | 0.58 | 330% | 3 | pass | passed |
+| Same, seed 7 | 4147 | 29 | 30.7 | 0.945 | 420% | 3 | pass | passed |
+| Same, seed 42 | 4091 | 32 | 31.07 | 1.03 | 173% | 4 | pass | passed |
+| Deaths 25% above ONS | 4107 | 38 | 30.38 | 1.251 | 188% | 3 | pass | passed |
+| Deaths 20% below ONS | 4134 | 23 | 30.91 | 0.744 | 406% | 4 | pass | passed |
+| Gilt curves from Jan 2021 (includes the 2022 gilt shock) | 4108 | 18 | 31.06 | 0.58 | 366% | 3 | pass | passed |
 
-The risk appetite is 150%; the regulator's minimum is 100%. Solvency fell below the appetite at some point in: Same, seed 42. The risk rules raise a high-severity alert in any month below it; solvency never fell below 100%.
+The risk appetite is 150%; the regulator's minimum is 100%. Solvency stayed above the appetite in every run.
 
 ## Limits
 * No real claims experience: A/E is against a simulated world built from the same public tables.

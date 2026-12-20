@@ -98,11 +98,21 @@
    "agent": "finance",
    "title": "Finance and Reinsurance Agent",
    "job": "monthly bookkeeping in fake money.",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "accountable": "SMF2 Chief Finance Officer",
    "line_of_defence": "first_line",
    "can_use_ai": false,
    "code": "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/finance.py"
+  },
+  {
+   "agent": "collections",
+   "title": "Collections Agent (build plan section 13)",
+   "job": "takes the premiums and matches money to policies.",
+   "version": "1.0.0",
+   "accountable": "SMF2 Chief Finance Officer",
+   "line_of_defence": "first_line",
+   "can_use_ai": true,
+   "code": "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/collections.py"
   },
   {
    "agent": "risk_compliance",
@@ -341,7 +351,7 @@
   {
    "id": "closure",
    "name": "How a policy ends",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "served_by": "Published rules (no AI)",
    "agent": "onboarding",
    "purpose": "Cancellation (a full refund within 30 days), lapse after two missed payments, expiry at the end of the term.",
@@ -366,6 +376,44 @@
     "https://github.com/DavidALADE/lifeinsurance/blob/main/gateway/test/closure.test.js"
    ],
    "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/operations.md"
+  },
+  {
+   "id": "collections",
+   "name": "Collections and the money trail",
+   "version": "collections 1.0.0, finance 1.1.0",
+   "served_by": "Published rules (no AI)",
+   "agent": "collections",
+   "purpose": "Each night, for one simulated month: collects every premium by Direct Debit through a simulated bank, matches money that arrives by bank transfer, reconciles the bank to the books and closes the month.",
+   "inputs": [
+    "Every policy in force and its Direct Debit instruction",
+    "The simulated bank's statement and unpaid report"
+   ],
+   "sources": [
+    "fca_col",
+    "bacs_codes",
+    "dd_guarantee"
+   ],
+   "assumptions": [
+    "A life premium is missed by about 0.3 of the people who miss any bill, as with rent and mortgages",
+    "Missing bills follows the same deprivation gradient as not coping financially",
+    "Difficulty lasts about three months; the reason-code shares and planted-problem rates are illustrative"
+   ],
+   "limits": [
+    "A simulated bank, not a real one: no real payments",
+    "The AI may only pick between policies that owe exactly the amount; in the nightly run the rules decide"
+   ],
+   "human": "The Chief Finance Officer signs any month whose close doesn't pass every check. A Finance manager decides money nobody could match for 30 days. Both simulated and labelled.",
+   "code": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/agents/collections.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/money.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/insurer/sim/bank.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/collections.md"
+   ],
+   "tests": [
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/engine/tests/test_collections.py",
+    "https://github.com/DavidALADE/lifeinsurance/blob/main/gateway/test/ops.test.js"
+   ],
+   "validation": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/collections.md"
   },
   {
    "id": "back_office",
@@ -471,6 +519,18 @@
   "fos": {
    "name": "Eight Financial Ombudsman decisions on non-disclosure (linked, summarised)",
    "url": "https://github.com/DavidALADE/lifeinsurance/blob/main/docs/ombudsman-test-set.md"
+  },
+  "fca_col": {
+   "name": "FCA Financial Lives cost of living recontact survey, January 2024 (who misses bills)",
+   "url": "https://www.fca.org.uk/publication/financial-lives/financial-lives-cost-of-living-jan-2024-recontact-survey-findings.pdf"
+  },
+  "bacs_codes": {
+   "name": "Bacs unpaid Direct Debit (ARUDD) reason codes",
+   "url": "https://www.accesspaysuite.com/blog/arudd-reason-codes/"
+  },
+  "dd_guarantee": {
+   "name": "The Direct Debit Guarantee",
+   "url": "https://www.directdebit.co.uk/direct-debit-explained/direct-debit-guarantee/"
   },
   "data_readme": {
    "name": "Every dataset, its file hash and how to rebuild it",
