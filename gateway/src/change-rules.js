@@ -29,6 +29,9 @@ export const PROTECTED = [
   // Money and limits
   [/^gateway\/src\/config\.js$/, "AI budget and limits"], [/^gateway\/wrangler\.toml$/, "AI budget and limits"],
   [/^gateway\/migrations\//, "database changes (need a manual step)"],
+  // What published figures mean (section 16)
+  [/^engine\/insurer\/analytics\.py$/, "published measures (what a figure means)"],
+  [/^gateway\/src\/analytics\.js$/, "AI instructions (the published monthly commentary)"],
   // The reviewer itself
   [/^\.github\//, "workflows and the reviewer itself"],
   [/^gateway\/src\/(change-rules|change-review|oidc)\.js$/, "the reviewer itself"], [/^scripts\/change_review\.mjs$/, "the reviewer itself"],

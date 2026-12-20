@@ -20,12 +20,14 @@ the people in the loop are labelled simulated reviewers, as everywhere else.
    - `history/<date>.json`: each night's report;
    - `nights.json`: one line per night;
    - `agents.json`: what each agent did (decisions so far and this month, how many went to a person, its most common reasons, and its latest decisions with their sign-offs, each pointing to its ledger entry). The Agents view on the How it's run page reads it. Built by `engine/insurer/sim/activity.py`; rerun with `python -m insurer nightly ... --agents agents.json`.
+   - `analytics.json` and `analytics.csv`: the monthly dataset behind the Company data page, one row per simulated month (see [analytics.md](analytics.md)).
    The night's full decision ledger is kept as a workflow artifact for 90 days.
 5. **03:17 UTC.** The live service checks the night. First it applies fixed rules: the night ran, the ledger
    verifies, solvency is at or above the 150% risk appetite, gate A passes, gate B hasn't failed, the audit sample is
    clean, and the visitor book arrived. Then the independent checker model (Qwen, a different model family from the
    working agents) reads the headline figures and gives its view. The results are public at `GET /api/ops/checks`,
-   with the number of clean nights in a row. The target is 14.
+   with the number of clean nights in a row. The target is 14. Straight after, Gemma writes the month's management
+   commentary for the Company data page, checked by a number rule and by Qwen (see [analytics.md](analytics.md)).
 
 ## What leaves the live service
 

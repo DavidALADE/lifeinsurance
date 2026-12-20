@@ -566,8 +566,8 @@
   "clean_month_quiet": true
  },
  "live_ai": {
-  "gateway_tests": 77,
-  "gateway_tests_passed": 77,
+  "gateway_tests": 82,
+  "gateway_tests_passed": 82,
   "injection_tests": [
    [
     true,
@@ -874,6 +874,80 @@
    "other_months_clean": true,
    "gate_a": true
   }
+ },
+ "analytics": {
+  "runs": {
+   "base": {
+    "months": 60,
+    "measures": 46,
+    "reconciliation": [],
+    "checks": 7,
+    "recompute_differences": [],
+    "rules_commentary_passes": 60,
+    "planted_numbers": 60,
+    "planted_caught": 60,
+    "totals": {
+     "months": 60,
+     "applications": 6000,
+     "policies_issued": 4108,
+     "premiums_collected_gbp": 27769670.17,
+     "claims_paid_gbp": 6800000,
+     "first_time_collection_rate": 0.9925,
+     "complaints_opened": 1347,
+     "decisions": 32034,
+     "sign_offs": 3408,
+     "in_force_at_end": 3562,
+     "lowest_solvency_ratio": 3.298
+    }
+   },
+   "seed_7": {
+    "months": 60,
+    "measures": 46,
+    "reconciliation": [],
+    "checks": 7,
+    "recompute_differences": [],
+    "rules_commentary_passes": 60,
+    "planted_numbers": 60,
+    "planted_caught": 60,
+    "totals": {
+     "months": 60,
+     "applications": 6000,
+     "policies_issued": 4147,
+     "premiums_collected_gbp": 26594805.8,
+     "claims_paid_gbp": 12130195.98,
+     "first_time_collection_rate": 0.9932,
+     "complaints_opened": 1276,
+     "decisions": 32066,
+     "sign_offs": 3439,
+     "in_force_at_end": 3609,
+     "lowest_solvency_ratio": 4.198
+    }
+   },
+   "seed_42": {
+    "months": 60,
+    "measures": 46,
+    "reconciliation": [],
+    "checks": 7,
+    "recompute_differences": [],
+    "rules_commentary_passes": 60,
+    "planted_numbers": 60,
+    "planted_caught": 60,
+    "totals": {
+     "months": 60,
+     "applications": 6000,
+     "policies_issued": 4091,
+     "premiums_collected_gbp": 29621612.51,
+     "claims_paid_gbp": 12500000,
+     "first_time_collection_rate": 0.9927,
+     "complaints_opened": 1307,
+     "decisions": 32032,
+     "sign_offs": 3459,
+     "in_force_at_end": 3540,
+     "lowest_solvency_ratio": 1.728
+    }
+   }
+  },
+  "measures": 46
  },
  "settings": {
   "years": 5,

@@ -84,6 +84,7 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
     # Visitors' policies (section 8) have their own, real events, so the simulated world only acts on its own people.
     synthetic = lambda: [p for p in company.in_force() if not p.get("visitor")]  # noqa: E731
     for m in range(months):
+        company.month_marks.append(len(o.ledger))
         if rates is not None:
             company.mark_to_market(rates.curve if m == 0 else rates.step())
         if visitors is not None:

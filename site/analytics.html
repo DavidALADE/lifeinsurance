@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company data | Larkfield Life</title>
+<meta name="description" content="The fictional Larkfield Life's figures month by month: business, money, risk, AI operations and back-office teams, with downloads.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 40 40' aria-hidden='true'><circle cx='20' cy='20' r='19' fill='%232f5d50'/><path d='M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z' fill='%23e8b04a'/></svg>">
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Demonstration only.</strong> Larkfield Life is a fictional company, not an authorised insurer. No real cover is offered, nothing is sold and no payment is taken. Please use made-up details. <a href="about-this-demo.html">About this demo</a></div>
+<header class="site"><div class="wrap">
+<a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2f5d50"/><path d="M9 27c4-9 9-13 15-14-3 3-5 6-6 9 3-4 7-6 12-6-5 3-8 7-9 11H9z" fill="#e8b04a"/></svg><span>Larkfield Life <small class="muted">Company data</small></span></a>
+<nav class="main hir"><a href="#commentary">This month</a><a href="#charts">Charts</a><a href="#live">Live website</a><a href="#data">Data</a><a href="how-its-run.html">How it's run</a></nav>
+</div></header>
+<main class="hir analytics">
+
+<div class="page-head"><div class="wrap"><h1>Company data</h1>
+<p class="lead">How Larkfield Life is doing, month by month: new business, money, risk and customers, the AI operation and each back-office team. Every figure is worked out from the company's decision ledger, every measure has a published definition, and every number can be downloaded and recomputed.</p>
+<p class="muted">Two time scales. The company runs one simulated month each night, so it has only lived a few months so far (the solid line). The same company carried on for five years shows where it is heading (the thin line), and the shaded band is the range across three different random seeds: how much of the result is luck. All of it is simulated with synthetic customers, plus visitors' fictional policies.</p></div></div>
+
+<section id="commentary"><div class="wrap">
+<h2>This month</h2>
+<div class="controls" role="group" aria-label="Choose a month">
+<label for="month-pick">Month</label> <select id="month-pick" disabled><option>Loading…</option></select>
+</div>
+<div id="tiles" class="tiles" aria-live="polite"></div>
+<div class="card commentary"><h3>Management commentary</h3><div id="commentary-body" class="muted">Loading…</div></div>
+<div id="reconciliation" class="muted"></div>
+</div></section>
+
+<section id="charts"><div class="wrap">
+<h2>Over time</h2>
+<div class="controls" role="tablist" aria-label="Choose a group of measures" id="groups"></div>
+<p class="legend-row" aria-hidden="true"><span class="key solid"></span> This company so far <span class="key thin"></span> Same company over five years <span class="key band"></span> Range across three seeds <span class="key now"></span> Tonight</p>
+<div id="chart-grid" class="chart-grid"><p class="muted">Loading…</p></div>
+<details><summary>The figures as a table</summary><div class="table-scroll"><table class="examples" id="group-table"><thead></thead><tbody></tbody></table></div></details>
+</div></section>
+
+<section id="live"><div class="wrap">
+<h2>The live website</h2>
+<p>What visitors did on the website, as daily totals over the last 90 days (records are deleted after 90 days). No names, policy numbers or message text: totals only. No cookies or outside analytics tools are used.</p>
+<div id="live-tiles" class="tiles"></div>
+<div id="live-grid" class="chart-grid"><p class="muted">Loading…</p></div>
+</div></section>
+
+<section id="data"><div class="wrap">
+<h2>Data and definitions</h2>
+<p id="downloads">Downloads: <a href="https://raw.githubusercontent.com/DavidALADE/lifeinsurance/ops-data/analytics.csv">monthly dataset (CSV)</a> · <a href="https://raw.githubusercontent.com/DavidALADE/lifeinsurance/ops-data/analytics.json">with definitions and totals (JSON)</a> · <a href="data/analytics-projection.json">five-year runs (JSON)</a> · <a href="https://github.com/DavidALADE/lifeinsurance/blob/main/docs/analytics.md">method</a></p>
+<p>Check the headline figures yourself: <code>python scripts/recompute_analytics.py</code> downloads the CSV, adds the columns up with nothing but Python's standard library, and compares the answers with the published totals.</p>
+<div class="table-scroll"><table class="examples" id="dictionary"><thead><tr><th>Measure</th><th>Group</th><th>Unit</th><th>Definition</th><th>Source</th></tr></thead><tbody><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table></div>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div><strong>Larkfield Life</strong><br>Level term life insurance</div>
+<div><a href="life-insurance.html">Life insurance</a><br><a href="quote.html">Get a quote</a><br><a href="claims.html">Make a claim</a><br><a href="policy.html">My account</a></div>
+<div><a href="help.html">Help and FAQs</a><br><a href="about-this-demo.html">About this demo</a><br><a href="privacy.html">Privacy</a><br><a href="https://github.com/DavidALADE/lifeinsurance/issues/new/choose">Report a problem</a><br><a href="https://github.com/DavidALADE/lifeinsurance">Source code</a></div>
+</div>
+<p class="legal">Larkfield Life is a fictional company created for a public demonstration. It is not authorised by the Prudential Regulation Authority or regulated by the Financial Conduct Authority, it is not on the Financial Services Register, and it does not provide insurance. Prices shown are calculated from published UK death rates for demonstration purposes only and are not offers of cover.</p>
+</div></footer>
+
+<script src="js/analytics.js"></script>
+</body>
+</html>

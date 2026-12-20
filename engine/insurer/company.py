@@ -67,6 +67,7 @@ class Company:
     complaints: dict[str, dict[str, Any]] = field(default_factory=dict)
     claims: dict[str, dict[str, Any]] = field(default_factory=dict)
     monthly: list[dict[str, Any]] = field(default_factory=list)
+    month_marks: list[int] = field(default_factory=list)  # ledger length when each month began (section 16)
     month_index: int = 0
     curve: dict[int, float] | None = None  # this month's gilt spot curve, if markets are simulated
     filings: list[dict[str, Any]] = field(default_factory=list)
