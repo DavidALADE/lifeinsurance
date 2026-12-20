@@ -1,56 +1,62 @@
 {
- "night": 2,
- "date": "2026-12-19",
+ "night": 3,
+ "date": "2026-12-20",
  "launch": "2026-12-18",
- "simulated_month": "M2027-02",
+ "simulated_month": "M2027-03",
  "book": {
-  "synthetic_policies": 71,
+  "synthetic_policies": 109,
   "visitor_policies": 2,
   "visitor_policies_skipped": 1,
   "visitor_status": {
    "in_force": 2
   },
-  "in_force": 73
+  "in_force": 111
  },
- "solvency_ratio": 6.092,
- "own_funds_gbp": 5045300.36,
+ "solvency_ratio": 6.245,
+ "own_funds_gbp": 5013163.11,
  "risk_appetite_min_solvency": 1.5,
  "investments_gbp": {
-  "cash": 252666.91,
-  "gilts_short": 89900.21,
-  "gilts_medium": 1366483.23,
-  "gilts_long": 3344287.9
+  "cash": 251255.73,
+  "gilts_short": 181137.85,
+  "gilts_medium": 1519220.66,
+  "gilts_long": 3073500.26
  },
  "risk": {
-  "month": "M2027-02",
+  "month": "M2027-03",
   "alerts": [
    {
     "severity": "medium",
-    "area": "fairness:sex",
-    "finding": "Adverse underwriting outcomes 8% for sex=M vs 2% for sex=F; investigate whether the manual explains it",
+    "area": "fairness:imd_quintile",
+    "finding": "Adverse underwriting outcomes 9% for imd_quintile=1 vs 3% for imd_quintile=5; investigate whether the manual explains it",
+    "source": "rules"
+   },
+   {
+    "severity": "medium",
+    "area": "fairness:age_band",
+    "finding": "Adverse underwriting outcomes 6% for age_band=50s vs 0% for age_band=40s; investigate whether the manual explains it",
     "source": "rules"
    }
   ],
-  "summary": "1 rule-based alert(s)."
+  "summary": "2 rule-based alert(s)."
  },
  "audit": {
-  "month": "M2027-02",
+  "month": "M2027-03",
   "cases_replayed": 5,
   "entries_checked": 20,
   "findings": [],
   "assessment": "No exceptions found in the sample."
  },
  "summary": {
-  "months": 2,
-  "applications": 100,
+  "months": 3,
+  "applications": 150,
   "new_business_outcomes": {
-   "policy_issued": 71,
-   "withdrawn": 25,
+   "policy_issued": 109,
+   "withdrawn": 37,
    "postponed": 3,
    "declined": 1
   },
   "policies": {
-   "in_force": 73
+   "in_force": 111
   },
   "claims": {},
   "complaints": {
@@ -58,61 +64,64 @@
    "upheld": 3
   },
   "human_sign_offs": {
-   "large_sum_assured": 20,
-   "underwriting_referral": 2,
-   "health_based_adverse_decision": 4
+   "large_sum_assured": 29,
+   "underwriting_referral": 3,
+   "health_based_adverse_decision": 4,
+   "vulnerable_customer": 1,
+   "regulatory_return": 1
   },
   "decisions_by_agent": {
-   "sales": 100,
-   "medical_intake": 100,
-   "underwriting": 100,
-   "pricing": 96,
-   "onboarding": 71,
-   "customer_service": 3,
-   "finance": 2,
-   "investment": 2,
-   "actuarial": 2,
-   "risk_compliance": 2,
-   "internal_audit": 2
+   "sales": 150,
+   "medical_intake": 150,
+   "underwriting": 150,
+   "pricing": 146,
+   "onboarding": 109,
+   "customer_service": 5,
+   "finance": 3,
+   "investment": 3,
+   "actuarial": 3,
+   "risk_compliance": 3,
+   "internal_audit": 3,
+   "regulatory_reporting": 1
   },
   "decisions_by_implementation": {
-   "rules": 480
+   "rules": 726
   },
   "basis_changes": [],
   "returns": {
-   "filed": 0,
-   "accepted_by_regulator": 0
+   "filed": 1,
+   "accepted_by_regulator": 1
   },
   "last_month": {
-   "month": "M2027-02",
-   "in_force": 73,
-   "solvency_ratio": 6.092,
-   "own_funds_gbp": 5045300.36,
-   "net_cash_flow_gbp": -17995.91,
-   "investment_income_gbp": 8277.5,
-   "scr_gbp": 828227.91,
+   "month": "M2027-03",
+   "in_force": 111,
+   "solvency_ratio": 6.245,
+   "own_funds_gbp": 5013163.11,
+   "net_cash_flow_gbp": -14702.78,
+   "investment_income_gbp": 8161.88,
+   "scr_gbp": 802693.75,
    "reserves_net_gbp": 0.0,
-   "gilt_10y": 0.0141,
+   "gilt_10y": 0.01504,
    "actual_to_expected_deaths": 0.0,
    "basis": "ONS-2023-25-BUY",
-   "alerts": 1,
+   "alerts": 2,
    "audit_findings": 0
   },
   "ledger": {
-   "entries": 1133,
+   "entries": 1706,
    "verified": true,
-   "head": "7cd431ba9d571d4a825aa60b68ef4a8288d858b1c507a3ca75696bc9afb73cc8"
+   "head": "74da74aa57132c199398874065f999e22cd647ccba609914b1a3f59294eeb47c"
   },
   "rates": {
    "kind": "historical",
    "start": "2016-01",
-   "end": "historical:2016-02-29"
+   "end": "historical:2016-03-31"
   },
   "gates": {
    "A": {
     "gate": "A",
     "passed": true,
-    "quotes": 96,
+    "quotes": 146,
     "declines_and_postponements": 4,
     "claims": 0,
     "failures": [],
@@ -122,13 +131,12 @@
     "gate": "B",
     "passed": false,
     "status": "not_yet_assessable",
-    "months": 2,
+    "months": 3,
     "min_solvency_ratio": 5.974,
-    "returns_reviewed": 0,
-    "returns_accepted": 0,
+    "returns_reviewed": 1,
+    "returns_accepted": 1,
     "failures": [
-     "only 0.2 simulated years; gate B needs 3",
-     "no returns were filed and reviewed"
+     "only 0.2 simulated years; gate B needs 3"
     ]
    }
   }
@@ -163,20 +171,35 @@
    "basis": "ONS-2023-25-BUY",
    "alerts": 1,
    "audit_findings": 0
+  },
+  {
+   "month": "M2027-03",
+   "in_force": 111,
+   "solvency_ratio": 6.245,
+   "own_funds_gbp": 5013163.11,
+   "net_cash_flow_gbp": -14702.78,
+   "investment_income_gbp": 8161.88,
+   "scr_gbp": 802693.75,
+   "reserves_net_gbp": 0.0,
+   "gilt_10y": 0.01504,
+   "actual_to_expected_deaths": 0.0,
+   "basis": "ONS-2023-25-BUY",
+   "alerts": 2,
+   "audit_findings": 0
   }
  ],
  "intake": {
   "export_ok": true,
-  "added": 2,
+  "added": 0,
   "updated": 0,
   "kept": 3
  },
  "ledger": {
   "verified": true,
-  "entries": 1133,
-  "head_hash": "7cd431ba9d571d4a825aa60b68ef4a8288d858b1c507a3ca75696bc9afb73cc8",
+  "entries": 1706,
+  "head_hash": "74da74aa57132c199398874065f999e22cd647ccba609914b1a3f59294eeb47c",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
- "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-19 --applicants-per-month 50",
+ "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-20 --applicants-per-month 50",
  "ok": true
 }

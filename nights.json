@@ -20,5 +20,16 @@
   "solvency_ratio": 6.092,
   "gate_a": true,
   "gate_b": "not_yet_assessable"
+ },
+ {
+  "date": "2026-12-20",
+  "night": 3,
+  "simulated_month": "M2027-03",
+  "ok": true,
+  "export_ok": true,
+  "visitor_policies": 2,
+  "solvency_ratio": 6.245,
+  "gate_a": true,
+  "gate_b": "not_yet_assessable"
  }
 ]

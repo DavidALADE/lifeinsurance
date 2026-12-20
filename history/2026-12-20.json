@@ -1,0 +1,158 @@
+{
+ "night": 3,
+ "date": "2026-12-20",
+ "launch": "2026-12-18",
+ "simulated_month": "M2027-03",
+ "book": {
+  "synthetic_policies": 109,
+  "visitor_policies": 2,
+  "visitor_policies_skipped": 1,
+  "visitor_status": {
+   "in_force": 2
+  },
+  "in_force": 111
+ },
+ "solvency_ratio": 6.245,
+ "own_funds_gbp": 5013163.11,
+ "risk_appetite_min_solvency": 1.5,
+ "investments_gbp": {
+  "cash": 251255.73,
+  "gilts_short": 181137.85,
+  "gilts_medium": 1519220.66,
+  "gilts_long": 3073500.26
+ },
+ "risk": {
+  "month": "M2027-03",
+  "alerts": [
+   {
+    "severity": "medium",
+    "area": "fairness:imd_quintile",
+    "finding": "Adverse underwriting outcomes 9% for imd_quintile=1 vs 3% for imd_quintile=5; investigate whether the manual explains it",
+    "source": "rules"
+   },
+   {
+    "severity": "medium",
+    "area": "fairness:age_band",
+    "finding": "Adverse underwriting outcomes 6% for age_band=50s vs 0% for age_band=40s; investigate whether the manual explains it",
+    "source": "rules"
+   }
+  ],
+  "summary": "2 rule-based alert(s)."
+ },
+ "audit": {
+  "month": "M2027-03",
+  "cases_replayed": 5,
+  "entries_checked": 20,
+  "findings": [],
+  "assessment": "No exceptions found in the sample."
+ },
+ "summary": {
+  "months": 3,
+  "applications": 150,
+  "new_business_outcomes": {
+   "policy_issued": 109,
+   "withdrawn": 37,
+   "postponed": 3,
+   "declined": 1
+  },
+  "policies": {
+   "in_force": 111
+  },
+  "claims": {},
+  "complaints": {
+   "opened": 3,
+   "upheld": 3
+  },
+  "human_sign_offs": {
+   "large_sum_assured": 29,
+   "underwriting_referral": 3,
+   "health_based_adverse_decision": 4,
+   "vulnerable_customer": 1,
+   "regulatory_return": 1
+  },
+  "decisions_by_agent": {
+   "sales": 150,
+   "medical_intake": 150,
+   "underwriting": 150,
+   "pricing": 146,
+   "onboarding": 109,
+   "customer_service": 5,
+   "finance": 3,
+   "investment": 3,
+   "actuarial": 3,
+   "risk_compliance": 3,
+   "internal_audit": 3,
+   "regulatory_reporting": 1
+  },
+  "decisions_by_implementation": {
+   "rules": 726
+  },
+  "basis_changes": [],
+  "returns": {
+   "filed": 1,
+   "accepted_by_regulator": 1
+  },
+  "last_month": {
+   "month": "M2027-03",
+   "in_force": 111,
+   "solvency_ratio": 6.245,
+   "own_funds_gbp": 5013163.11,
+   "net_cash_flow_gbp": -14702.78,
+   "investment_income_gbp": 8161.88,
+   "scr_gbp": 802693.75,
+   "reserves_net_gbp": 0.0,
+   "gilt_10y": 0.01504,
+   "actual_to_expected_deaths": 0.0,
+   "basis": "ONS-2023-25-BUY",
+   "alerts": 2,
+   "audit_findings": 0
+  },
+  "ledger": {
+   "entries": 1706,
+   "verified": true,
+   "head": "74da74aa57132c199398874065f999e22cd647ccba609914b1a3f59294eeb47c"
+  },
+  "rates": {
+   "kind": "historical",
+   "start": "2016-01",
+   "end": "historical:2016-03-31"
+  },
+  "gates": {
+   "A": {
+    "gate": "A",
+    "passed": true,
+    "quotes": 146,
+    "declines_and_postponements": 4,
+    "claims": 0,
+    "failures": [],
+    "failure_count": 0
+   },
+   "B": {
+    "gate": "B",
+    "passed": false,
+    "status": "not_yet_assessable",
+    "months": 3,
+    "min_solvency_ratio": 5.974,
+    "returns_reviewed": 1,
+    "returns_accepted": 1,
+    "failures": [
+     "only 0.2 simulated years; gate B needs 3"
+    ]
+   }
+  }
+ },
+ "intake": {
+  "export_ok": true,
+  "added": 0,
+  "updated": 0,
+  "kept": 3
+ },
+ "ledger": {
+  "verified": true,
+  "entries": 1706,
+  "head_hash": "74da74aa57132c199398874065f999e22cd647ccba609914b1a3f59294eeb47c",
+  "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
+ },
+ "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-20 --applicants-per-month 50",
+ "ok": true
+}
