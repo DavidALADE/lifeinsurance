@@ -137,7 +137,7 @@
   "ledger": {
    "entries": 2471,
    "verified": true,
-   "head": "908926726880f5c823c0840c03b7bc2b72c2f1088ffc5ede4652ed777d12e884"
+   "head": "c6dd64582964414b1759059fc59fd61f3ab6b11dd6e6dad46059f31035328d66"
   },
   "rates": {
    "kind": "historical",
@@ -3334,7 +3334,7 @@
  "ledger": {
   "verified": true,
   "entries": 2471,
-  "head_hash": "908926726880f5c823c0840c03b7bc2b72c2f1088ffc5ede4652ed777d12e884",
+  "head_hash": "c6dd64582964414b1759059fc59fd61f3ab6b11dd6e6dad46059f31035328d66",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
  "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-21 --applicants-per-month 50",
