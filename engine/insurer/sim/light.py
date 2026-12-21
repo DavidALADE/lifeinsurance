@@ -187,7 +187,11 @@ def run_light(months: int = 12, applicants_per_month: int = 100, seed: int = 1, 
                                 "capital_step": cap["step_now"], "projected_min": cap["projected_min"]["base"],
                                 "alerts": len(risk["alerts"]), "audit_findings": len(audit["findings"]),
                                 "collections": _desk_line(company.money.months[-1])})
+        before = len(company.in_force())
         company.close_month()
+        # Section 22: count the book after the month's expiries, the same moment the books and the analytics check use.
+        company.monthly[-1]["expired"] = before - company.in_force_at_month_end
+        company.monthly[-1]["in_force"] = company.in_force_at_month_end
     if humans:
         simulated_humans(company, world.accepts_quote)
         review_new_filings(company)

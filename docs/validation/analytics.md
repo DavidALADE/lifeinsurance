@@ -7,7 +7,7 @@
 
 
 ## What it does
-Each night the engine builds one row per simulated month and 75 measures, straight from the
+Each night the engine builds one row per simulated month and 76 measures, straight from the
 decision ledger, with a published definition for each. The Company data page draws it, and a short commentary on the
 month is written by Gemma and checked before it is shown. How it works: [docs/analytics.md](../analytics.md).
 

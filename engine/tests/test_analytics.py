@@ -54,3 +54,30 @@ def test_csv_alone_recomputes_the_published_totals():
     _, rows = _run()
     parsed = list(csv.DictReader(io.StringIO(A.to_csv(rows))))
     assert compare(recompute(parsed), A.totals(rows)) == []
+
+
+def test_policies_reaching_the_end_of_their_term_keep_the_dataset_in_step_with_the_books(monkeypatch):
+    """Build plan section 22: from about 2032 policies expire at month-end; the dataset must count them the same way."""
+    from insurer.company import Company, add_months
+    from datetime import date
+    original = Company.accept_quote
+
+    def short_term(self, case_id):
+        case = original(self, case_id)
+        short = [p for p in self.policies.values() if p.get("_short")]
+        if len(short) < 5 and self.policies:
+            p = list(self.policies.values())[-1]
+            if not p.get("_short") and p["status"] == "in_force":
+                p["_short"] = True
+                p["end_date"] = add_months(date.fromisoformat(p["start_date"]), 5).isoformat()  # ends in the run's last month
+        return case
+
+    monkeypatch.setattr(Company, "accept_quote", short_term)
+    company, rows = _run()
+    expired = sum(1 for p in company.policies.values() if p["status"] == "expired")
+    assert expired >= 1
+    assert sum(r["expiries"] for r in rows) == expired
+    assert rows[-1]["expiries"] >= 1
+    checks = A.reconcile(company, rows)
+    assert all(c["passed"] for c in checks), checks
+    assert rows[-1]["in_force"] == company.in_force_at_month_end

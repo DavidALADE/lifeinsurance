@@ -13,6 +13,8 @@
    arrears, the bank reconciliation, suspense and the month-end close pack.
    Section 16 adds ops/analytics.json (the monthly dataset with its data dictionary, totals, reconciliation and a
    rules-written commentary) and ops/analytics.csv (the same rows, one per simulated month).
+   Section 22 adds ops/executive.json (the executive dashboard: eight numbers with their status, source, owner and
+   refresh, and how the company's data is kept).
 
 Everything written to ops/ is public. It holds no names, dates of birth, contact or bank details: the export
 never contained them.
@@ -98,6 +100,7 @@ def main(argv=None) -> int:
           and all(c["passed"] for c in report["analytics"]["reconciliation"]))
     report["ok"] = ok
     an = report.pop("analytics")
+    ex = report.pop("executive")
     report["analytics"] = {k: v for k, v in an.items() if k != "rows"}  # the rows are in analytics.json and .csv
     (ops / "latest.json").write_text(json.dumps(report, indent=1))
     (ops / "history" / f"{args.today}.json").write_text(json.dumps({k: v for k, v in report.items() if k != "monthly"}, indent=1))
@@ -105,6 +108,7 @@ def main(argv=None) -> int:
     (ops / "analytics.json").write_text(json.dumps({"night": report["night"], "date": args.today, "dictionary": MEASURES, **an},
                                                    separators=(",", ":")))
     (ops / "analytics.csv").write_text(to_csv(an["rows"]))
+    (ops / "executive.json").write_text(json.dumps({"night": report["night"], "date": args.today, **ex}, indent=1))
 
     activity = agent_activity(Ledger(args.ledger))
     (ops / "agents.json").write_text(json.dumps({"night": report["night"], "date": args.today, **activity}, separators=(",", ":")))
