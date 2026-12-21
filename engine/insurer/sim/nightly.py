@@ -74,7 +74,8 @@ def run_nightly(policies: list[dict[str, Any]], launch: str, today: str, seed: i
         "summary": summary, "monthly": company.monthly,
         "collections": collections_desk(company),
         "finance": finance_desk(company),
-        "analytics": analytics_pack(company),
+        "analytics": (an := analytics_pack(company)),
+        "executive": executive_pack(company, an),
     }
 
 
@@ -85,6 +86,12 @@ def analytics_pack(company) -> dict[str, Any]:
     rows = A.monthly_dataset(company)
     return {"rows": rows, "totals": A.totals(rows), "reconciliation": A.reconcile(company, rows),
             "commentary_rules": A.rules_commentary(rows), "method": "docs/analytics.md"}
+
+
+def executive_pack(company, an: dict[str, Any]) -> dict[str, Any]:
+    """Section 22: the executive dashboard's eight numbers, read from the same rows as the Company data page."""
+    from ..executive import executive
+    return executive(company, an["rows"], an["reconciliation"], ledger_verified=company.ledger.verify().ok)
 
 
 def finance_desk(company) -> dict[str, Any] | None:

@@ -42,7 +42,7 @@ them. This pack gives the key figures for write-ups, each with its source and ho
 * Limitation: how simulated customers reply is illustrative, not measured.
 
 ## 5b. Company data
-* 75 measures a month, each with a published definition, built from the decision ledger; the dataset agrees with the books on every check in every run. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/analytics.md).
+* 76 measures a month, each with a published definition, built from the decision ledger; the dataset agrees with the books on every check in every run. [Report](https://github.com/DavidALADE/lifeinsurance/blob/main/docs/validation/analytics.md).
 * The AI's monthly commentary is shown only if every number in it is in the dataset and a second AI agrees: **180 of 180** planted wrong figures caught by the number rule.
 * Anyone can recompute the headline figures from the published CSV: `python scripts/recompute_analytics.py`.
 
