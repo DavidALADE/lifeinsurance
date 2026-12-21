@@ -1,0 +1,521 @@
+{
+ "night": 4,
+ "date": "2026-12-21",
+ "month": "M2027-04",
+ "tiles": [
+  {
+   "id": "solvency",
+   "title": "Solvency",
+   "question": "Can we keep every promise, with the buffer the regulator wants?",
+   "status": "on_track",
+   "status_label": "On track",
+   "why": "Own funds against the buffer the regulator requires. Our appetite is 150%; the regulator's minimum is 100%.",
+   "thresholds": "On track at 150% or more; Watch from 130% to 150%; Act below 130% (the capital ladder, section 19).",
+   "headline": {
+    "value": 6.305,
+    "unit": "ratio"
+   },
+   "previous": 6.24,
+   "extra": [
+    {
+     "label": "Capital ladder step",
+     "value": "Within appetite (150% or more)",
+     "unit": "text"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": 5.968
+    },
+    {
+     "month": "M2027-02",
+     "value": 6.193
+    },
+    {
+     "month": "M2027-03",
+     "value": 6.24
+    },
+    {
+     "month": "M2027-04",
+     "value": 6.305
+    }
+   ],
+   "trend_measure": "solvency_ratio",
+   "source": "The Actuarial team's month-end valuation of every policy, and the Finance team's capital check",
+   "owner": "Chief Finance Officer (the Chief Actuary calculates it)",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "Own funds must equal the books to the penny (the month-end close); the valuation is replayed by internal audit",
+   "measures": [
+    "solvency_ratio"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/how-its-run.html#finance"
+  },
+  {
+   "id": "own_funds",
+   "title": "Own funds and profit",
+   "question": "Is the company making money?",
+   "status": "none",
+   "status_label": "No target yet",
+   "why": "What would be left if every promise were settled today. No target until the yearly budget exists.",
+   "thresholds": "No status until the yearly budget (section 20) exists; then against budget.",
+   "headline": {
+    "value": 4903068.29,
+    "unit": "gbp"
+   },
+   "previous": 5016187.61,
+   "extra": [
+    {
+     "label": "Profit so far in 2027",
+     "value": -96931.71,
+     "unit": "gbp"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": 4975581.38
+    },
+    {
+     "month": "M2027-02",
+     "value": 5045912.8
+    },
+    {
+     "month": "M2027-03",
+     "value": 5016187.61
+    },
+    {
+     "month": "M2027-04",
+     "value": 4903068.29
+    }
+   ],
+   "trend_measure": "own_funds_gbp",
+   "source": "The books: the trial balance and the own funds bridge, closed each month by the Finance team",
+   "owner": "Chief Finance Officer",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "The trial balance must balance and the bridge must add up, or the month does not close",
+   "measures": [
+    "own_funds_gbp"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/how-its-run.html#finance"
+  },
+  {
+   "id": "growth",
+   "title": "Policies",
+   "question": "Are we growing?",
+   "status": "on_track",
+   "status_label": "On track",
+   "why": "Sales are open in full.",
+   "thresholds": "On track while the capital ladder allows full sales; Watch when it has halved them; Act when it has stopped them.",
+   "headline": {
+    "value": 142,
+    "unit": "count"
+   },
+   "previous": 110,
+   "extra": [
+    {
+     "label": "New policies this month",
+     "value": 34,
+     "unit": "count"
+    },
+    {
+     "label": "Ended this month (lapsed, cancelled or reached the end of the term)",
+     "value": 1,
+     "unit": "count"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": 35
+    },
+    {
+     "month": "M2027-02",
+     "value": 76
+    },
+    {
+     "month": "M2027-03",
+     "value": 110
+    },
+    {
+     "month": "M2027-04",
+     "value": 142
+    }
+   ],
+   "trend_measure": "in_force",
+   "source": "Policy records kept by the New customers team, plus visitors' policies from the website",
+   "owner": "Chief Executive",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "Policies in force must equal the book at month-end (Company data check)",
+   "measures": [
+    "in_force",
+    "policies_issued",
+    "lapses",
+    "cancellations",
+    "expiries"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/analytics.html"
+  },
+  {
+   "id": "collections",
+   "title": "Premiums collected",
+   "question": "Are customers paying?",
+   "status": "on_track",
+   "status_label": "On track",
+   "why": "Share of direct debits the bank paid on the collection date.",
+   "thresholds": "On track at 98% or more collected first time; Watch from 96% to 98%; Act below 96%.",
+   "headline": {
+    "value": 0.9857,
+    "unit": "share"
+   },
+   "previous": 0.9813,
+   "extra": [
+    {
+     "label": "Arrears at month end",
+     "value": 0.0,
+     "unit": "gbp"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": 1.0
+    },
+    {
+     "month": "M2027-02",
+     "value": 0.973
+    },
+    {
+     "month": "M2027-03",
+     "value": 0.9813
+    },
+    {
+     "month": "M2027-04",
+     "value": 0.9857
+    }
+   ],
+   "trend_measure": "first_time_collection_rate",
+   "source": "The Collections team's direct debit run and the bank's returns file",
+   "owner": "Chief Finance Officer",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "The bank must agree with the cash book every month; arrears must equal the arrears account",
+   "measures": [
+    "first_time_collection_rate",
+    "arrears_gbp"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/how-its-run.html#collections"
+  },
+  {
+   "id": "mortality",
+   "title": "Deaths against expected",
+   "question": "Are our prices right?",
+   "status": "too_early",
+   "status_label": "Too early to judge",
+   "why": "0.1 deaths expected so far: too few to judge yet.",
+   "thresholds": "On track from 0.8 to 1.2; Watch from 1.2 to 1.4 or below 0.7; Act above 1.4. Judged once at least 10 deaths were expected.",
+   "headline": {
+    "value": 0.0,
+    "unit": "ratio"
+   },
+   "previous": 0.0,
+   "extra": [
+    {
+     "label": "Deaths expected so far",
+     "value": 0.1,
+     "unit": "number"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": null
+    },
+    {
+     "month": "M2027-02",
+     "value": 0.0
+    },
+    {
+     "month": "M2027-03",
+     "value": 0.0
+    },
+    {
+     "month": "M2027-04",
+     "value": 0.0
+    }
+   ],
+   "trend_measure": "actual_to_expected_deaths",
+   "source": "Claims records, and the Actuarial team's expected deaths on the pricing basis",
+   "owner": "Chief Actuary",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "The Chief Actuary reviews prices every December; a change needs their signature",
+   "measures": [
+    "actual_to_expected_deaths"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/analytics.html"
+  },
+  {
+   "id": "fairness",
+   "title": "Customers treated fairly",
+   "question": "Are customers getting good outcomes?",
+   "status": "too_early",
+   "status_label": "Too early to judge",
+   "why": "4 of 6 complaints closed in the last 12 months were upheld.",
+   "thresholds": "On track when under half of complaints closed in the last 12 months were upheld; Watch from half to three quarters; Act above three quarters. Judged once at least 10 were closed.",
+   "headline": {
+    "value": 7.04,
+    "unit": "per_1000"
+   },
+   "previous": 27.27,
+   "extra": [
+    {
+     "label": "Complaints upheld, last 12 months",
+     "value": "4 of 6",
+     "unit": "text"
+    },
+    {
+     "label": "Customers who may be vulnerable, this month",
+     "value": 2,
+     "unit": "count"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": 57.14
+    },
+    {
+     "month": "M2027-02",
+     "value": 0.0
+    },
+    {
+     "month": "M2027-03",
+     "value": 27.27
+    },
+    {
+     "month": "M2027-04",
+     "value": 7.04
+    }
+   ],
+   "trend_measure": "complaints_per_1000",
+   "source": "The Customer service team's record of every contact and complaint",
+   "owner": "Chief Operations",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "Every rejected complaint is signed by a person; deadlines are tracked to the day",
+   "measures": [
+    "complaints_per_1000",
+    "complaints_upheld",
+    "vulnerable_customers"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/how-its-run.html#agents"
+  },
+  {
+   "id": "people",
+   "title": "People in the loop",
+   "question": "Are the humans keeping up?",
+   "status": "on_track",
+   "status_label": "On track",
+   "why": "No sign-off waiting from an earlier month (0 waiting from this month).",
+   "thresholds": "On track when no sign-off is waiting from an earlier month; Act when one is.",
+   "headline": {
+    "value": 16,
+    "unit": "count"
+   },
+   "previous": 14,
+   "extra": [
+    {
+     "label": "Sign-offs per 100 decisions",
+     "value": 6.11,
+     "unit": "number"
+    },
+    {
+     "label": "Waiting from an earlier month",
+     "value": 0,
+     "unit": "count"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": 16
+    },
+    {
+     "month": "M2027-02",
+     "value": 16
+    },
+    {
+     "month": "M2027-03",
+     "value": 14
+    },
+    {
+     "month": "M2027-04",
+     "value": 16
+    }
+   ],
+   "trend_measure": "sign_offs",
+   "source": "The decision record: every AI decision and every human sign-off, in order",
+   "owner": "Chief Executive (each senior seat owns its own sign-offs)",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "Gate A: every required sign-off must come before the step it guards",
+   "measures": [
+    "sign_offs",
+    "sign_offs_per_100"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/how-its-run.html#decisions"
+  },
+  {
+   "id": "controls",
+   "title": "Controls",
+   "question": "Can we trust these numbers?",
+   "status": "watch",
+   "status_label": "Watch",
+   "why": "Every check passed. 3 risk alert(s) open: medium.",
+   "thresholds": "On track when every check passes and no alert is open; Watch when a medium alert is open; Act when a check fails or a high alert is open.",
+   "headline": {
+    "value": 7,
+    "unit": "count",
+    "of": 7
+   },
+   "previous": null,
+   "extra": [
+    {
+     "label": "Books closed",
+     "value": "Yes",
+     "unit": "text"
+    },
+    {
+     "label": "Decision record verified",
+     "value": "Yes",
+     "unit": "text"
+    },
+    {
+     "label": "Audit findings this month",
+     "value": 0,
+     "unit": "count"
+    },
+    {
+     "label": "Risk alerts",
+     "value": 3,
+     "unit": "count"
+    }
+   ],
+   "trend": [
+    {
+     "month": "M2027-01",
+     "value": 0
+    },
+    {
+     "month": "M2027-02",
+     "value": 1
+    },
+    {
+     "month": "M2027-03",
+     "value": 2
+    },
+    {
+     "month": "M2027-04",
+     "value": 3
+    }
+   ],
+   "trend_measure": "risk_alerts",
+   "source": "The month-end close, internal audit's replay of past cases, and the Risk team's monthly checks",
+   "owner": "Head of Internal Audit and Chief Risk Officer",
+   "refresh": "Nightly, 02:07 UK time",
+   "checked_by": "These are the checks; the decision record's chain of fingerprints is re-verified every night",
+   "measures": [
+    "books_closed",
+    "audit_findings",
+    "risk_alerts"
+   ],
+   "detail": "https://lifeinsurance.davidalade.com/how-its-run.html#company"
+  }
+ ],
+ "statuses": {
+  "on_track": "On track",
+  "watch": "Watch",
+  "act": "Act",
+  "too_early": "Too early to judge",
+  "none": "No target yet"
+ },
+ "data_path": [
+  {
+   "step": "Website",
+   "what": "Visitors apply, change policies, send messages and claim with made-up details.",
+   "where": "The customer site and its gateway"
+  },
+  {
+   "step": "Website database",
+   "what": "The gateway keeps visitors' records for 90 days, then deletes them.",
+   "where": "Cloudflare D1"
+  },
+  {
+   "step": "Nightly export",
+   "what": "Visitors' policies leave without names, dates of birth, contact or bank details, under a V- id.",
+   "where": "GET /api/book/export"
+  },
+  {
+   "step": "The company's night",
+   "what": "16 AI agents run the month for synthetic and visitors' policies; every decision and sign-off goes in the decision record.",
+   "where": "The engine, run by GitHub Actions at 02:07"
+  },
+  {
+   "step": "Books and valuation",
+   "what": "Journals, the month-end close, the valuation and capital check.",
+   "where": "Inside the night's run"
+  },
+  {
+   "step": "Published files",
+   "what": "The night's report, the Company data rows, this dashboard's numbers, each agent's decisions.",
+   "where": "The ops-data branch of the public repository"
+  },
+  {
+   "step": "Pages",
+   "what": "Company data, How it's run and this dashboard read the published files. They store nothing.",
+   "where": "lifeinsurance.davidalade.com"
+  }
+ ],
+ "data_stores": [
+  {
+   "store": "Website database",
+   "holds": "Visitors' applications, health answers, policies, messages, complaints and claims, all made up",
+   "kept": "90 days, then deleted",
+   "owner": "Chief Operations",
+   "checked": "Security red-team, privacy review, refusal of anything that looks like real personal data"
+  },
+  {
+   "store": "Anonymised book",
+   "holds": "Visitors' policies without names, dates of birth, contact or bank details",
+   "kept": "For as long as the policy runs, so the books stay whole after the website deletes it",
+   "owner": "Chief Risk Officer and compliance",
+   "checked": "The nightly run refuses an export it cannot read and keeps the last good book"
+  },
+  {
+   "store": "Synthetic population",
+   "holds": "People built from the 2021 Census 1% sample, ONS death rates and published health studies",
+   "kept": "Rebuilt the same way every night from a fixed seed",
+   "owner": "Chief Actuary",
+   "checked": "Totals compared with official figures (validation reports)"
+  },
+  {
+   "store": "Decision record",
+   "holds": "Every AI decision, its reasons and inputs, and every human sign-off",
+   "kept": "Rebuilt every night from launch; nothing can be edited without breaking the chain",
+   "owner": "Head of Internal Audit",
+   "checked": "A chain of fingerprints verified every night; internal audit replays a sample each month"
+  },
+  {
+   "store": "The books",
+   "holds": "Double-entry journals for every pound in and out, by account",
+   "kept": "Rebuilt every night from launch; each month closed and kept",
+   "owner": "Chief Finance Officer",
+   "checked": "Trial balance, bank, arrears, suppliers, reinsurance and own funds agreed every month"
+  },
+  {
+   "store": "Published files",
+   "holds": "The night's report, Company data rows and dictionary, dashboard numbers, agents' decisions",
+   "kept": "Latest night, plus one history file per night",
+   "owner": "Chief Executive",
+   "checked": "Company data must agree with the books and the decision record, or the night is marked not OK"
+  }
+ ],
+ "method": "docs/executive-dashboard.md"
+}
