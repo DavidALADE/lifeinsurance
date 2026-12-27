@@ -1,94 +1,94 @@
 {
- "night": 9,
- "date": "2026-12-26",
+ "night": 10,
+ "date": "2026-12-27",
  "launch": "2026-12-18",
- "simulated_month": "M2027-09",
+ "simulated_month": "M2027-10",
  "book": {
-  "synthetic_policies": 319,
+  "synthetic_policies": 354,
   "visitor_policies": 2,
   "visitor_policies_skipped": 1,
   "visitor_status": {
    "in_force": 2
   },
-  "in_force": 314
+  "in_force": 348
  },
- "solvency_ratio": 6.19,
- "own_funds_gbp": 5618559.09,
+ "solvency_ratio": 6.139,
+ "own_funds_gbp": 5287951.61,
  "risk_appetite_min_solvency": 1.5,
  "investments_gbp": {
-  "cash": 282796.54,
-  "gilts_short": 129738.55,
-  "gilts_medium": 2271648.55,
-  "gilts_long": 2971747.13
+  "cash": 266393.51,
+  "gilts_short": 163473.7,
+  "gilts_medium": 2147920.23,
+  "gilts_long": 2750082.84
  },
  "risk": {
-  "month": "M2027-09",
+  "month": "M2027-10",
   "alerts": [
    {
     "severity": "medium",
     "area": "fairness:region",
-    "finding": "Adverse underwriting outcomes 6% for region=E12000005 vs 0% for region=E12000008; investigate whether the manual explains it",
+    "finding": "Adverse underwriting outcomes 5% for region=E12000005 vs 0% for region=E12000008; investigate whether the manual explains it",
     "source": "rules"
    }
   ],
   "summary": "1 rule-based alert(s)."
  },
  "audit": {
-  "month": "M2027-09",
+  "month": "M2027-10",
   "cases_replayed": 5,
   "entries_checked": 20,
   "findings": [],
   "assessment": "No exceptions found in the sample."
  },
  "summary": {
-  "months": 9,
-  "applications": 450,
+  "months": 10,
+  "applications": 500,
   "new_business_outcomes": {
-   "policy_issued": 319,
-   "withdrawn": 121,
+   "policy_issued": 354,
+   "withdrawn": 136,
    "postponed": 8,
    "declined": 2
   },
   "policies": {
-   "in_force": 314,
+   "in_force": 348,
    "lapsed": 3,
-   "cancelled": 4
+   "cancelled": 5
   },
   "claims": {},
   "complaints": {
-   "opened": 18,
-   "upheld": 6
+   "opened": 25,
+   "upheld": 11
   },
   "human_sign_offs": {
-   "large_sum_assured": 88,
-   "underwriting_referral": 9,
+   "large_sum_assured": 96,
+   "underwriting_referral": 10,
    "health_based_adverse_decision": 11,
-   "invoice_over_5k": 27,
-   "complaint_rejection": 12,
+   "invoice_over_5k": 30,
+   "complaint_rejection": 14,
    "regulatory_return": 3,
-   "vulnerable_customer": 11,
+   "vulnerable_customer": 16,
    "suspense_decision": 2,
    "supplier_bank_change": 1
   },
   "decisions_by_agent": {
-   "sales": 450,
-   "medical_intake": 450,
-   "underwriting": 450,
-   "pricing": 440,
-   "onboarding": 319,
-   "customer_service": 40,
-   "collections": 14,
-   "finance": 56,
-   "payables": 76,
-   "investment": 9,
-   "actuarial": 9,
-   "risk_compliance": 12,
-   "internal_audit": 9,
-   "credit_control": 22,
+   "sales": 500,
+   "medical_intake": 500,
+   "underwriting": 500,
+   "pricing": 490,
+   "onboarding": 354,
+   "customer_service": 54,
+   "collections": 16,
+   "finance": 62,
+   "payables": 84,
+   "investment": 10,
+   "actuarial": 10,
+   "risk_compliance": 13,
+   "internal_audit": 10,
+   "credit_control": 25,
    "regulatory_reporting": 3
   },
   "decisions_by_implementation": {
-   "rules": 2359
+   "rules": 2631
   },
   "basis_changes": [],
   "returns": {
@@ -96,26 +96,26 @@
    "accepted_by_regulator": 3
   },
   "last_month": {
-   "month": "M2027-09",
-   "in_force": 314,
-   "solvency_ratio": 6.19,
-   "own_funds_gbp": 5618559.09,
-   "net_cash_flow_gbp": 11970.73,
-   "investment_income_gbp": 5264.38,
-   "scr_gbp": 907718.94,
+   "month": "M2027-10",
+   "in_force": 348,
+   "solvency_ratio": 6.139,
+   "own_funds_gbp": 5287951.61,
+   "net_cash_flow_gbp": 15065.27,
+   "investment_income_gbp": 6720.76,
+   "scr_gbp": 861437.8,
    "reserves_net_gbp": 0.0,
-   "gilt_10y": 0.00797,
+   "gilt_10y": 0.01288,
    "actual_to_expected_deaths": 0.0,
    "basis": "ONS-2023-25-BUY",
    "treaty": "ILLUSTRATIVE-QS-50",
    "capital_step": "normal",
-   "projected_min": 6.207,
+   "projected_min": 6.17,
    "alerts": 1,
    "audit_findings": 0,
    "collections": {
-    "collected_first_time_rate": 0.9968,
+    "collected_first_time_rate": 0.9971,
     "unpaid": 1,
-    "arrears_gbp": 533.4,
+    "arrears_gbp": 558.59,
     "lapses": 0,
     "unexplained": 0,
     "close": "closed",
@@ -126,20 +126,20 @@
    "expired": 0
   },
   "ledger": {
-   "entries": 5642,
+   "entries": 6285,
    "verified": true,
-   "head": "8a0c18410f76bd87625714c9430acd9b7b1ec5b51d2853d53ab377124e27b8f9"
+   "head": "59c20da93738bc9a5b0db886aea3c6482f19f09de57c211cbdfb68ed93eca546"
   },
   "rates": {
    "kind": "historical",
    "start": "2016-01",
-   "end": "historical:2016-09-30"
+   "end": "historical:2016-10-31"
   },
   "gates": {
    "A": {
     "gate": "A",
     "passed": true,
-    "quotes": 440,
+    "quotes": 490,
     "declines_and_postponements": 10,
     "claims": 0,
     "failures": [],
@@ -149,7 +149,7 @@
     "gate": "B",
     "passed": false,
     "status": "not_yet_assessable",
-    "months": 9,
+    "months": 10,
     "min_solvency_ratio": 5.968,
     "returns_reviewed": 3,
     "returns_accepted": 3,
@@ -429,28 +429,58 @@
     "payment_holidays": 0
    },
    "expired": 0
+  },
+  {
+   "month": "M2027-10",
+   "in_force": 348,
+   "solvency_ratio": 6.139,
+   "own_funds_gbp": 5287951.61,
+   "net_cash_flow_gbp": 15065.27,
+   "investment_income_gbp": 6720.76,
+   "scr_gbp": 861437.8,
+   "reserves_net_gbp": 0.0,
+   "gilt_10y": 0.01288,
+   "actual_to_expected_deaths": 0.0,
+   "basis": "ONS-2023-25-BUY",
+   "treaty": "ILLUSTRATIVE-QS-50",
+   "capital_step": "normal",
+   "projected_min": 6.17,
+   "alerts": 1,
+   "audit_findings": 0,
+   "collections": {
+    "collected_first_time_rate": 0.9971,
+    "unpaid": 1,
+    "arrears_gbp": 558.59,
+    "lapses": 0,
+    "unexplained": 0,
+    "close": "closed",
+    "arrears_cases_opened": 1,
+    "saved": 1,
+    "payment_holidays": 0
+   },
+   "expired": 0
   }
  ],
  "collections": {
   "month": {
-   "month": "M2027-09",
-   "collection_date": "2027-09-01",
-   "items": 314,
-   "collected_gbp": 69840.95,
+   "month": "M2027-10",
+   "collection_date": "2027-10-01",
+   "items": 348,
+   "collected_gbp": 77207.64,
    "unpaid": 1,
    "unpaid_by_reason": {
     "Refer to payer": 1
    },
-   "collected_first_time_rate": 0.9968,
+   "collected_first_time_rate": 0.9971,
    "not_collected_no_instruction": 0,
-   "advance_notices": 0,
+   "advance_notices": 1,
    "arrears": {
-    "policies": 1,
-    "gbp": 533.4,
+    "policies": 3,
+    "gbp": 558.59,
     "cleared_this_month": 0,
     "written_off_on_lapse_gbp": 0.0,
     "by_age_gbp": {
-     "0_30": 0.0,
+     "0_30": 25.19,
      "31_60": 0.0,
      "61_90": 0.0,
      "over_90": 533.4
@@ -458,32 +488,48 @@
     "instalment_plans_ended_gbp": 0.0
    },
    "reconciliation": {
-    "bank_lines": 3,
-    "matched_first_time": 2,
+    "bank_lines": 7,
+    "matched_first_time": 3,
     "explained": [
      {
-      "line": 126,
+      "line": 140,
+      "action": "refund_overpayment",
+      "policy_id": "P-C000447",
+      "matched_by": "reference"
+     },
+     {
+      "line": 141,
+      "action": "reverse_premium",
+      "policy_id": "P-C000147"
+     },
+     {
+      "line": 142,
+      "action": "reverse_premium",
+      "policy_id": "P-C000380"
+     },
+     {
+      "line": 143,
       "action": "post_expense"
      }
     ],
     "unexplained": []
    },
    "suspense": {
-    "items": 1,
-    "gbp": 184.48
+    "items": 0,
+    "gbp": 0
    },
    "money": {
     "arrears_received_gbp": 0.0,
-    "premium_reversals_gbp": 0.0,
-    "bank_charges_gbp": 87.8,
-    "overpayments_gbp": 0.0,
+    "premium_reversals_gbp": 25.19,
+    "bank_charges_gbp": 94.6,
+    "overpayments_gbp": 89.88,
     "suspense_received_gbp": 0.0,
-    "suspense_refunded_gbp": 0.0
+    "suspense_refunded_gbp": 184.48
    },
    "lapses": 0,
    "planted": {
-    "planted": 1,
-    "handled": 1
+    "planted": 4,
+    "handled": 4
    },
    "close": {
     "status": "closed",
@@ -491,27 +537,28 @@
     "review_id": null
    },
    "balances": {
-    "bank": -38542.01,
-    "books": -38542.01
+    "bank": -23476.74,
+    "books": -23476.74
    },
    "marks": {
     "bank": [
-     123,
-     136
+     136,
+     156
     ],
     "book": [
-     123,
-     136
+     136,
+     156
     ]
    },
    "credit": {
-    "month": "M2027-09",
+    "month": "M2027-10",
     "closed_arrangement": 1,
-    "letters": 1,
+    "letters": 2,
     "opened": 1,
     "opened_reason_0": 1,
     "replies": 1,
-    "support_move_date": 1,
+    "represented": 1,
+    "support_new_mandate": 1,
     "open_cases": 0,
     "lapses": 0
    }
@@ -1313,161 +1360,317 @@
      "open_cases": 0,
      "lapses": 0
     }
+   },
+   {
+    "month": "M2027-10",
+    "collection_date": "2027-10-01",
+    "items": 348,
+    "collected_gbp": 77207.64,
+    "unpaid": 1,
+    "unpaid_by_reason": {
+     "Refer to payer": 1
+    },
+    "collected_first_time_rate": 0.9971,
+    "not_collected_no_instruction": 0,
+    "advance_notices": 1,
+    "arrears": {
+     "policies": 3,
+     "gbp": 558.59,
+     "cleared_this_month": 0,
+     "written_off_on_lapse_gbp": 0.0,
+     "by_age_gbp": {
+      "0_30": 25.19,
+      "31_60": 0.0,
+      "61_90": 0.0,
+      "over_90": 533.4
+     },
+     "instalment_plans_ended_gbp": 0.0
+    },
+    "reconciliation": {
+     "bank_lines": 7,
+     "matched_first_time": 3,
+     "explained": [
+      {
+       "line": 140,
+       "action": "refund_overpayment",
+       "policy_id": "P-C000447",
+       "matched_by": "reference"
+      },
+      {
+       "line": 141,
+       "action": "reverse_premium",
+       "policy_id": "P-C000147"
+      },
+      {
+       "line": 142,
+       "action": "reverse_premium",
+       "policy_id": "P-C000380"
+      },
+      {
+       "line": 143,
+       "action": "post_expense"
+      }
+     ],
+     "unexplained": []
+    },
+    "suspense": {
+     "items": 0,
+     "gbp": 0
+    },
+    "money": {
+     "arrears_received_gbp": 0.0,
+     "premium_reversals_gbp": 25.19,
+     "bank_charges_gbp": 94.6,
+     "overpayments_gbp": 89.88,
+     "suspense_received_gbp": 0.0,
+     "suspense_refunded_gbp": 184.48
+    },
+    "lapses": 0,
+    "planted": {
+     "planted": 4,
+     "handled": 4
+    },
+    "close": {
+     "status": "closed",
+     "failed": [],
+     "review_id": null
+    },
+    "balances": {
+     "bank": -23476.74,
+     "books": -23476.74
+    },
+    "marks": {
+     "bank": [
+      136,
+      156
+     ],
+     "book": [
+      136,
+      156
+     ]
+    },
+    "credit": {
+     "month": "M2027-10",
+     "closed_arrangement": 1,
+     "letters": 2,
+     "opened": 1,
+     "opened_reason_0": 1,
+     "replies": 1,
+     "represented": 1,
+     "support_new_mandate": 1,
+     "open_cases": 0,
+     "lapses": 0
+    }
    }
   ],
   "statement_this_month": [
    {
-    "line": 124,
-    "date": "2027-09-01",
-    "type": "dd_credit",
-    "amount": 69878.17,
-    "reference": "BACS-2027-09",
-    "items": 314
+    "line": 137,
+    "date": "2027-10-01",
+    "type": "payment_out",
+    "amount": -184.48,
+    "reference": "SUSPENSE-REFUND-112"
    },
    {
-    "line": 125,
-    "date": "2027-09-01",
+    "line": 138,
+    "date": "2027-10-01",
+    "type": "dd_credit",
+    "amount": 77282.08,
+    "reference": "BACS-2027-10",
+    "items": 348
+   },
+   {
+    "line": 139,
+    "date": "2027-10-01",
     "type": "dd_unpaid",
-    "amount": -37.22,
-    "reference": "LKFP-C000381-202709",
+    "amount": -74.44,
+    "reference": "LKFP-C000381-202710",
     "code": "0"
    },
    {
-    "line": 126,
-    "date": "2027-09-30",
+    "line": 140,
+    "date": "2027-10-31",
+    "type": "direct_credit",
+    "amount": 89.88,
+    "reference": "LKFP-C000447-202710",
+    "payer": "customer transfer"
+   },
+   {
+    "line": 141,
+    "date": "2027-10-31",
+    "type": "dd_indemnity",
+    "amount": -8.22,
+    "reference": "LKFP-C000147-202710",
+    "code": "DDIC"
+   },
+   {
+    "line": 142,
+    "date": "2027-10-31",
+    "type": "dd_indemnity",
+    "amount": -16.97,
+    "reference": "LKFP-C000380-202710",
+    "code": "DDIC"
+   },
+   {
+    "line": 143,
+    "date": "2027-10-31",
     "type": "bank_charge",
-    "amount": -87.8,
-    "reference": "CHARGES-202709"
+    "amount": -94.6,
+    "reference": "CHARGES-202710"
    },
    {
-    "line": 127,
-    "date": "2027-09-24",
+    "line": 144,
+    "date": "2027-10-31",
     "type": "payment_out",
-    "amount": -717.6,
-    "reference": "PAY-INV04-00061"
+    "amount": -89.88,
+    "reference": "REFUND-LKFP-C000447-202710"
    },
    {
-    "line": 128,
-    "date": "2027-09-24",
+    "line": 145,
+    "date": "2027-10-11",
+    "type": "dd_credit",
+    "amount": 74.44,
+    "reference": "LKFP-C000381-202710",
+    "represented": true
+   },
+   {
+    "line": 146,
+    "date": "2027-10-11",
+    "type": "dd_unpaid",
+    "amount": -74.44,
+    "reference": "LKFP-C000381-202710",
+    "code": "0",
+    "represented": true
+   },
+   {
+    "line": 147,
+    "date": "2027-10-29",
     "type": "payment_out",
-    "amount": -248.4,
-    "reference": "PAY-INV05-00062"
+    "amount": -816.4,
+    "reference": "PAY-INV04-00070"
    },
    {
-    "line": 129,
-    "date": "2027-09-24",
+    "line": 148,
+    "date": "2027-10-29",
     "type": "payment_out",
-    "amount": -138.0,
-    "reference": "PAY-INV06-00063"
+    "amount": -282.6,
+    "reference": "PAY-INV05-00071"
    },
    {
-    "line": 130,
-    "date": "2027-09-24",
+    "line": 149,
+    "date": "2027-10-29",
     "type": "payment_out",
-    "amount": -4200.0,
-    "reference": "PAY-INV07-00064"
+    "amount": -157.0,
+    "reference": "PAY-INV06-00072"
    },
    {
-    "line": 131,
-    "date": "2027-09-24",
+    "line": 150,
+    "date": "2027-10-29",
     "type": "payment_out",
-    "amount": -1050.0,
-    "reference": "PAY-INV08-00065"
+    "amount": -4680.0,
+    "reference": "PAY-INV07-00073"
    },
    {
-    "line": 132,
-    "date": "2027-09-24",
+    "line": 151,
+    "date": "2027-10-29",
+    "type": "payment_out",
+    "amount": -1170.0,
+    "reference": "PAY-INV08-00074"
+   },
+   {
+    "line": 152,
+    "date": "2027-10-29",
     "type": "payment_out",
     "amount": -7500.0,
-    "reference": "PAY-INV01-00067"
+    "reference": "PAY-INV01-00075"
    },
    {
-    "line": 133,
-    "date": "2027-09-24",
+    "line": 153,
+    "date": "2027-10-29",
     "type": "payment_out",
     "amount": -6000.0,
-    "reference": "PAY-INV02-00068"
+    "reference": "PAY-INV02-00076"
    },
    {
-    "line": 134,
-    "date": "2027-09-24",
+    "line": 154,
+    "date": "2027-10-29",
     "type": "payment_out",
     "amount": -6500.0,
-    "reference": "PAY-INV03-00069"
+    "reference": "PAY-INV03-00077"
    },
    {
-    "line": 135,
-    "date": "2027-09-30",
+    "line": 155,
+    "date": "2027-10-31",
     "type": "payment_out",
-    "amount": -34920.47,
-    "reference": "REINSURANCE_PREMIUM_CEDED-202709"
+    "amount": -38591.22,
+    "reference": "REINSURANCE_PREMIUM_CEDED-202710"
    },
    {
-    "line": 136,
-    "date": "2027-09-30",
+    "line": 156,
+    "date": "2027-10-31",
     "type": "receipt",
-    "amount": 3492.05,
-    "reference": "REINSURANCE_COMMISSION-202709"
+    "amount": 3859.12,
+    "reference": "REINSURANCE_COMMISSION-202710"
    }
   ],
   "close_pack": {
-   "month": "M2027-09",
+   "month": "M2027-10",
    "status": "closed",
    "checklist": [
     {
      "check": "collections_posted",
      "passed": true,
-     "detail": "314 of 314 collection results posted"
+     "detail": "348 of 348 collection results posted"
     },
     {
      "check": "bank_reconciled",
      "passed": true,
-     "detail": "bank \u00a3-38,542.01, books \u00a3-38,542.01, 0 unexplained"
+     "detail": "bank \u00a3-23,476.74, books \u00a3-23,476.74, 0 unexplained"
     },
     {
      "check": "arrears_agree",
      "passed": true,
-     "detail": "policies \u00a3533.40, control account \u00a3533.40"
+     "detail": "policies \u00a3558.59, control account \u00a3558.59"
     },
     {
      "check": "suspense_reviewed",
      "passed": true,
-     "detail": "1 item(s) in suspense, 0 over 30 days without a decision"
+     "detail": "0 item(s) in suspense, 0 over 30 days without a decision"
     },
     {
      "check": "reinsurance_on_cash",
      "passed": true,
-     "detail": "ceded \u00a334,920.47 on premiums received"
+     "detail": "ceded \u00a338,591.22 on premiums received"
     },
     {
      "check": "journal_balances",
      "passed": true,
-     "detail": "journal \u00a311,970.73, cash movement \u00a311,970.73"
+     "detail": "journal \u00a315,065.27, cash movement \u00a315,065.27"
     },
     {
      "check": "ledger_trial_balance",
      "passed": true,
-     "detail": "ledger \u00a36,134,225.45, credits \u00a36,134,225.45"
+     "detail": "ledger \u00a35,859,747.80, credits \u00a35,859,747.80"
     },
     {
      "check": "ledger_bank",
      "passed": true,
-     "detail": "ledger \u00a3-38,542.01, bank statement \u00a3-38,542.01"
+     "detail": "ledger \u00a3-23,476.74, bank statement \u00a3-23,476.74"
     },
     {
      "check": "ledger_investments",
      "passed": true,
-     "detail": "ledger \u00a35,655,930.77, investment records \u00a35,655,930.77"
+     "detail": "ledger \u00a35,327,870.28, investment records \u00a35,327,870.28"
     },
     {
      "check": "ledger_premiums_receivable",
      "passed": true,
-     "detail": "ledger \u00a3533.40, arrears on policies \u00a3533.40"
+     "detail": "ledger \u00a3558.59, arrears on policies \u00a3558.59"
     },
     {
      "check": "ledger_arrears_control",
      "passed": true,
-     "detail": "ledger \u00a3533.40, arrears control account \u00a3533.40"
+     "detail": "ledger \u00a3558.59, arrears control account \u00a3558.59"
     },
     {
      "check": "ledger_claims_payable",
@@ -1482,69 +1685,69 @@
     {
      "check": "ledger_suspense",
      "passed": true,
-     "detail": "ledger \u00a3184.48, suspense list \u00a3184.48"
+     "detail": "ledger \u00a3-0.00, suspense list \u00a30.00"
     },
     {
      "check": "ledger_reinsurance",
      "passed": true,
-     "detail": "ledger \u00a331,428.42, bordereau \u00a331,428.42"
+     "detail": "ledger \u00a334,732.10, bordereau \u00a334,732.10"
     },
     {
      "check": "ledger_expenses",
      "passed": true,
-     "detail": "ledger \u00a327,106.00, expense schedule \u00a327,106.00"
+     "detail": "ledger \u00a326,642.00, expense schedule \u00a326,642.00"
     },
     {
      "check": "ledger_suppliers",
      "passed": true,
-     "detail": "ledger \u00a37,106.00, invoice register \u00a37,106.00"
+     "detail": "ledger \u00a36,642.00, invoice register \u00a36,642.00"
     },
     {
      "check": "ledger_technical_provisions",
      "passed": true,
-     "detail": "ledger \u00a330,081.20, actuarial valuation \u00a330,081.20"
+     "detail": "ledger \u00a333,276.67, actuarial valuation \u00a333,276.67"
     },
     {
      "check": "ledger_own_funds",
      "passed": true,
-     "detail": "ledger \u00a35,618,559.09, Actuarial agent \u00a35,618,559.09"
+     "detail": "ledger \u00a35,287,951.61, Actuarial agent \u00a35,287,951.61"
     }
    ],
    "failed": [],
    "facts": {
-    "items_sent": 314,
-    "results_posted": 314,
+    "items_sent": 348,
+    "results_posted": 348,
     "unexplained": 0,
-    "bank_balance": -38542.01,
-    "book_balance": -38542.01,
-    "arrears_policies_gbp": 533.4,
-    "arrears_control_gbp": 533.4,
-    "suspense_items": 1,
+    "bank_balance": -23476.74,
+    "book_balance": -23476.74,
+    "arrears_policies_gbp": 558.59,
+    "arrears_control_gbp": 558.59,
+    "suspense_items": 0,
     "suspense_over_30_days_undecided": 0,
-    "ceded_gbp": 34920.47,
-    "ceded_expected_gbp": 34920.47,
-    "journal_total_gbp": 11970.73,
-    "cash_movement_gbp": 11970.73,
+    "ceded_gbp": 38591.22,
+    "ceded_expected_gbp": 38591.22,
+    "journal_total_gbp": 15065.27,
+    "cash_movement_gbp": 15065.27,
     "ledger": {
      "trial_balance": [
-      6134225.45,
-      6134225.45
+      5859747.8,
+      5859747.8
      ],
      "bank": [
-      -38542.01,
-      -38542.01
+      -23476.74,
+      -23476.74
      ],
      "investments": [
-      5655930.77,
-      5655930.77
+      5327870.28,
+      5327870.28
      ],
      "premiums_receivable": [
-      533.4,
-      533.4
+      558.59,
+      558.59
      ],
      "arrears_control": [
-      533.4,
-      533.4
+      558.59,
+      558.59
      ],
      "claims_payable": [
       -0.0,
@@ -1555,28 +1758,28 @@
       0
      ],
      "suspense": [
-      184.48,
-      184.48
+      -0.0,
+      0
      ],
      "reinsurance": [
-      31428.42,
-      31428.42
+      34732.1,
+      34732.1
      ],
      "expenses": [
-      27106.0,
-      27106.0
+      26642.0,
+      26642.0
      ],
      "suppliers": [
-      7106.0,
-      7106.0
+      6642.0,
+      6642.0
      ],
      "technical_provisions": [
-      30081.2,
-      30081.2
+      33276.67,
+      33276.67
      ],
      "own_funds": [
-      5618559.09,
-      5618559.09
+      5287951.61,
+      5287951.61
      ]
     }
    },
@@ -1585,14 +1788,14 @@
   },
   "suspense": [],
   "planted_problems": {
-   "planted": 18,
-   "handled_right": 18,
+   "planted": 22,
+   "handled_right": 22,
    "parked_safely": 0,
    "wrong": 0,
    "by_kind": {
     "bank_charge": {
-     "planted": 9,
-     "handled_right": 9,
+     "planted": 10,
+     "handled_right": 10,
      "parked_safely": 0
     },
     "arrears_no_reference": {
@@ -1611,13 +1814,13 @@
      "parked_safely": 0
     },
     "guarantee_claim": {
-     "planted": 2,
-     "handled_right": 2,
+     "planted": 4,
+     "handled_right": 4,
      "parked_safely": 0
     },
     "duplicate_payment": {
-     "planted": 1,
-     "handled_right": 1,
+     "planted": 2,
+     "handled_right": 2,
      "parked_safely": 0
     }
    },
@@ -1625,286 +1828,329 @@
   },
   "planted_this_month": [
    {
-    "line": 126,
+    "line": 140,
+    "kind": "duplicate_payment",
+    "policy_id": "P-C000447",
+    "amount": 89.88,
+    "expected": "refund the customer"
+   },
+   {
+    "line": 141,
+    "kind": "guarantee_claim",
+    "policy_id": "P-C000147",
+    "amount": 8.22,
+    "expected": "reverse the premium; arrears; tell credit control"
+   },
+   {
+    "line": 142,
+    "kind": "guarantee_claim",
+    "policy_id": "P-C000380",
+    "amount": 16.97,
+    "expected": "reverse the premium; arrears; tell credit control"
+   },
+   {
+    "line": 143,
     "kind": "bank_charge",
-    "amount": 87.8,
+    "amount": 94.6,
     "expected": "post as an expense"
    }
   ],
   "balances": {
-   "bank_gbp": -38726.49,
-   "books_gbp": -38726.49
+   "bank_gbp": -23476.74,
+   "books_gbp": -23476.74
   },
   "reconciliation_inputs": {
-   "month": "M2027-09",
+   "month": "M2027-10",
    "statement": [
     {
-     "line": 124,
-     "date": "2027-09-01",
+     "line": 137,
+     "date": "2027-10-01",
+     "type": "payment_out",
+     "reference": "SUSPENSE-REFUND-112",
+     "amount": -184.48
+    },
+    {
+     "line": 138,
+     "date": "2027-10-01",
      "type": "dd_credit",
-     "reference": "BACS-2027-09",
-     "amount": 69878.17
+     "reference": "BACS-2027-10",
+     "amount": 77282.08
     },
     {
-     "line": 125,
-     "date": "2027-09-01",
+     "line": 139,
+     "date": "2027-10-01",
      "type": "dd_unpaid",
-     "reference": "LKFP-C000381-202709",
-     "amount": -37.22
+     "reference": "LKFP-C000381-202710",
+     "amount": -74.44
     },
     {
-     "line": 126,
-     "date": "2027-09-30",
+     "line": 140,
+     "date": "2027-10-31",
+     "type": "direct_credit",
+     "reference": "LKFP-C000447-202710",
+     "amount": 89.88
+    },
+    {
+     "line": 141,
+     "date": "2027-10-31",
+     "type": "dd_indemnity",
+     "reference": "LKFP-C000147-202710",
+     "amount": -8.22
+    },
+    {
+     "line": 142,
+     "date": "2027-10-31",
+     "type": "dd_indemnity",
+     "reference": "LKFP-C000380-202710",
+     "amount": -16.97
+    },
+    {
+     "line": 143,
+     "date": "2027-10-31",
      "type": "bank_charge",
-     "reference": "CHARGES-202709",
-     "amount": -87.8
+     "reference": "CHARGES-202710",
+     "amount": -94.6
     },
     {
-     "line": 127,
-     "date": "2027-09-24",
+     "line": 144,
+     "date": "2027-10-31",
      "type": "payment_out",
-     "reference": "PAY-INV04-00061",
-     "amount": -717.6
+     "reference": "REFUND-LKFP-C000447-202710",
+     "amount": -89.88
     },
     {
-     "line": 128,
-     "date": "2027-09-24",
-     "type": "payment_out",
-     "reference": "PAY-INV05-00062",
-     "amount": -248.4
+     "line": 145,
+     "date": "2027-10-11",
+     "type": "dd_credit",
+     "reference": "LKFP-C000381-202710",
+     "amount": 74.44
     },
     {
-     "line": 129,
-     "date": "2027-09-24",
-     "type": "payment_out",
-     "reference": "PAY-INV06-00063",
-     "amount": -138.0
+     "line": 146,
+     "date": "2027-10-11",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000381-202710",
+     "amount": -74.44
     },
     {
-     "line": 130,
-     "date": "2027-09-24",
+     "line": 147,
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV07-00064",
-     "amount": -4200.0
+     "reference": "PAY-INV04-00070",
+     "amount": -816.4
     },
     {
-     "line": 131,
-     "date": "2027-09-24",
+     "line": 148,
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV08-00065",
-     "amount": -1050.0
+     "reference": "PAY-INV05-00071",
+     "amount": -282.6
     },
     {
-     "line": 132,
-     "date": "2027-09-24",
+     "line": 149,
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV01-00067",
+     "reference": "PAY-INV06-00072",
+     "amount": -157.0
+    },
+    {
+     "line": 150,
+     "date": "2027-10-29",
+     "type": "payment_out",
+     "reference": "PAY-INV07-00073",
+     "amount": -4680.0
+    },
+    {
+     "line": 151,
+     "date": "2027-10-29",
+     "type": "payment_out",
+     "reference": "PAY-INV08-00074",
+     "amount": -1170.0
+    },
+    {
+     "line": 152,
+     "date": "2027-10-29",
+     "type": "payment_out",
+     "reference": "PAY-INV01-00075",
      "amount": -7500.0
     },
     {
-     "line": 133,
-     "date": "2027-09-24",
+     "line": 153,
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV02-00068",
+     "reference": "PAY-INV02-00076",
      "amount": -6000.0
     },
     {
-     "line": 134,
-     "date": "2027-09-24",
+     "line": 154,
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV03-00069",
+     "reference": "PAY-INV03-00077",
      "amount": -6500.0
     },
     {
-     "line": 135,
-     "date": "2027-09-30",
+     "line": 155,
+     "date": "2027-10-31",
      "type": "payment_out",
-     "reference": "REINSURANCE_PREMIUM_CEDED-202709",
-     "amount": -34920.47
+     "reference": "REINSURANCE_PREMIUM_CEDED-202710",
+     "amount": -38591.22
     },
     {
-     "line": 136,
-     "date": "2027-09-30",
+     "line": 156,
+     "date": "2027-10-31",
      "type": "receipt",
-     "reference": "REINSURANCE_COMMISSION-202709",
-     "amount": 3492.05
+     "reference": "REINSURANCE_COMMISSION-202710",
+     "amount": 3859.12
     }
    ],
    "cash_book": [
     {
-     "date": "2027-09-01",
+     "date": "2027-10-01",
+     "type": "payment_out",
+     "reference": "SUSPENSE-REFUND-112",
+     "amount": -184.48,
+     "reversed": false
+    },
+    {
+     "date": "2027-10-01",
      "type": "dd_credit",
-     "reference": "BACS-2027-09",
-     "amount": 69878.17,
+     "reference": "BACS-2027-10",
+     "amount": 77282.08,
      "reversed": false
     },
     {
-     "date": "2027-09-01",
+     "date": "2027-10-01",
      "type": "dd_unpaid",
-     "reference": "LKFP-C000381-202709",
-     "amount": -37.22,
+     "reference": "LKFP-C000381-202710",
+     "amount": -74.44,
      "reversed": false
     },
     {
-     "date": "2027-09-30",
+     "date": "2027-10-31",
+     "type": "direct_credit",
+     "reference": "LKFP-C000447-202710",
+     "amount": 89.88,
+     "reversed": false
+    },
+    {
+     "date": "2027-10-31",
+     "type": "payment_out",
+     "reference": "REFUND-LKFP-C000447-202710",
+     "amount": -89.88,
+     "reversed": false
+    },
+    {
+     "date": "2027-10-31",
+     "type": "dd_indemnity",
+     "reference": "LKFP-C000147-202710",
+     "amount": -8.22,
+     "reversed": false
+    },
+    {
+     "date": "2027-10-31",
+     "type": "dd_indemnity",
+     "reference": "LKFP-C000380-202710",
+     "amount": -16.97,
+     "reversed": false
+    },
+    {
+     "date": "2027-10-31",
      "type": "bank_charge",
-     "reference": "CHARGES-202709",
-     "amount": -87.8,
+     "reference": "CHARGES-202710",
+     "amount": -94.6,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
-     "type": "payment_out",
-     "reference": "PAY-INV04-00061",
-     "amount": -717.6,
+     "date": "2027-10-11",
+     "type": "dd_credit",
+     "reference": "LKFP-C000381-202710",
+     "amount": 74.44,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
-     "type": "payment_out",
-     "reference": "PAY-INV05-00062",
-     "amount": -248.4,
+     "date": "2027-10-11",
+     "type": "dd_unpaid",
+     "reference": "LKFP-C000381-202710",
+     "amount": -74.44,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV06-00063",
-     "amount": -138.0,
+     "reference": "PAY-INV04-00070",
+     "amount": -816.4,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV07-00064",
-     "amount": -4200.0,
+     "reference": "PAY-INV05-00071",
+     "amount": -282.6,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV08-00065",
-     "amount": -1050.0,
+     "reference": "PAY-INV06-00072",
+     "amount": -157.0,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV01-00067",
+     "reference": "PAY-INV07-00073",
+     "amount": -4680.0,
+     "reversed": false
+    },
+    {
+     "date": "2027-10-29",
+     "type": "payment_out",
+     "reference": "PAY-INV08-00074",
+     "amount": -1170.0,
+     "reversed": false
+    },
+    {
+     "date": "2027-10-29",
+     "type": "payment_out",
+     "reference": "PAY-INV01-00075",
      "amount": -7500.0,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV02-00068",
+     "reference": "PAY-INV02-00076",
      "amount": -6000.0,
      "reversed": false
     },
     {
-     "date": "2027-09-24",
+     "date": "2027-10-29",
      "type": "payment_out",
-     "reference": "PAY-INV03-00069",
+     "reference": "PAY-INV03-00077",
      "amount": -6500.0,
      "reversed": false
     },
     {
-     "date": "2027-09-30",
+     "date": "2027-10-31",
      "type": "payment_out",
-     "reference": "REINSURANCE_PREMIUM_CEDED-202709",
-     "amount": -34920.47,
+     "reference": "REINSURANCE_PREMIUM_CEDED-202710",
+     "amount": -38591.22,
      "reversed": false
     },
     {
-     "date": "2027-09-30",
+     "date": "2027-10-31",
      "type": "receipt",
-     "reference": "REINSURANCE_COMMISSION-202709",
-     "amount": 3492.05,
+     "reference": "REINSURANCE_COMMISSION-202710",
+     "amount": 3859.12,
      "reversed": false
     }
    ]
   },
   "queue": {
-   "as_of": "2027-09-30",
+   "as_of": "2027-10-31",
    "open": [],
    "oldest_open": null,
    "last_30_days": [
-    {
-     "id": "T000019",
-     "kind": "restart_review",
-     "ref": "R000046",
-     "subject": "P-C000138",
-     "owner": "Underwriter",
-     "owner_type": "person",
-     "opened": "2027-08-01",
-     "opened_round": 8,
-     "due": null,
-     "due_moved": 0,
-     "closed": "2027-09-01",
-     "closed_round": 9,
-     "outcome": "approved",
-     "amount": null,
-     "label": "Restart with a health change",
-     "days_open": 31,
-     "on_time": true
-    },
-    {
-     "id": "T000018",
-     "kind": "unmatched_receipt",
-     "ref": "BANK-112",
-     "subject": null,
-     "owner": "collections",
-     "owner_type": "agent",
-     "opened": "2027-08-31",
-     "opened_round": 8,
-     "due": "2027-09-30",
-     "due_moved": 0,
-     "closed": "2027-09-01",
-     "closed_round": 9,
-     "outcome": "passed to the Finance manager",
-     "amount": 184.48,
-     "label": "Money not yet matched",
-     "days_open": 1,
-     "on_time": true
-    },
-    {
-     "id": "T000020",
-     "kind": "month_end_close",
-     "ref": "M2027-08",
-     "subject": null,
-     "owner": "finance",
-     "owner_type": "agent",
-     "opened": "2027-08-31",
-     "opened_round": 8,
-     "due": "2027-09-03",
-     "due_moved": 0,
-     "closed": "2027-09-01",
-     "closed_round": 8,
-     "outcome": "closed",
-     "amount": null,
-     "label": "Close the month",
-     "days_open": 1,
-     "on_time": true
-    },
-    {
-     "id": "T000021",
-     "kind": "arrears_case",
-     "ref": "AC000009",
-     "subject": "P-C000381",
-     "owner": "credit_control",
-     "owner_type": "agent",
-     "opened": "2027-09-01",
-     "opened_round": 9,
-     "due": "2027-10-01",
-     "due_moved": 0,
-     "closed": "2027-09-01",
-     "closed_round": 9,
-     "outcome": "arrangement",
-     "amount": 37.22,
-     "label": "Missed premium",
-     "days_open": 0,
-     "on_time": true
-    },
     {
      "id": "T000023",
      "kind": "month_end_close",
@@ -1936,26 +2182,64 @@
      "due": null,
      "due_moved": 0,
      "closed": "2027-10-01",
-     "closed_round": 9,
+     "closed_round": 10,
      "outcome": "approved",
      "amount": null,
      "label": "Decide on unmatched money",
      "days_open": 0,
      "on_time": true
+    },
+    {
+     "id": "T000024",
+     "kind": "arrears_case",
+     "ref": "AC000010",
+     "subject": "P-C000381",
+     "owner": "credit_control",
+     "owner_type": "agent",
+     "opened": "2027-10-01",
+     "opened_round": 10,
+     "due": "2027-10-31",
+     "due_moved": 0,
+     "closed": "2027-10-01",
+     "closed_round": 10,
+     "outcome": "arrangement",
+     "amount": 74.44,
+     "label": "Missed premium",
+     "days_open": 0,
+     "on_time": true
+    },
+    {
+     "id": "T000025",
+     "kind": "month_end_close",
+     "ref": "M2027-10",
+     "subject": null,
+     "owner": "finance",
+     "owner_type": "agent",
+     "opened": "2027-10-31",
+     "opened_round": 10,
+     "due": "2027-11-03",
+     "due_moved": 0,
+     "closed": "2027-11-01",
+     "closed_round": 10,
+     "outcome": "closed",
+     "amount": null,
+     "label": "Close the month",
+     "days_open": 1,
+     "on_time": true
     }
    ],
    "by_owner": {
     "finance": {
-     "tickets": 9,
+     "tickets": 10,
      "open": 0,
-     "on_time": 9,
+     "on_time": 10,
      "late": 0,
      "owner_type": "agent"
     },
     "credit_control": {
-     "tickets": 9,
+     "tickets": 10,
      "open": 0,
-     "on_time": 9,
+     "on_time": 10,
      "late": 0,
      "owner_type": "agent"
     },
@@ -2074,82 +2358,87 @@
      "round": 9,
      "date": "2027-09-01",
      "opened": 3,
-     "closed": 5,
-     "open": 0,
+     "closed": 4,
+     "open": 1,
      "oldest_days": 0,
      "due": 2,
      "due_met": 2,
      "people_opened": 1
+    },
+    {
+     "round": 10,
+     "date": "2027-10-01",
+     "opened": 2,
+     "closed": 3,
+     "open": 0,
+     "oldest_days": 0,
+     "due": 4,
+     "due_met": 4,
+     "people_opened": 0
     }
    ],
-   "total_tickets": 23,
+   "total_tickets": 25,
    "method": "docs/back-office-pattern.md"
   },
   "method": "docs/collections.md"
  },
  "finance": {
   "month": {
-   "month": "M2027-09",
+   "month": "M2027-10",
    "trial_balance": [
     {
      "account": "1000",
      "name": "Bank: collections and payments account",
      "debit": 0.0,
-     "credit": 38542.01
+     "credit": 23476.74
     },
     {
      "account": "1010",
      "name": "Cash with the investment manager",
-     "debit": 321338.55,
+     "debit": 289870.25,
      "credit": 0.0
     },
     {
      "account": "1100",
      "name": "Gilts: short (up to 5 years)",
-     "debit": 129738.55,
+     "debit": 163473.7,
      "credit": 0.0
     },
     {
      "account": "1110",
      "name": "Gilts: medium (5 to 15 years)",
-     "debit": 2271648.55,
+     "debit": 2147920.23,
      "credit": 0.0
     },
     {
      "account": "1120",
      "name": "Gilts: long (over 15 years)",
-     "debit": 2971747.13,
+     "debit": 2750082.84,
      "credit": 0.0
     },
     {
      "account": "1300",
      "name": "Premiums receivable",
-     "debit": 533.4,
+     "debit": 558.59,
      "credit": 0.0
     },
     {
      "account": "1310",
      "name": "Allowance for unpaid premiums",
      "debit": 0.0,
-     "credit": 533.4
+     "credit": 558.59
     },
     {
      "account": "2010",
      "name": "Technical provisions: risk margin",
      "debit": 0.0,
-     "credit": 30081.2
-    },
-    {
-     "account": "2300",
-     "name": "Suspense: money not yet identified",
-     "debit": 0.0,
-     "credit": 184.48
+     "credit": 33276.67
     },
     {
      "account": "2400",
      "name": "Suppliers",
      "debit": 0.0,
-     "credit": 7106.0
+     "credit": 6642.0
     },
     {
      "account": "3000",
@@ -2161,112 +2450,112 @@
      "account": "4000",
      "name": "Premiums written",
      "debit": 0.0,
-     "credit": 346107.23
+     "credit": 423389.31
     },
     {
      "account": "4030",
      "name": "Premiums not collected",
-     "debit": 1606.73,
+     "debit": 1681.17,
      "credit": 0.0
     },
     {
      "account": "4100",
      "name": "Reinsurance premiums",
-     "debit": 171983.54,
+     "debit": 210574.76,
      "credit": 0.0
     },
     {
      "account": "4110",
      "name": "Reinsurance commission",
      "debit": 0.0,
-     "credit": 17198.35
+     "credit": 21057.47
     },
     {
      "account": "4200",
      "name": "Investment income",
      "debit": 0.0,
-     "credit": 54879.79
+     "credit": 61600.55
     },
     {
      "account": "4300",
      "name": "Gains and losses on investments",
      "debit": 0.0,
-     "credit": 639592.99
+     "credit": 289746.47
     },
     {
      "account": "5110",
      "name": "Change in risk margin",
-     "debit": 30081.2,
+     "debit": 33276.67,
      "credit": 0.0
     },
     {
      "account": "5200",
      "name": "Running costs",
-     "debit": 180000.0,
+     "debit": 200000.0,
      "credit": 0.0
     },
     {
      "account": "5210",
      "name": "Policy administration",
-     "debit": 6324.0,
+     "debit": 7716.0,
      "credit": 0.0
     },
     {
      "account": "5220",
      "name": "Acquisition costs",
-     "debit": 48150.0,
+     "debit": 53400.0,
      "credit": 0.0
     },
     {
      "account": "5300",
      "name": "Bank charges",
-     "debit": 540.4,
+     "debit": 635.0,
      "credit": 0.0
     },
     {
      "account": "5400",
      "name": "Unpaid premiums allowance: change",
-     "debit": 533.4,
+     "debit": 558.59,
      "credit": 0.0
     }
    ],
    "trial_balance_totals": [
-    6134225.45,
-    6134225.45
+    5859747.8,
+    5859747.8
    ],
    "pnl": {
-    "Premiums": 69840.95,
-    "Reinsurance": -31428.42,
+    "Premiums": 77182.45,
+    "Reinsurance": -34732.1,
     "Claims": 0.0,
-    "Expenses": -27193.8,
-    "Change in technical provisions": -3761.42,
-    "Investment return": -177064.56
+    "Expenses": -26736.6,
+    "Change in technical provisions": -3195.47,
+    "Investment return": -343125.76
    },
-   "profit_gbp": -169607.25,
+   "profit_gbp": -330607.48,
    "balance_sheet": {
-    "Cash": 282796.54,
-    "Investments": 5373134.23,
+    "Cash": 266393.51,
+    "Investments": 5061476.77,
     "Premiums receivable": 0.0,
     "Reinsurance balances": 0.0,
-    "Technical provisions": 30081.2,
+    "Technical provisions": 33276.67,
     "Claims and refunds payable": 0.0,
-    "Other payables": 7290.48,
+    "Other payables": 6642.0,
     "Share capital": 5000000.0,
-    "Retained profit": 618559.09
+    "Retained profit": 287951.61
    },
-   "own_funds_gbp": 5618559.09,
+   "own_funds_gbp": 5287951.61,
    "bridge": [
     {
      "line": "Own funds at the start of the month",
-     "gbp": 5788166.34
+     "gbp": 5618559.09
     },
     {
      "line": "Premiums",
-     "gbp": 69840.95
+     "gbp": 77182.45
     },
     {
      "line": "Reinsurance",
-     "gbp": -31428.42
+     "gbp": -34732.1
     },
     {
      "line": "Claims",
@@ -2274,46 +2563,46 @@
     },
     {
      "line": "Expenses",
-     "gbp": -27193.8
+     "gbp": -26736.6
     },
     {
      "line": "Change in technical provisions",
-     "gbp": -3761.42
+     "gbp": -3195.47
     },
     {
      "line": "Investment return",
-     "gbp": -177064.56
+     "gbp": -343125.76
     },
     {
      "line": "Own funds at the end of the month",
-     "gbp": 5618559.09
+     "gbp": 5287951.61
     }
    ],
    "bridge_agrees": true,
    "checks": {
     "trial_balance": {
-     "ledger": 6134225.45,
-     "record": 6134225.45,
+     "ledger": 5859747.8,
+     "record": 5859747.8,
      "agrees": true
     },
     "bank": {
-     "ledger": -38542.01,
-     "record": -38542.01,
+     "ledger": -23476.74,
+     "record": -23476.74,
      "agrees": true
     },
     "investments": {
-     "ledger": 5655930.77,
-     "record": 5655930.77,
+     "ledger": 5327870.28,
+     "record": 5327870.28,
      "agrees": true
     },
     "premiums_receivable": {
-     "ledger": 533.4,
-     "record": 533.4,
+     "ledger": 558.59,
+     "record": 558.59,
      "agrees": true
     },
     "arrears_control": {
-     "ledger": 533.4,
-     "record": 533.4,
+     "ledger": 558.59,
+     "record": 558.59,
      "agrees": true
     },
     "claims_payable": {
@@ -2327,40 +2616,40 @@
      "agrees": true
     },
     "suspense": {
-     "ledger": 184.48,
-     "record": 184.48,
+     "ledger": -0.0,
+     "record": 0,
      "agrees": true
     },
     "reinsurance": {
-     "ledger": 31428.42,
-     "record": 31428.42,
+     "ledger": 34732.1,
+     "record": 34732.1,
      "agrees": true
     },
     "expenses": {
-     "ledger": 27106.0,
-     "record": 27106.0,
+     "ledger": 26642.0,
+     "record": 26642.0,
      "agrees": true
     },
     "suppliers": {
-     "ledger": 7106.0,
-     "record": 7106.0,
+     "ledger": 6642.0,
+     "record": 6642.0,
      "agrees": true
     },
     "technical_provisions": {
-     "ledger": 30081.2,
-     "record": 30081.2,
+     "ledger": 33276.67,
+     "record": 33276.67,
      "agrees": true
     },
     "own_funds": {
-     "ledger": 5618559.09,
-     "record": 5618559.09,
+     "ledger": 5287951.61,
+     "record": 5287951.61,
      "agrees": true
     }
    },
-   "journals": 20,
+   "journals": 26,
    "journal_range": [
-    "J000176",
-    "J000195"
+    "J000196",
+    "J000221"
    ],
    "planted": [],
    "close": {
@@ -2625,9 +2914,9 @@
   ],
   "journals": [
    {
-    "id": "J000176",
-    "date": "2027-09-01",
-    "memo": "Gilts revalued to market M2027-09",
+    "id": "J000196",
+    "date": "2027-10-01",
+    "memo": "Gilts revalued to market M2027-10",
     "source": "investment",
     "actor": "investment",
     "kind": "",
@@ -2635,125 +2924,240 @@
     "lines": [
      {
       "account": "1100",
-      "pence": 225,
+      "pence": -94813,
       "name": "Gilts: short (up to 5 years)",
-      "gbp": 2.25
+      "gbp": -948.13
      },
      {
       "account": "1110",
-      "pence": -3023329,
+      "pence": -11151523,
       "name": "Gilts: medium (5 to 15 years)",
-      "gbp": -30233.29
+      "gbp": -111515.23
      },
      {
       "account": "1120",
-      "pence": -15209791,
+      "pence": -23738316,
       "name": "Gilts: long (over 15 years)",
-      "gbp": -152097.91
+      "gbp": -237383.16
      },
      {
       "account": "4300",
-      "pence": 18232895,
+      "pence": 34984652,
       "name": "Gains and losses on investments",
-      "gbp": 182328.95
+      "gbp": 349846.52
      }
     ]
    },
    {
-    "id": "J000177",
-    "date": "2027-09-01",
-    "memo": "Premiums billed 2027-09: 314 policies",
+    "id": "J000197",
+    "date": "2027-10-01",
+    "memo": "Unidentified money returned to the sender: bank line 112",
+    "source": "suspense_decision",
+    "actor": "finance",
+    "kind": "suspense_refund",
+    "ref": "SUSPENSE-REFUND-112",
+    "lines": [
+     {
+      "account": "1000",
+      "pence": -18448,
+      "name": "Bank: collections and payments account",
+      "gbp": -184.48
+     },
+     {
+      "account": "2300",
+      "pence": 18448,
+      "name": "Suspense: money not yet identified",
+      "gbp": 184.48
+     }
+    ]
+   },
+   {
+    "id": "J000198",
+    "date": "2027-10-01",
+    "memo": "Premiums billed 2027-10: 348 policies",
     "source": "collections.run",
     "actor": "finance",
     "kind": "premiums_billed",
-    "ref": "BACS-2027-09",
+    "ref": "BACS-2027-10",
     "lines": [
      {
       "account": "1300",
-      "pence": 6987817,
+      "pence": 7728208,
       "name": "Premiums receivable",
-      "gbp": 69878.17
+      "gbp": 77282.08
      },
      {
       "account": "4000",
-      "pence": -6987817,
+      "pence": -7728208,
       "name": "Premiums written",
-      "gbp": -69878.17
+      "gbp": -77282.08
      }
     ]
    },
    {
-    "id": "J000178",
-    "date": "2027-09-01",
-    "memo": "Direct Debit file credited by the bank 2027-09",
+    "id": "J000199",
+    "date": "2027-10-01",
+    "memo": "Direct Debit file credited by the bank 2027-10",
     "source": "bank.collection",
     "actor": "finance",
     "kind": "dd_credit",
-    "ref": "BACS-2027-09",
+    "ref": "BACS-2027-10",
     "lines": [
      {
       "account": "1000",
-      "pence": 6987817,
+      "pence": 7728208,
       "name": "Bank: collections and payments account",
-      "gbp": 69878.17
+      "gbp": 77282.08
      },
      {
       "account": "1300",
-      "pence": -6987817,
+      "pence": -7728208,
       "name": "Premiums receivable",
-      "gbp": -69878.17
+      "gbp": -77282.08
      }
     ]
    },
    {
-    "id": "J000179",
-    "date": "2027-09-01",
-    "memo": "Unpaid Direct Debits returned 2027-09: 1 items",
+    "id": "J000200",
+    "date": "2027-10-01",
+    "memo": "Unpaid Direct Debits returned 2027-10: 1 items",
     "source": "bank.unpaid_report",
     "actor": "finance",
     "kind": "dd_unpaid",
-    "ref": "BACS-2027-09",
+    "ref": "BACS-2027-10",
     "lines": [
      {
       "account": "1000",
-      "pence": -3722,
+      "pence": -7444,
       "name": "Bank: collections and payments account",
-      "gbp": -37.22
+      "gbp": -74.44
      },
      {
       "account": "1300",
-      "pence": 3722,
+      "pence": 7444,
       "name": "Premiums receivable",
-      "gbp": 37.22
+      "gbp": 74.44
      }
     ]
    },
    {
-    "id": "J000180",
-    "date": "2027-09-30",
+    "id": "J000201",
+    "date": "2027-10-31",
+    "memo": "Paid twice: P-C000447",
+    "source": "collections.allocate",
+    "actor": "finance",
+    "kind": "overpayment",
+    "ref": "LKFP-C000447-202710",
+    "lines": [
+     {
+      "account": "1000",
+      "pence": 8988,
+      "name": "Bank: collections and payments account",
+      "gbp": 89.88
+     },
+     {
+      "account": "2200",
+      "pence": -8988,
+      "name": "Overpayments to refund",
+      "gbp": -89.88
+     }
+    ]
+   },
+   {
+    "id": "J000202",
+    "date": "2027-10-31",
+    "memo": "Overpayment refunded: P-C000447",
+    "source": "finance.payment",
+    "actor": "finance",
+    "kind": "overpayment_refund",
+    "ref": "REFUND-LKFP-C000447-202710",
+    "lines": [
+     {
+      "account": "1000",
+      "pence": -8988,
+      "name": "Bank: collections and payments account",
+      "gbp": -89.88
+     },
+     {
+      "account": "2200",
+      "pence": 8988,
+      "name": "Overpayments to refund",
+      "gbp": 89.88
+     }
+    ]
+   },
+   {
+    "id": "J000203",
+    "date": "2027-10-31",
+    "memo": "Direct Debit Guarantee claim: premium returned",
+    "source": "bank.indemnity",
+    "actor": "finance",
+    "kind": "indemnity",
+    "ref": "LKFP-C000147-202710",
+    "lines": [
+     {
+      "account": "1000",
+      "pence": -822,
+      "name": "Bank: collections and payments account",
+      "gbp": -8.22
+     },
+     {
+      "account": "1300",
+      "pence": 822,
+      "name": "Premiums receivable",
+      "gbp": 8.22
+     }
+    ]
+   },
+   {
+    "id": "J000204",
+    "date": "2027-10-31",
+    "memo": "Direct Debit Guarantee claim: premium returned",
+    "source": "bank.indemnity",
+    "actor": "finance",
+    "kind": "indemnity",
+    "ref": "LKFP-C000380-202710",
+    "lines": [
+     {
+      "account": "1000",
+      "pence": -1697,
+      "name": "Bank: collections and payments account",
+      "gbp": -16.97
+     },
+     {
+      "account": "1300",
+      "pence": 1697,
+      "name": "Premiums receivable",
+      "gbp": 16.97
+     }
+    ]
+   },
+   {
+    "id": "J000205",
+    "date": "2027-10-31",
     "memo": "Bank charge",
     "source": "bank.charge",
     "actor": "finance",
     "kind": "bank_charge",
-    "ref": "CHARGES-202709",
+    "ref": "CHARGES-202710",
     "lines": [
      {
       "account": "1000",
-      "pence": -8780,
+      "pence": -9460,
       "name": "Bank: collections and payments account",
-      "gbp": -87.8
+      "gbp": -94.6
      },
      {
       "account": "5300",
-      "pence": 8780,
+      "pence": 9460,
       "name": "Bank charges",
-      "gbp": 87.8
+      "gbp": 94.6
      }
     ]
    },
    {
-    "id": "J000181",
-    "date": "2027-09-01",
+    "id": "J000206",
+    "date": "2027-10-01",
     "memo": "Unpaid premiums moved into a support plan: P-C000381",
     "source": "credit_control.support",
     "actor": "finance",
@@ -2762,141 +3166,141 @@
     "lines": [
      {
       "account": "1300",
-      "pence": -3722,
+      "pence": -7444,
       "name": "Premiums receivable",
-      "gbp": -37.22
+      "gbp": -74.44
      },
      {
       "account": "4030",
-      "pence": 3722,
+      "pence": 7444,
       "name": "Premiums not collected",
-      "gbp": 37.22
+      "gbp": 74.44
      }
     ]
    },
    {
-    "id": "J000182",
-    "date": "2027-09-30",
-    "memo": "Invoice approved: Tamar Policy Systems (fictional) INV04-00070",
+    "id": "J000207",
+    "date": "2027-10-31",
+    "memo": "Invoice approved: Tamar Policy Systems (fictional) INV04-00078",
     "source": "payables",
     "actor": "payables",
     "kind": "invoice_approved",
-    "ref": "INV04-00070",
+    "ref": "INV04-00078",
     "lines": [
      {
       "account": "2400",
-      "pence": -81640,
+      "pence": -90480,
       "name": "Suppliers",
-      "gbp": -816.4
+      "gbp": -904.8
      },
      {
       "account": "5210",
-      "pence": 81640,
+      "pence": 90480,
       "name": "Policy administration",
-      "gbp": 816.4
+      "gbp": 904.8
      }
     ]
    },
    {
-    "id": "J000183",
-    "date": "2027-09-30",
-    "memo": "Invoice approved: Wyvern Print and Post (fictional) INV05-00071",
+    "id": "J000208",
+    "date": "2027-10-31",
+    "memo": "Invoice approved: Wyvern Print and Post (fictional) INV05-00079",
     "source": "payables",
     "actor": "payables",
     "kind": "invoice_approved",
-    "ref": "INV05-00071",
+    "ref": "INV05-00079",
     "lines": [
      {
       "account": "2400",
-      "pence": -28260,
+      "pence": -31320,
       "name": "Suppliers",
-      "gbp": -282.6
+      "gbp": -313.2
      },
      {
       "account": "5210",
-      "pence": 28260,
+      "pence": 31320,
       "name": "Policy administration",
-      "gbp": 282.6
+      "gbp": 313.2
      }
     ]
    },
    {
-    "id": "J000184",
-    "date": "2027-09-30",
-    "memo": "Invoice approved: Bacsline Bureau (fictional) INV06-00072",
+    "id": "J000209",
+    "date": "2027-10-31",
+    "memo": "Invoice approved: Bacsline Bureau (fictional) INV06-00080",
     "source": "payables",
     "actor": "payables",
     "kind": "invoice_approved",
-    "ref": "INV06-00072",
+    "ref": "INV06-00080",
     "lines": [
      {
       "account": "2400",
-      "pence": -15700,
+      "pence": -17400,
       "name": "Suppliers",
-      "gbp": -157.0
+      "gbp": -174.0
      },
      {
       "account": "5210",
-      "pence": 15700,
+      "pence": 17400,
       "name": "Policy administration",
-      "gbp": 157.0
+      "gbp": 174.0
      }
     ]
    },
    {
-    "id": "J000185",
-    "date": "2027-09-30",
-    "memo": "Invoice approved: Harbour Lane Marketing (fictional) INV07-00073",
+    "id": "J000210",
+    "date": "2027-10-31",
+    "memo": "Invoice approved: Harbour Lane Marketing (fictional) INV07-00081",
     "source": "payables",
     "actor": "payables",
     "kind": "invoice_approved",
-    "ref": "INV07-00073",
+    "ref": "INV07-00081",
     "lines": [
      {
       "account": "2400",
-      "pence": -468000,
+      "pence": -420000,
       "name": "Suppliers",
-      "gbp": -4680.0
+      "gbp": -4200.0
      },
      {
       "account": "5220",
-      "pence": 468000,
+      "pence": 420000,
       "name": "Acquisition costs",
-      "gbp": 4680.0
+      "gbp": 4200.0
      }
     ]
    },
    {
-    "id": "J000186",
-    "date": "2027-09-30",
-    "memo": "Invoice approved: Clearview Medical Evidence (fictional) INV08-00074",
+    "id": "J000211",
+    "date": "2027-10-31",
+    "memo": "Invoice approved: Clearview Medical Evidence (fictional) INV08-00082",
     "source": "payables",
     "actor": "payables",
     "kind": "invoice_approved",
-    "ref": "INV08-00074",
+    "ref": "INV08-00082",
     "lines": [
      {
       "account": "2400",
-      "pence": -117000,
+      "pence": -105000,
       "name": "Suppliers",
-      "gbp": -1170.0
+      "gbp": -1050.0
      },
      {
       "account": "5220",
-      "pence": 117000,
+      "pence": 105000,
       "name": "Acquisition costs",
-      "gbp": 1170.0
+      "gbp": 1050.0
      }
     ]
    },
    {
-    "id": "J000187",
-    "date": "2027-09-01",
-    "memo": "Invoice approved: Fernhill Cloud Services (fictional) INV01-00067",
+    "id": "J000212",
+    "date": "2027-10-01",
+    "memo": "Invoice approved: Fernhill Cloud Services (fictional) INV01-00075",
     "source": "payables",
     "actor": "Simulated Finance manager",
     "kind": "invoice_approved",
-    "ref": "INV01-00067",
+    "ref": "INV01-00075",
     "lines": [
      {
       "account": "2400",
@@ -2913,13 +3317,13 @@
     ]
    },
    {
-    "id": "J000188",
-    "date": "2027-09-01",
-    "memo": "Invoice approved: Osier House Lettings (fictional) INV02-00068",
+    "id": "J000213",
+    "date": "2027-10-01",
+    "memo": "Invoice approved: Osier House Lettings (fictional) INV02-00076",
     "source": "payables",
     "actor": "Simulated Finance manager",
     "kind": "invoice_approved",
-    "ref": "INV02-00068",
+    "ref": "INV02-00076",
     "lines": [
      {
       "account": "2400",
@@ -2936,13 +3340,13 @@
     ]
    },
    {
-    "id": "J000189",
-    "date": "2027-09-01",
-    "memo": "Invoice approved: Kestrel Professional Services (fictional) INV03-00069",
+    "id": "J000214",
+    "date": "2027-10-01",
+    "memo": "Invoice approved: Kestrel Professional Services (fictional) INV03-00077",
     "source": "payables",
     "actor": "Simulated Finance manager",
     "kind": "invoice_approved",
-    "ref": "INV03-00069",
+    "ref": "INV03-00077",
     "lines": [
      {
       "account": "2400",
@@ -2959,78 +3363,78 @@
     ]
    },
    {
-    "id": "J000190",
-    "date": "2027-09-24",
-    "memo": "Supplier payment run 2027-09-24: 8 invoices",
+    "id": "J000215",
+    "date": "2027-10-29",
+    "memo": "Supplier payment run 2027-10-29: 8 invoices",
     "source": "finance.payment_run",
     "actor": "finance",
     "kind": "supplier_payment",
-    "ref": "RUN-2027-09-24",
+    "ref": "RUN-2027-10-29",
     "lines": [
      {
       "account": "1000",
-      "pence": -2635400,
+      "pence": -2710600,
       "name": "Bank: collections and payments account",
-      "gbp": -26354.0
+      "gbp": -27106.0
      },
      {
       "account": "2400",
-      "pence": 2635400,
+      "pence": 2710600,
       "name": "Suppliers",
-      "gbp": 26354.0
+      "gbp": 27106.0
      }
     ]
    },
    {
-    "id": "J000191",
-    "date": "2027-09-30",
-    "memo": "Reinsurance premium paid (the treaty's share of premiums received) 2027-09",
+    "id": "J000216",
+    "date": "2027-10-31",
+    "memo": "Reinsurance premium paid (the treaty's share of premiums received) 2027-10",
     "source": "finance.payment",
     "actor": "finance",
     "kind": "reinsurance_premium_ceded",
-    "ref": "REINSURANCE_PREMIUM_CEDED-202709",
+    "ref": "REINSURANCE_PREMIUM_CEDED-202710",
     "lines": [
      {
       "account": "1000",
-      "pence": -3492047,
+      "pence": -3859122,
       "name": "Bank: collections and payments account",
-      "gbp": -34920.47
+      "gbp": -38591.22
      },
      {
       "account": "4100",
-      "pence": 3492047,
+      "pence": 3859122,
       "name": "Reinsurance premiums",
-      "gbp": 34920.47
+      "gbp": 38591.22
      }
     ]
    },
    {
-    "id": "J000192",
-    "date": "2027-09-30",
-    "memo": "Reinsurance commission received 2027-09",
+    "id": "J000217",
+    "date": "2027-10-31",
+    "memo": "Reinsurance commission received 2027-10",
     "source": "finance.payment",
     "actor": "finance",
     "kind": "reinsurance_commission",
-    "ref": "REINSURANCE_COMMISSION-202709",
+    "ref": "REINSURANCE_COMMISSION-202710",
     "lines": [
      {
       "account": "1000",
-      "pence": 349205,
+      "pence": 385912,
       "name": "Bank: collections and payments account",
-      "gbp": 3492.05
+      "gbp": 3859.12
      },
      {
       "account": "4110",
-      "pence": -349205,
+      "pence": -385912,
       "name": "Reinsurance commission",
-      "gbp": -3492.05
+      "gbp": -3859.12
      }
     ]
    },
    {
-    "id": "J000193",
-    "date": "2027-09-01",
-    "memo": "Investment income M2027-09",
+    "id": "J000218",
+    "date": "2027-10-01",
+    "memo": "Investment income M2027-10",
     "source": "investment",
     "actor": "investment",
     "kind": "",
@@ -3038,40 +3442,40 @@
     "lines": [
      {
       "account": "1010",
-      "pence": 2532,
+      "pence": 4102,
       "name": "Cash with the investment manager",
-      "gbp": 25.32
+      "gbp": 41.02
      },
      {
       "account": "1100",
-      "pence": 1301,
+      "pence": 3724,
       "name": "Gilts: short (up to 5 years)",
-      "gbp": 13.01
+      "gbp": 37.24
      },
      {
       "account": "1110",
-      "pence": 145834,
+      "pence": 230443,
       "name": "Gilts: medium (5 to 15 years)",
-      "gbp": 1458.34
+      "gbp": 2304.43
      },
      {
       "account": "1120",
-      "pence": 376771,
+      "pence": 433807,
       "name": "Gilts: long (over 15 years)",
-      "gbp": 3767.71
+      "gbp": 4338.07
      },
      {
       "account": "4200",
-      "pence": -526438,
+      "pence": -672076,
       "name": "Investment income",
-      "gbp": -5264.38
+      "gbp": -6720.76
      }
     ]
    },
    {
-    "id": "J000194",
-    "date": "2027-09-01",
-    "memo": "Investment trades M2027-09 (rebalance to the liabilities)",
+    "id": "J000219",
+    "date": "2027-10-01",
+    "memo": "Investment trades M2027-10 (rebalance to the liabilities)",
     "source": "investment",
     "actor": "investment",
     "kind": "",
@@ -3079,56 +3483,73 @@
     "lines": [
      {
       "account": "1010",
-      "pence": -2025074,
+      "pence": -3150932,
       "name": "Cash with the investment manager",
-      "gbp": -20250.74
+      "gbp": -31509.32
      },
      {
       "account": "1100",
-      "pence": -2059486,
+      "pence": 3464604,
       "name": "Gilts: short (up to 5 years)",
-      "gbp": -20594.86
+      "gbp": 34646.04
      },
      {
       "account": "1110",
-      "pence": 6588643,
+      "pence": -1451752,
       "name": "Gilts: medium (5 to 15 years)",
-      "gbp": 65886.43
+      "gbp": -14517.52
      },
      {
       "account": "1120",
-      "pence": -2504082,
+      "pence": 1138080,
       "name": "Gilts: long (over 15 years)",
-      "gbp": -25040.82
-     },
-     {
-      "account": "4290",
-      "pence": -1,
-      "name": "Dealing differences",
-      "gbp": -0.01
+      "gbp": 11380.8
      }
     ]
    },
    {
-    "id": "J000195",
-    "date": "2027-09-30",
+    "id": "J000220",
+    "date": "2027-10-31",
     "memo": "Change in technical provisions: risk margin (Actuarial valuation)",
     "source": "actuarial.valuation",
     "actor": "actuarial",
     "kind": "risk_margin_movement",
-    "ref": "M2027-09",
+    "ref": "M2027-10",
     "lines": [
      {
       "account": "2010",
-      "pence": -376142,
+      "pence": -319547,
       "name": "Technical provisions: risk margin",
-      "gbp": -3761.42
+      "gbp": -3195.47
      },
      {
       "account": "5110",
-      "pence": 376142,
+      "pence": 319547,
       "name": "Change in risk margin",
-      "gbp": 3761.42
+      "gbp": 3195.47
+     }
+    ]
+   },
+   {
+    "id": "J000221",
+    "date": "2027-10-31",
+    "memo": "Allowance for unpaid premiums brought to the premiums receivable",
+    "source": "month_end",
+    "actor": "finance",
+    "kind": "allowance",
+    "ref": "M2027-10",
+    "lines": [
+     {
+      "account": "1310",
+      "pence": -2519,
+      "name": "Allowance for unpaid premiums",
+      "gbp": -25.19
+     },
+     {
+      "account": "5400",
+      "pence": 2519,
+      "name": "Unpaid premiums allowance: change",
+      "gbp": 25.19
      }
     ]
    }
@@ -3205,28 +3626,36 @@
     "checks_failed": [],
     "close": "closed",
     "journals": 20
+   },
+   {
+    "month": "M2027-10",
+    "profit_gbp": -330607.48,
+    "own_funds_gbp": 5287951.61,
+    "checks_failed": [],
+    "close": "closed",
+    "journals": 26
    }
   ],
-  "months_checked": 9,
-  "months_all_agree": 9,
+  "months_checked": 10,
+  "months_all_agree": 10,
   "payables": {
    "month": {
-    "month": "M2027-09",
+    "month": "M2027-10",
     "budget_gbp": {
      "running": 20000.0,
-     "administration": 1256.0,
-     "acquisition": 5850.0
+     "administration": 1392.0,
+     "acquisition": 5250.0
     },
     "invoices_received": 8,
     "approved": 5,
     "referred": 3,
     "rejected": 0,
-    "paid_gbp": 26354.0,
+    "paid_gbp": 27106.0,
     "runs": [
-     "2027-09-24"
+     "2027-10-29"
     ],
-    "approved_gbp": 27106.0,
-    "owed_at_month_end_gbp": 7106.0
+    "approved_gbp": 26642.0,
+    "owed_at_month_end_gbp": 6642.0
    },
    "suppliers": [
     {
@@ -3304,118 +3733,111 @@
    ],
    "invoices": [
     {
-     "number": "INV01-00067",
+     "number": "INV01-00075",
      "supplier": "Fernhill Cloud Services (fictional)",
      "what": "Hosting and software",
-     "date": "2027-09-01",
+     "date": "2027-10-01",
      "amount": 7500.0,
      "status": "paid",
      "approved_by": "Simulated Finance manager",
-     "due": "2027-10-01",
-     "paid_on": "2027-09-24",
+     "due": "2027-10-31",
+     "paid_on": "2027-10-29",
      "check": "Over \u00a35,000: a Finance manager signs.",
      "reasons": null
     },
     {
-     "number": "INV02-00068",
+     "number": "INV02-00076",
      "supplier": "Osier House Lettings (fictional)",
      "what": "Office rent and service charge",
-     "date": "2027-09-01",
+     "date": "2027-10-01",
      "amount": 6000.0,
      "status": "paid",
      "approved_by": "Simulated Finance manager",
-     "due": "2027-10-01",
-     "paid_on": "2027-09-24",
+     "due": "2027-10-31",
+     "paid_on": "2027-10-29",
      "check": "Over \u00a35,000: a Finance manager signs.",
      "reasons": null
     },
     {
-     "number": "INV03-00069",
+     "number": "INV03-00077",
      "supplier": "Kestrel Professional Services (fictional)",
      "what": "Compliance, legal and actuarial support",
-     "date": "2027-09-01",
+     "date": "2027-10-01",
      "amount": 6500.0,
      "status": "paid",
      "approved_by": "Simulated Finance manager",
-     "due": "2027-10-01",
-     "paid_on": "2027-09-24",
+     "due": "2027-10-31",
+     "paid_on": "2027-10-29",
      "check": "Over \u00a35,000: a Finance manager signs.",
      "reasons": null
     },
     {
-     "number": "INV04-00070",
+     "number": "INV04-00078",
      "supplier": "Tamar Policy Systems (fictional)",
      "what": "Policy administration system",
-     "date": "2027-09-30",
-     "amount": 816.4,
+     "date": "2027-10-31",
+     "amount": 904.8,
      "status": "approved",
      "approved_by": "payables",
-     "due": "2027-10-30",
+     "due": "2027-11-30",
      "paid_on": null,
      "check": "Matches the contract, within budget and the agent's limit.",
      "reasons": null
     },
     {
-     "number": "INV05-00071",
+     "number": "INV05-00079",
      "supplier": "Wyvern Print and Post (fictional)",
      "what": "Letters printed and posted",
-     "date": "2027-09-30",
-     "amount": 282.6,
+     "date": "2027-10-31",
+     "amount": 313.2,
      "status": "approved",
      "approved_by": "payables",
-     "due": "2027-10-30",
+     "due": "2027-11-30",
      "paid_on": null,
      "check": "Matches the contract, within budget and the agent's limit.",
      "reasons": null
     },
     {
-     "number": "INV06-00072",
+     "number": "INV06-00080",
      "supplier": "Bacsline Bureau (fictional)",
      "what": "Direct Debit bureau",
-     "date": "2027-09-30",
-     "amount": 157.0,
+     "date": "2027-10-31",
+     "amount": 174.0,
      "status": "approved",
      "approved_by": "payables",
-     "due": "2027-10-30",
+     "due": "2027-11-30",
      "paid_on": null,
      "check": "Matches the contract, within budget and the agent's limit.",
      "reasons": null
     },
     {
-     "number": "INV07-00073",
+     "number": "INV07-00081",
      "supplier": "Harbour Lane Marketing (fictional)",
      "what": "Marketing for new policies",
-     "date": "2027-09-30",
-     "amount": 4680.0,
+     "date": "2027-10-31",
+     "amount": 4200.0,
      "status": "approved",
      "approved_by": "payables",
-     "due": "2027-10-30",
+     "due": "2027-11-30",
      "paid_on": null,
      "check": "Matches the contract, within budget and the agent's limit.",
      "reasons": null
     },
     {
-     "number": "INV08-00074",
+     "number": "INV08-00082",
      "supplier": "Clearview Medical Evidence (fictional)",
      "what": "Medical evidence and identity checks",
-     "date": "2027-09-30",
-     "amount": 1170.0,
+     "date": "2027-10-31",
+     "amount": 1050.0,
      "status": "approved",
      "approved_by": "payables",
-     "due": "2027-10-30",
+     "due": "2027-11-30",
      "paid_on": null,
      "check": "Matches the contract, within budget and the agent's limit.",
      "reasons": null
     }
    ],
    "runs": [
-    {
-     "run_date": "2027-04-23",
-     "paid": 5,
-     "total_gbp": 5540.0,
-     "held": [],
-     "released_by": "finance"
-    },
     {
      "run_date": "2027-04-30",
      "paid": 3,
@@ -3464,6 +3886,13 @@
      "total_gbp": 26354.0,
      "held": [],
      "released_by": "finance"
+    },
+    {
+     "run_date": "2027-10-29",
+     "paid": 8,
+     "total_gbp": 27106.0,
+     "held": [],
+     "released_by": "finance"
     }
    ],
    "requests": [
@@ -3478,17 +3907,17 @@
    "budget_year": {
     "year": "2027",
     "budget_gbp": {
-     "running": 180000.0,
-     "administration": 6324.0,
-     "acquisition": 48150.0
+     "running": 200000.0,
+     "administration": 7716.0,
+     "acquisition": 53400.0
     },
     "approved_gbp": {
-     "running": 180000.0,
-     "administration": 6324.0,
-     "acquisition": 48150.0
+     "running": 200000.0,
+     "administration": 7716.0,
+     "acquisition": 53400.0
     }
    },
-   "owed_gbp": 7106.0,
+   "owed_gbp": 6642.0,
    "planted": {
     "planted": 4,
     "handled": 4,
@@ -3670,11 +4099,29 @@
      ],
      "approved_gbp": 27106.0,
      "owed_at_month_end_gbp": 7106.0
+    },
+    {
+     "month": "M2027-10",
+     "budget_gbp": {
+      "running": 20000.0,
+      "administration": 1392.0,
+      "acquisition": 5250.0
+     },
+     "invoices_received": 8,
+     "approved": 5,
+     "referred": 3,
+     "rejected": 0,
+     "paid_gbp": 27106.0,
+     "runs": [
+      "2027-10-29"
+     ],
+     "approved_gbp": 26642.0,
+     "owed_at_month_end_gbp": 6642.0
     }
    ]
   },
   "capital": {
-   "month": "2027-09",
+   "month": "2027-10",
    "step": "normal",
    "step_text": "Within appetite (150% or more)",
    "ladder": [
@@ -3732,8 +4179,8 @@
     }
    ],
    "check": {
-    "month": "2027-09",
-    "ratio": 6.19,
+    "month": "2027-10",
+    "ratio": 6.139,
     "step_now": "normal",
     "step_by_ratio": "normal",
     "step_by_projection": "normal",
@@ -3741,76 +4188,76 @@
     "actions": [],
     "raise_capital_gbp": 0.0,
     "projected_min": {
-     "base": 6.207,
-     "deaths_plus_25": 3.579,
-     "deaths_minus_20": 6.214,
-     "gilt_shock": 4.879
+     "base": 6.17,
+     "deaths_plus_25": 3.721,
+     "deaths_minus_20": 6.173,
+     "gilt_shock": 4.86
     },
     "liquidity": {
-     "cash_gbp": 282796.54,
-     "need_gbp": 121684.18,
+     "cash_gbp": 266393.51,
+     "need_gbp": 124735.14,
      "met": true,
-     "months_covered": 7.0
+     "months_covered": 6.4
     },
-    "months_to_review": 4,
+    "months_to_review": 3,
     "trend_gbp": 151585.32,
     "growth": 0.02341,
     "projection": {
      "base": [
-      6.211,
-      6.229,
-      6.242,
+      6.17,
+      6.197,
+      6.219,
+      6.238,
       6.252,
-      6.257,
+      6.262,
+      6.268,
+      6.271,
+      6.271,
+      6.267,
       6.26,
-      6.258,
-      6.254,
-      6.247,
-      6.236,
-      6.223,
-      6.207
+      6.25
      ],
      "deaths_plus_25": [
-      6.207,
-      6.221,
-      6.23,
-      3.596,
-      3.6,
-      3.603,
-      3.603,
-      3.602,
-      3.599,
-      3.594,
-      3.587,
-      3.579
+      6.165,
+      6.187,
+      3.721,
+      3.732,
+      3.741,
+      3.748,
+      3.752,
+      3.754,
+      3.755,
+      3.753,
+      3.749,
+      3.744
      ],
      "deaths_minus_20": [
-      6.214,
-      6.233,
-      6.249,
-      6.26,
-      6.268,
-      6.272,
-      6.273,
-      6.27,
+      6.173,
+      6.202,
+      6.227,
+      6.247,
       6.264,
-      6.255,
-      6.244,
-      6.229
+      6.276,
+      6.284,
+      6.289,
+      6.29,
+      6.288,
+      6.283,
+      6.274
      ],
      "gilt_shock": [
-      4.879,
-      4.926,
-      4.97,
-      5.008,
-      5.042,
-      5.072,
-      5.098,
-      5.121,
-      5.139,
-      5.154,
-      5.166,
-      5.174
+      4.86,
+      4.917,
+      4.969,
+      5.016,
+      5.058,
+      5.095,
+      5.128,
+      5.157,
+      5.182,
+      5.203,
+      5.221,
+      5.235
      ]
     },
     "treaty": "ILLUSTRATIVE-QS-50",
@@ -3842,7 +4289,7 @@
    "new_business_share": 1.0,
    "turned_away": 0,
    "scales": {
-    "experience": 0.9624,
+    "experience": 0.9536,
     "deaths_plus_25": 1.25,
     "deaths_minus_20": 0.8
    },
@@ -3963,6 +4410,19 @@
       "gilt_shock": 4.879
      },
      "treaty": "ILLUSTRATIVE-QS-50"
+    },
+    {
+     "month": "2027-10",
+     "ratio": 6.139,
+     "step_now": "normal",
+     "proposed_step": null,
+     "projected_min": {
+      "base": 6.17,
+      "deaths_plus_25": 3.721,
+      "deaths_minus_20": 6.173,
+      "gilt_shock": 4.86
+     },
+     "treaty": "ILLUSTRATIVE-QS-50"
     }
    ],
    "shocks": []
@@ -3977,41 +4437,41 @@
  },
  "ledger": {
   "verified": true,
-  "entries": 5642,
-  "head_hash": "8a0c18410f76bd87625714c9430acd9b7b1ec5b51d2853d53ab377124e27b8f9",
+  "entries": 6285,
+  "head_hash": "59c20da93738bc9a5b0db886aea3c6482f19f09de57c211cbdfb68ed93eca546",
   "note": "Ledger hashes include clock times, so a rerun gives the same figures but new hashes."
  },
- "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-26 --applicants-per-month 50",
+ "replay": "cd engine && python -m insurer nightly --book ../ops/book.json --launch 2026-12-18 --today 2026-12-27 --applicants-per-month 50",
  "ok": true,
  "analytics": {
   "totals": {
-   "months": 9,
-   "applications": 450,
-   "policies_issued": 319,
-   "premiums_collected_gbp": 343967.1,
+   "months": 10,
+   "applications": 500,
+   "policies_issued": 354,
+   "premiums_collected_gbp": 421149.55,
    "claims_paid_gbp": 0,
-   "first_time_collection_rate": 0.9924,
-   "complaints_opened": 18,
-   "decisions": 2359,
-   "sign_offs": 164,
-   "in_force_at_end": 314,
+   "first_time_collection_rate": 0.9932,
+   "complaints_opened": 25,
+   "decisions": 2631,
+   "sign_offs": 183,
+   "in_force_at_end": 348,
    "lowest_solvency_ratio": 5.968
   },
   "reconciliation": [
    {
     "check": "every_month_has_a_row",
     "passed": true,
-    "detail": "9 rows, 9 months"
+    "detail": "10 rows, 10 months"
    },
    {
     "check": "applications_match_cases",
     "passed": true,
-    "detail": "450 against 450 cases"
+    "detail": "500 against 500 cases"
    },
    {
     "check": "premiums_match_journals",
     "passed": true,
-    "detail": "\u00a3343,967.10"
+    "detail": "\u00a3421,149.55"
    },
    {
     "check": "claims_match_claims_register",
@@ -4021,20 +4481,20 @@
    {
     "check": "in_force_matches_book",
     "passed": true,
-    "detail": "314 against 314 at the last month-end (314 now)"
+    "detail": "348 against 348 at the last month-end (348 now)"
    },
    {
     "check": "decisions_match_ledger",
     "passed": true,
-    "detail": "2359 decisions"
+    "detail": "2631 decisions"
    },
    {
     "check": "sign_offs_match_ledger",
     "passed": true,
-    "detail": "164 sign-offs"
+    "detail": "183 sign-offs"
    }
   ],
-  "commentary_rules": "In M2027-09 the company received 50 applications and issued 39 policies; 314 were in force at month end, up from 276. It collected \u00a369,841 of premiums, 99.7% first time, with 1 Direct Debits returned unpaid and 0 lapses. Claims paid were \u00a30. Solvency was 6.19, down from 6.23, above the board's floor of 1.50. Agents made 267 decisions and people signed off 23; 2 complaints came in.",
+  "commentary_rules": "In M2027-10 the company received 50 applications and issued 35 policies; 348 were in force at month end, up from 314. It collected \u00a377,182 of premiums, 99.7% first time, with 1 Direct Debits returned unpaid and 0 lapses. Claims paid were \u00a30. Solvency was 6.14, down from 6.19, above the board's floor of 1.50. Agents made 272 decisions and people signed off 21; 7 complaints came in.",
   "method": "docs/analytics.md"
  }
 }
