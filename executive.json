@@ -1,7 +1,7 @@
 {
- "night": 10,
- "date": "2026-12-27",
- "month": "M2027-10",
+ "night": 11,
+ "date": "2026-12-28",
+ "month": "M2027-11",
  "tiles": [
   {
    "id": "solvency",
@@ -12,10 +12,10 @@
    "why": "Own funds against the buffer the regulator requires. Our appetite is 150%; the regulator's minimum is 100%.",
    "thresholds": "On track at 150% or more; Watch from 130% to 150%; Act below 130% (the capital ladder, section 19).",
    "headline": {
-    "value": 6.139,
+    "value": 6.036,
     "unit": "ratio"
    },
-   "previous": 6.19,
+   "previous": 6.139,
    "extra": [
     {
      "label": "Capital ladder step",
@@ -63,6 +63,10 @@
     {
      "month": "M2027-10",
      "value": 6.139
+    },
+    {
+     "month": "M2027-11",
+     "value": 6.036
     }
    ],
    "trend_measure": "solvency_ratio",
@@ -84,14 +88,14 @@
    "why": "What would be left if every promise were settled today. No target until the yearly budget exists.",
    "thresholds": "No status until the yearly budget (section 20) exists; then against budget.",
    "headline": {
-    "value": 5287951.61,
+    "value": 5169878.22,
     "unit": "gbp"
    },
-   "previous": 5618559.09,
+   "previous": 5287951.61,
    "extra": [
     {
      "label": "Profit so far in 2027",
-     "value": 287951.61,
+     "value": 169878.22,
      "unit": "gbp"
     }
    ],
@@ -135,6 +139,10 @@
     {
      "month": "M2027-10",
      "value": 5287951.61
+    },
+    {
+     "month": "M2027-11",
+     "value": 5169878.22
     }
    ],
    "trend_measure": "own_funds_gbp",
@@ -156,19 +164,19 @@
    "why": "Sales are open in full.",
    "thresholds": "On track while the capital ladder allows full sales; Watch when it has halved them; Act when it has stopped them.",
    "headline": {
-    "value": 348,
+    "value": 383,
     "unit": "count"
    },
-   "previous": 314,
+   "previous": 348,
    "extra": [
     {
      "label": "New policies this month",
-     "value": 35,
+     "value": 37,
      "unit": "count"
     },
     {
      "label": "Ended this month (lapsed, cancelled or reached the end of the term)",
-     "value": 1,
+     "value": 2,
      "unit": "count"
     }
    ],
@@ -212,6 +220,10 @@
     {
      "month": "M2027-10",
      "value": 348
+    },
+    {
+     "month": "M2027-11",
+     "value": 383
     }
    ],
    "trend_measure": "in_force",
@@ -237,14 +249,14 @@
    "why": "Share of direct debits the bank paid on the collection date.",
    "thresholds": "On track at 98% or more collected first time; Watch from 96% to 98%; Act below 96%.",
    "headline": {
-    "value": 0.9971,
+    "value": 0.9895,
     "unit": "share"
    },
-   "previous": 0.9968,
+   "previous": 0.9971,
    "extra": [
     {
      "label": "Arrears at month end",
-     "value": 558.59,
+     "value": 670.25,
      "unit": "gbp"
     }
    ],
@@ -288,6 +300,10 @@
     {
      "month": "M2027-10",
      "value": 0.9971
+    },
+    {
+     "month": "M2027-11",
+     "value": 0.9895
     }
    ],
    "trend_measure": "first_time_collection_rate",
@@ -361,6 +377,10 @@
     {
      "month": "M2027-10",
      "value": 0.0
+    },
+    {
+     "month": "M2027-11",
+     "value": 0.0
     }
    ],
    "trend_measure": "actual_to_expected_deaths",
@@ -379,22 +399,22 @@
    "question": "Are customers getting good outcomes?",
    "status": "on_track",
    "status_label": "On track",
-   "why": "11 of 25 complaints closed in the last 12 months were upheld.",
+   "why": "13 of 34 complaints closed in the last 12 months were upheld.",
    "thresholds": "On track when under half of complaints closed in the last 12 months were upheld; Watch from half to three quarters; Act above three quarters. Judged once at least 10 were closed.",
    "headline": {
-    "value": 20.11,
+    "value": 23.5,
     "unit": "per_1000"
    },
-   "previous": 6.37,
+   "previous": 20.11,
    "extra": [
     {
      "label": "Complaints upheld, last 12 months",
-     "value": "11 of 25",
+     "value": "13 of 34",
      "unit": "text"
     },
     {
      "label": "Customers who may be vulnerable, this month",
-     "value": 5,
+     "value": 2,
      "unit": "count"
     }
    ],
@@ -438,6 +458,10 @@
     {
      "month": "M2027-10",
      "value": 20.11
+    },
+    {
+     "month": "M2027-11",
+     "value": 23.5
     }
    ],
    "trend_measure": "complaints_per_1000",
@@ -461,14 +485,14 @@
    "why": "No sign-off waiting from an earlier month (0 waiting from this month).",
    "thresholds": "On track when no sign-off is waiting from an earlier month; Act when one is.",
    "headline": {
-    "value": 21,
+    "value": 23,
     "unit": "count"
    },
    "previous": 21,
    "extra": [
     {
      "label": "Sign-offs per 100 decisions",
-     "value": 7.72,
+     "value": 8.13,
      "unit": "number"
     },
     {
@@ -517,6 +541,10 @@
     {
      "month": "M2027-10",
      "value": 21
+    },
+    {
+     "month": "M2027-11",
+     "value": 23
     }
    ],
    "trend_measure": "sign_offs",
@@ -534,9 +562,9 @@
    "id": "controls",
    "title": "Controls",
    "question": "Can we trust these numbers?",
-   "status": "watch",
-   "status_label": "Watch",
-   "why": "Every check passed. 1 risk alert(s) open: medium.",
+   "status": "on_track",
+   "status_label": "On track",
+   "why": "Every check passed. No risk alerts.",
    "thresholds": "On track when every check passes and no alert is open; Watch when a medium alert is open; Act when a check fails or a high alert is open.",
    "headline": {
     "value": 7,
@@ -562,7 +590,7 @@
     },
     {
      "label": "Risk alerts",
-     "value": 1,
+     "value": 0,
      "unit": "count"
     }
    ],
@@ -606,6 +634,10 @@
     {
      "month": "M2027-10",
      "value": 1
+    },
+    {
+     "month": "M2027-11",
+     "value": 0
     }
    ],
    "trend_measure": "risk_alerts",
