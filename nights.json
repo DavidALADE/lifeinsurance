@@ -176,5 +176,18 @@
   "gate_b": "not_yet_assessable",
   "analytics_agrees_with_books": true,
   "books": "closed"
+ },
+ {
+  "date": "2027-01-01",
+  "night": 15,
+  "simulated_month": "M2028-03",
+  "ok": true,
+  "export_ok": true,
+  "visitor_policies": 2,
+  "solvency_ratio": 5.947,
+  "gate_a": true,
+  "gate_b": "not_yet_assessable",
+  "analytics_agrees_with_books": true,
+  "books": "closed"
  }
 ]
